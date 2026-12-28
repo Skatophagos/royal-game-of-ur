@@ -5,11 +5,11 @@
 const Music = (() => {
 const H = Hymn, KEY = 'ur-twenty-squares-music', TURN = H.PRESET_ORDER.filter(k => k !== 'gibson'); // Gibson's is a tablature, not a tune
 const LOOPS = ['once', 'one', 'all']; // play once, repeat, all readings (or all files) in turn
-const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', low: true, loop: 'one', loopOwn: 'all', on: false }; // low: an octave below the pitches in which the scholars write
+const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', low: true, loop: 'one', loopOwn: 'all', from: '', on: false }; // from: the scholar whose reading a custom one started from // low: an octave below the pitches in which the scholars write
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (['hymn', 'own'].includes(o.src)) st.src = o.src;
   if (H.PRESETS[o.preset]) st.preset = o.preset;
-  if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); }
+  if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); if (H.PRESETS[o.from]) st.from = o.from; }
   for (const [n, a, b] of [['k', -21, 21], ['bpm', 40, 160], ['human', 0, 100], ['vol', 0, 100]]) if (Number.isFinite(o[n])) st[n] = Math.max(a, Math.min(b, Math.round(o[n])));
   if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; st.low = o.low !== false; st.on = o.on === true;
   if (LOOPS.includes(o.loop)) st.loop = o.loop; else if (o.turn === true) st.loop = 'all'; if (LOOPS.includes(o.loopOwn)) st.loopOwn = o.loopOwn; // turn: the switch of the first version
@@ -212,7 +212,7 @@ function bench() { // put the workbench up, in the language of the page as far a
 setInterval(() => { // has anything been changed in the workbench?
   if (!H6 || !$('mdlg').open) return; const W = H6.S;
   if (W.bpm !== st.bpm) { rebase(() => { st.bpm = W.bpm; }); store(); draw(); }
-  if (signature() !== sig) { sig = signature(); st.preset = W.preset; st.cfg = W.preset === 'custom' ? clean(W.cfg) : null; st.k = W.k; st.line = W.line; if (playing && st.src === 'hymn') start(); else { store(); draw(); } }
+  if (signature() !== sig) { sig = signature(); st.from = W.preset !== 'custom' ? '' : st.preset !== 'custom' ? st.preset : st.from; st.preset = W.preset; st.cfg = W.preset === 'custom' ? clean(W.cfg) : null; st.k = W.k; st.line = W.line; if (playing && st.src === 'hymn') start(); else { store(); draw(); } }
   else if (playing && st.src === 'hymn' && mine && W.playing !== mine) stop(); // stopped there, or something else is being played there
 }, 200);
 
@@ -236,7 +236,7 @@ if (st.on) { addEventListener('pointerdown', wake, true); addEventListener('keyd
 /* ---------- the panel ---------- */
 const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let M = null; // texts in the language of the page
-const title = p => p === 'custom' ? M.own_set : H.PRESETS[p].name + ' ' + H.PRESETS[p].year;
+const title = p => p === 'custom' ? M.custom : H.PRESETS[p].name + ' ' + H.PRESETS[p].year;
 let benchOpen = false; const wide = () => $('mdlg').open && benchOpen && st.src === 'hymn';
 function draw() {
   $('mbtn').setAttribute('aria-pressed', playing); if (!M) return;
@@ -249,7 +249,8 @@ function draw() {
   for (const n of ['vol', 'human', 'bpm']) { $('m' + n).value = st[n]; $('m' + n + 'o').textContent = n === 'bpm' ? st.bpm : n === 'human' && !st.human ? M.stiff : st[n] + ' %'; }
   const list = (id, o, v) => { const h = o.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join(''), e = $(id); if (e.dataset.k !== h) { e.innerHTML = h; e.dataset.k = h; } e.value = v; }; // an open list is left alone
   list('mloop', LOOPS.map(k => [k, M.loops[k === 'all' && own ? 'files' : k]]), own ? st.loopOwn : st.loop); $('mloop').setAttribute('aria-label', M.loop);
-  list('mpreset', [...H.PRESET_ORDER, ...(st.preset === 'custom' ? ['custom'] : [])].map(k => [k, title(k)]), st.preset);
+  list('mpreset', [...H.PRESET_ORDER, 'custom'].map(k => [k, title(k)]), st.preset);
+  $('mhint').hidden = !(w && st.preset === 'custom'); $('mhint').textContent = M.hint(st.from ? title(st.from) : '');
   list('mtone', Object.entries(M.tones), st.tone); list('mlow', [[1, M.lows[1]], [0, M.lows[0]]], +st.low);
   $('mbench').textContent = benchOpen ? M.shut : M.open; $('mbench').setAttribute('aria-expanded', benchOpen);
   $('mfiles').innerHTML = files.map((x, i) => `<li${playing && i === fi ? ' class="on"' : ''}><button class="plain" data-f="${i}">${esc(x.name)}</button><button class="plain" data-d="${i}" aria-label="${esc(M.remove + ' ' + x.name)}">×</button></li>`).join('');
@@ -257,7 +258,7 @@ function draw() {
 }
 function words(m) { M = m; document.querySelectorAll('[data-m]').forEach(e => { e.textContent = M[e.dataset.m]; }); draw(); }
 function pick(p) { // another scholar's reading, whole and untransposed
-  st.preset = p; st.cfg = null; st.k = 0; st.line = 'all';
+  st.preset = p; st.cfg = null; st.k = 0; st.line = 'all'; st.from = '';
   if (H6) { mine = null; H6.set({ preset: p, cfg: cfgOf(p), bpm: st.bpm, k: 0, line: 'all' }); sig = signature(); }
   again();
 }
@@ -268,7 +269,11 @@ $('msrc').addEventListener('click', e => { const s = e.target.dataset.s; if (!s 
 $('mplay').addEventListener('click', () => playing ? stop() : start());
 $('mloop').addEventListener('change', e => { if (!LOOPS.includes(e.target.value)) return; st[st.src === 'own' ? 'loopOwn' : 'loop'] = e.target.value; audio.loop = again1(); store(); });
 $('mbpm').addEventListener('input', e => { const v = +e.target.value; rebase(() => { st.bpm = v; }); $('mbpmo').textContent = v; if (H6) H6.tempo(v); store(); });
-$('mpreset').addEventListener('change', e => { if (H.PRESETS[e.target.value]) pick(e.target.value); });
+function own() { // a reading of one's own: the rules of the scholar chosen now, to be changed in the workbench, which opens
+  if (st.preset !== 'custom') { st.from = st.preset; st.cfg = clean(cfgOf(st.preset)); st.preset = 'custom'; if (H6) { mine = null; H6.set({ preset: 'custom', cfg: st.cfg, bpm: st.bpm, k: st.k, line: st.line }); sig = signature(); } }
+  benchOpen = true; again(); draw(); if (H6) H6.kick(); $('mdlg').scrollTop = 0;
+}
+$('mpreset').addEventListener('change', e => { if (H.PRESETS[e.target.value]) pick(e.target.value); else own(); });
 $('mbench').addEventListener('click', () => { benchOpen = !benchOpen; draw(); if (benchOpen && H6) H6.kick(); $('mdlg').scrollTop = 0; });
 $('mvol').addEventListener('input', e => { st.vol = +e.target.value; $('mvolo').textContent = st.vol + ' %'; if (out) out.gain.setTargetAtTime(loud(), ctx.currentTime, .03); audio.volume = Math.min(1, loud()); store(); });
 $('mhuman').addEventListener('input', e => { rebase(() => { st.human = +e.target.value; if (S && playing) P = perform(S, st.human); }); $('mhumano').textContent = st.human ? st.human + ' %' : M.stiff; store(); });

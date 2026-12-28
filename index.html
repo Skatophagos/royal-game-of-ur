@@ -329,7 +329,7 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
 .sl{display:grid;grid-template-columns:auto minmax(80px,1fr) 3.4em;gap:8px;align-items:center;flex:1 1 190px;font-size:16px}.sl input{width:100%;accent-color:var(--red);height:30px}.sl output{font-variant-numeric:tabular-nums;color:var(--shell2);font-size:15px}
 .mrow label.se{display:flex;gap:8px;align-items:center;font-size:16px;flex:0 1 auto;min-width:0}.mrow select{min-height:40px;min-width:0;max-width:100%;background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:15px}.mrow option{background:var(--deep);color:var(--ink)}
 #mbench{margin-left:auto;background:var(--lapis);font-weight:700}#mbench::after{content:"▾";margin-left:8px}#mbench[aria-expanded=true]::after{content:"▴"}
-#mdlg.wide #mnote{display:none}@media(max-width:860px){#mdlg.wide .mopts,#mdlg.wide .mx{display:none}}
+#mdlg.wide #mnote{display:none}#mhint{color:var(--shell2)}@media(max-width:860px){#mdlg.wide .mopts,#mdlg.wide .mx{display:none}}
 #mframe{flex:1;min-height:0;width:100%;border:0;border-top:1px solid var(--line);padding:0}
 #mown{display:grid;gap:14px;padding-bottom:22px}#mown p,.mbar p{font-size:15px;line-height:1.4;color:var(--soft);max-width:none}
 #mfiles{list-style:none;margin:0;padding:0}#mfiles:empty{display:none}#mfiles li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;border-top:1px solid var(--line);padding:6px 0}#mfiles button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0}#mfiles button:last-child{text-align:center;font-size:20px;padding:0}#mfiles .on button:first-child{color:#ffe07a;font-weight:700}
@@ -347,7 +347,7 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
   <div class="mrow" data-h><label class="se"><span data-m="reading"></span><select id="mpreset"></select></label>
    <label class="se mx"><span data-m="tone"></span><select id="mtone"></select></label><label class="se mx"><span data-m="low"></span><select id="mlow"></select></label>
    <button id="mbench" aria-expanded="false" aria-controls="mframe"></button></div>
-  <p data-h id="mnote" data-m="note"></p>
+  <p data-h id="mnote" data-m="note"></p><p id="mhint" hidden></p>
  </div>
  <iframe id="mframe" title="Hurrian Hymn h.6" hidden></iframe>
  <div id="mown" hidden><p data-m="files2"></p><p id="mbad" role="status"></p><ul id="mfiles"></ul><button id="madd" data-m="add"></button><input type="file" id="minput" accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac" multiple hidden></div>
@@ -1185,11 +1185,12 @@ en: {
   r_key: [['3:4-7', 'Throw 3. The piece on house 4 goes to house 7.'], ['2:0-2', '0 is the hand: a piece enters.'], ['2:2-4*', 'The star marks a rosette. In the game on the Ur board the extra throw follows in the same place: 2:2-4* 1:0-1'], ['3:4x7', 'x instead of the dash: an opposing piece is knocked off.'], ['1:14-off', 'The piece leaves the board.'], ['3:-', 'Throw 3, but nothing can move, for example because the way ends on your own piece or on a rosette the opponent holds. A throw of 0 is always 0:-'],
     ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
   music: {
-    h: 'Background music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading', col: ': ',
+    h: 'Background music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading (preset)', custom: 'Custom', col: ': ',
+    hint: n => `Custom: you start from ${n ? 'the rules of ' + n : 'the reading chosen last'}. Every rule in the workbench below can be changed, and so can the tuning and the lines to play. Choosing a scholar there, or in the list above, puts that reading back.`,
     loop: 'Repeat', loops: { once: 'Play once', one: 'Repeat', all: 'All readings in turn', files: 'All files in turn' }, open: 'Open the workbench', shut: 'Close the workbench',
-    human: 'Human touch', stiff: 'none', own_set: 'Your settings',
+    human: 'Human touch', stiff: 'none',
     tone: 'Instrument', tones: { harp: 'Harp, long ringing', lyre: 'Lyre, short' }, low: 'Pitch', lows: { 1: 'an octave lower', 0: 'as written' },
-    note: 'The workbench shows how each scholar reads the tablet. There you can change every rule and the tuning, or play a single line. The human touch changes timing, strength and tone, never the notes.',
+    note: 'Each preset is one scholar’s interpretation of the notation on the tablet, with the year it was published. “Custom” opens the workbench: you start from the reading chosen now and can change every rule, the tuning and the lines to play. The human touch changes timing, strength and tone, never the notes.',
     files2: 'Choose one or more audio files, or drop them here. They stay in this browser and are not sent anywhere.', add: 'Add files', remove: 'Remove', bad: n => `This browser cannot play “${n}”.`
   },
   play_again: 'Play again'
@@ -1341,11 +1342,12 @@ de: {
   r_key: [['3:4-7', 'Wurf 3. Der Stein auf Haus 4 zieht auf Haus 7.'], ['2:0-2', '0 ist die Hand: Ein Stein kommt ins Spiel.'], ['2:2-4*', 'Der Stern steht für eine Rosette. Beim Spiel auf dem Brett aus Ur folgt der zusätzliche Wurf an derselben Stelle: 2:2-4* 1:0-1'], ['3:4x7', 'x statt des Strichs: Ein gegnerischer Stein wird geschlagen.'], ['1:14-off', 'Der Stein verlässt das Brett.'], ['3:-', 'Wurf 3, aber kein Stein kann ziehen, etwa weil das Ziel von einem eigenen Stein besetzt ist oder der Gegner dort auf einer Rosette steht. Ein Wurf von 0 ist immer 0:-'],
     ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
   music: {
-    h: 'Hintergrundmusik', bench: 'en', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung', col: ': ',
+    h: 'Hintergrundmusik', bench: 'en', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung (Vorgabe)', custom: 'Eigene Lesung', col: ': ',
+    hint: n => `Eigene Lesung: Ausgangspunkt ${n ? 'sind die Regeln von ' + n : 'ist die zuletzt gewählte Lesung'}. In der Werkbank unten lässt sich jede Regel ändern, ebenso die Stimmung und die gespielten Zeilen. Wer dort oder in der Liste oben einen Namen wählt, bekommt dessen Lesung zurück.`,
     loop: 'Wiederholung', loops: { once: 'Einmal spielen', one: 'Wiederholen', all: 'Alle Lesungen reihum', files: 'Alle Dateien reihum' }, open: 'Werkbank öffnen', shut: 'Werkbank schließen',
-    human: 'Menschlich', stiff: 'aus', own_set: 'Ihre Einstellungen',
+    human: 'Menschlich', stiff: 'aus',
     tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang', lyre: 'Leier, kurz' }, low: 'Tonhöhe', lows: { 1: 'eine Oktave tiefer', 0: 'wie notiert' },
-    note: 'Die Werkbank zeigt, wie jede Lesung die Tafel versteht. Dort lassen sich alle Regeln und die Stimmung ändern oder einzelne Zeilen spielen; es gibt sie nur auf Englisch und Chinesisch. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
+    note: 'Jede Vorgabe ist die Deutung der Notation durch eine Forscherin oder einen Forscher, mit dem Jahr der Veröffentlichung. „Eigene Lesung“ öffnet die Werkbank (nur auf Englisch und Chinesisch): Sie gehen von der gerade gewählten Lesung aus und können jede Regel, die Stimmung und die gespielten Zeilen ändern. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
     files2: 'Wählen Sie eine oder mehrere Audiodateien oder ziehen Sie sie hierher. Sie bleiben in diesem Browser und werden nirgendwohin geschickt.', add: 'Dateien hinzufügen', remove: 'Entfernen', bad: n => `Dieser Browser kann „${n}“ nicht abspielen.`
   },
   play_again: 'Noch einmal'
@@ -1497,11 +1499,12 @@ zh: {
   r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子入场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，奖励的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示吃掉对方一枚棋子（泥板玩法里是打下一只鸟）。'], ['1:14-off', '棋子走出棋盘。'], ['3:-', '掷出 3，但没有棋子能走，比如要去的格子上是自己的棋子，或者对方正停在那个花位上。掷出 0 就写成 0:-'],
     ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   music: {
-    h: '背景音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '读法', col: '：',
+    h: '背景音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '预设读法', custom: '自定', col: '：',
+    hint: n => `自定：现在是从${n ? ' ' + n + ' 的规则' : '上一次选的读法'}改起的。下面工作台里的每一条规则都可以改，调律和要放哪几行也可以改。在工作台里或上面的列表里点一位学者，就换回那一家的读法。`,
     loop: '循环方式', loops: { once: '只播一遍', one: '循环播放', all: '各家读法轮流', files: '全部文件轮流' }, open: '打开工作台', shut: '收起工作台',
-    human: '拟人化', stiff: '关', own_set: '你的设置',
+    human: '拟人化', stiff: '关',
     tone: '乐器', tones: { harp: '竖琴，余音长', lyre: '里拉琴，短促' }, low: '音高', lows: { 1: '低八度', 0: '按记谱' },
-    note: '工作台里能看到每一家是怎样读这块泥板的，也可以逐条改规则、改调律，或者只放其中一行。拟人化只改时间、力度和音色，不改音。',
+    note: '每个预设是一位学者对泥板上乐谱的解读，后面是发表的年份。选“自定”会打开工作台：从当前这一家的设置改起，每一条规则、调律和要放的行都可以自己定。拟人化只改时间、力度和音色，不改音。',
     files2: '选一个或几个音频文件，也可以直接拖进来。它们只存在这个浏览器里，不会传到任何地方。', add: '添加文件', remove: '移除', bad: n => `这个浏览器放不了“${n}”。`
   },
   play_again: '再来一局'
@@ -2358,11 +2361,11 @@ return { DICH, CYCLE, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, TEMPER, LINE
 const Music = (() => {
 const H = Hymn, KEY = 'ur-twenty-squares-music', TURN = H.PRESET_ORDER.filter(k => k !== 'gibson'); // Gibson's is a tablature, not a tune
 const LOOPS = ['once', 'one', 'all']; // play once, repeat, all readings (or all files) in turn
-const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', low: true, loop: 'one', loopOwn: 'all', on: false }; // low: an octave below the pitches in which the scholars write
+const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', low: true, loop: 'one', loopOwn: 'all', from: '', on: false }; // from: the scholar whose reading a custom one started from // low: an octave below the pitches in which the scholars write
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (['hymn', 'own'].includes(o.src)) st.src = o.src;
   if (H.PRESETS[o.preset]) st.preset = o.preset;
-  if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); }
+  if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); if (H.PRESETS[o.from]) st.from = o.from; }
   for (const [n, a, b] of [['k', -21, 21], ['bpm', 40, 160], ['human', 0, 100], ['vol', 0, 100]]) if (Number.isFinite(o[n])) st[n] = Math.max(a, Math.min(b, Math.round(o[n])));
   if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; st.low = o.low !== false; st.on = o.on === true;
   if (LOOPS.includes(o.loop)) st.loop = o.loop; else if (o.turn === true) st.loop = 'all'; if (LOOPS.includes(o.loopOwn)) st.loopOwn = o.loopOwn; // turn: the switch of the first version
@@ -2565,7 +2568,7 @@ function bench() { // put the workbench up, in the language of the page as far a
 setInterval(() => { // has anything been changed in the workbench?
   if (!H6 || !$('mdlg').open) return; const W = H6.S;
   if (W.bpm !== st.bpm) { rebase(() => { st.bpm = W.bpm; }); store(); draw(); }
-  if (signature() !== sig) { sig = signature(); st.preset = W.preset; st.cfg = W.preset === 'custom' ? clean(W.cfg) : null; st.k = W.k; st.line = W.line; if (playing && st.src === 'hymn') start(); else { store(); draw(); } }
+  if (signature() !== sig) { sig = signature(); st.from = W.preset !== 'custom' ? '' : st.preset !== 'custom' ? st.preset : st.from; st.preset = W.preset; st.cfg = W.preset === 'custom' ? clean(W.cfg) : null; st.k = W.k; st.line = W.line; if (playing && st.src === 'hymn') start(); else { store(); draw(); } }
   else if (playing && st.src === 'hymn' && mine && W.playing !== mine) stop(); // stopped there, or something else is being played there
 }, 200);
 
@@ -2589,7 +2592,7 @@ if (st.on) { addEventListener('pointerdown', wake, true); addEventListener('keyd
 /* ---------- the panel ---------- */
 const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let M = null; // texts in the language of the page
-const title = p => p === 'custom' ? M.own_set : H.PRESETS[p].name + ' ' + H.PRESETS[p].year;
+const title = p => p === 'custom' ? M.custom : H.PRESETS[p].name + ' ' + H.PRESETS[p].year;
 let benchOpen = false; const wide = () => $('mdlg').open && benchOpen && st.src === 'hymn';
 function draw() {
   $('mbtn').setAttribute('aria-pressed', playing); if (!M) return;
@@ -2602,7 +2605,8 @@ function draw() {
   for (const n of ['vol', 'human', 'bpm']) { $('m' + n).value = st[n]; $('m' + n + 'o').textContent = n === 'bpm' ? st.bpm : n === 'human' && !st.human ? M.stiff : st[n] + ' %'; }
   const list = (id, o, v) => { const h = o.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join(''), e = $(id); if (e.dataset.k !== h) { e.innerHTML = h; e.dataset.k = h; } e.value = v; }; // an open list is left alone
   list('mloop', LOOPS.map(k => [k, M.loops[k === 'all' && own ? 'files' : k]]), own ? st.loopOwn : st.loop); $('mloop').setAttribute('aria-label', M.loop);
-  list('mpreset', [...H.PRESET_ORDER, ...(st.preset === 'custom' ? ['custom'] : [])].map(k => [k, title(k)]), st.preset);
+  list('mpreset', [...H.PRESET_ORDER, 'custom'].map(k => [k, title(k)]), st.preset);
+  $('mhint').hidden = !(w && st.preset === 'custom'); $('mhint').textContent = M.hint(st.from ? title(st.from) : '');
   list('mtone', Object.entries(M.tones), st.tone); list('mlow', [[1, M.lows[1]], [0, M.lows[0]]], +st.low);
   $('mbench').textContent = benchOpen ? M.shut : M.open; $('mbench').setAttribute('aria-expanded', benchOpen);
   $('mfiles').innerHTML = files.map((x, i) => `<li${playing && i === fi ? ' class="on"' : ''}><button class="plain" data-f="${i}">${esc(x.name)}</button><button class="plain" data-d="${i}" aria-label="${esc(M.remove + ' ' + x.name)}">×</button></li>`).join('');
@@ -2610,7 +2614,7 @@ function draw() {
 }
 function words(m) { M = m; document.querySelectorAll('[data-m]').forEach(e => { e.textContent = M[e.dataset.m]; }); draw(); }
 function pick(p) { // another scholar's reading, whole and untransposed
-  st.preset = p; st.cfg = null; st.k = 0; st.line = 'all';
+  st.preset = p; st.cfg = null; st.k = 0; st.line = 'all'; st.from = '';
   if (H6) { mine = null; H6.set({ preset: p, cfg: cfgOf(p), bpm: st.bpm, k: 0, line: 'all' }); sig = signature(); }
   again();
 }
@@ -2621,7 +2625,11 @@ $('msrc').addEventListener('click', e => { const s = e.target.dataset.s; if (!s 
 $('mplay').addEventListener('click', () => playing ? stop() : start());
 $('mloop').addEventListener('change', e => { if (!LOOPS.includes(e.target.value)) return; st[st.src === 'own' ? 'loopOwn' : 'loop'] = e.target.value; audio.loop = again1(); store(); });
 $('mbpm').addEventListener('input', e => { const v = +e.target.value; rebase(() => { st.bpm = v; }); $('mbpmo').textContent = v; if (H6) H6.tempo(v); store(); });
-$('mpreset').addEventListener('change', e => { if (H.PRESETS[e.target.value]) pick(e.target.value); });
+function own() { // a reading of one's own: the rules of the scholar chosen now, to be changed in the workbench, which opens
+  if (st.preset !== 'custom') { st.from = st.preset; st.cfg = clean(cfgOf(st.preset)); st.preset = 'custom'; if (H6) { mine = null; H6.set({ preset: 'custom', cfg: st.cfg, bpm: st.bpm, k: st.k, line: st.line }); sig = signature(); } }
+  benchOpen = true; again(); draw(); if (H6) H6.kick(); $('mdlg').scrollTop = 0;
+}
+$('mpreset').addEventListener('change', e => { if (H.PRESETS[e.target.value]) pick(e.target.value); else own(); });
 $('mbench').addEventListener('click', () => { benchOpen = !benchOpen; draw(); if (benchOpen && H6) H6.kick(); $('mdlg').scrollTop = 0; });
 $('mvol').addEventListener('input', e => { st.vol = +e.target.value; $('mvolo').textContent = st.vol + ' %'; if (out) out.gain.setTargetAtTime(loud(), ctx.currentTime, .03); audio.volume = Math.min(1, loud()); store(); });
 $('mhuman').addEventListener('input', e => { rebase(() => { st.human = +e.target.value; if (S && playing) P = perform(S, st.human); }); $('mhumano').textContent = st.human ? st.human + ' %' : M.stiff; store(); });

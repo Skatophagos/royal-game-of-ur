@@ -147,11 +147,12 @@ en: {
   r_key: [['3:4-7', 'Throw 3. The piece on house 4 goes to house 7.'], ['2:0-2', '0 is the hand: a piece enters.'], ['2:2-4*', 'The star marks a rosette. In the game on the Ur board the extra throw follows in the same place: 2:2-4* 1:0-1'], ['3:4x7', 'x instead of the dash: an opposing piece is knocked off.'], ['1:14-off', 'The piece leaves the board.'], ['3:-', 'Throw 3, but nothing can move, for example because the way ends on your own piece or on a rosette the opponent holds. A throw of 0 is always 0:-'],
     ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
   music: {
-    h: 'Background music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading', col: ': ',
+    h: 'Background music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading (preset)', custom: 'Custom', col: ': ',
+    hint: n => `Custom: you start from ${n ? 'the rules of ' + n : 'the reading chosen last'}. Every rule in the workbench below can be changed, and so can the tuning and the lines to play. Choosing a scholar there, or in the list above, puts that reading back.`,
     loop: 'Repeat', loops: { once: 'Play once', one: 'Repeat', all: 'All readings in turn', files: 'All files in turn' }, open: 'Open the workbench', shut: 'Close the workbench',
-    human: 'Human touch', stiff: 'none', own_set: 'Your settings',
+    human: 'Human touch', stiff: 'none',
     tone: 'Instrument', tones: { harp: 'Harp, long ringing', lyre: 'Lyre, short' }, low: 'Pitch', lows: { 1: 'an octave lower', 0: 'as written' },
-    note: 'The workbench shows how each scholar reads the tablet. There you can change every rule and the tuning, or play a single line. The human touch changes timing, strength and tone, never the notes.',
+    note: 'Each preset is one scholar’s interpretation of the notation on the tablet, with the year it was published. “Custom” opens the workbench: you start from the reading chosen now and can change every rule, the tuning and the lines to play. The human touch changes timing, strength and tone, never the notes.',
     files2: 'Choose one or more audio files, or drop them here. They stay in this browser and are not sent anywhere.', add: 'Add files', remove: 'Remove', bad: n => `This browser cannot play “${n}”.`
   },
   play_again: 'Play again'
@@ -303,11 +304,12 @@ de: {
   r_key: [['3:4-7', 'Wurf 3. Der Stein auf Haus 4 zieht auf Haus 7.'], ['2:0-2', '0 ist die Hand: Ein Stein kommt ins Spiel.'], ['2:2-4*', 'Der Stern steht für eine Rosette. Beim Spiel auf dem Brett aus Ur folgt der zusätzliche Wurf an derselben Stelle: 2:2-4* 1:0-1'], ['3:4x7', 'x statt des Strichs: Ein gegnerischer Stein wird geschlagen.'], ['1:14-off', 'Der Stein verlässt das Brett.'], ['3:-', 'Wurf 3, aber kein Stein kann ziehen, etwa weil das Ziel von einem eigenen Stein besetzt ist oder der Gegner dort auf einer Rosette steht. Ein Wurf von 0 ist immer 0:-'],
     ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
   music: {
-    h: 'Hintergrundmusik', bench: 'en', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung', col: ': ',
+    h: 'Hintergrundmusik', bench: 'en', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung (Vorgabe)', custom: 'Eigene Lesung', col: ': ',
+    hint: n => `Eigene Lesung: Ausgangspunkt ${n ? 'sind die Regeln von ' + n : 'ist die zuletzt gewählte Lesung'}. In der Werkbank unten lässt sich jede Regel ändern, ebenso die Stimmung und die gespielten Zeilen. Wer dort oder in der Liste oben einen Namen wählt, bekommt dessen Lesung zurück.`,
     loop: 'Wiederholung', loops: { once: 'Einmal spielen', one: 'Wiederholen', all: 'Alle Lesungen reihum', files: 'Alle Dateien reihum' }, open: 'Werkbank öffnen', shut: 'Werkbank schließen',
-    human: 'Menschlich', stiff: 'aus', own_set: 'Ihre Einstellungen',
+    human: 'Menschlich', stiff: 'aus',
     tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang', lyre: 'Leier, kurz' }, low: 'Tonhöhe', lows: { 1: 'eine Oktave tiefer', 0: 'wie notiert' },
-    note: 'Die Werkbank zeigt, wie jede Lesung die Tafel versteht. Dort lassen sich alle Regeln und die Stimmung ändern oder einzelne Zeilen spielen; es gibt sie nur auf Englisch und Chinesisch. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
+    note: 'Jede Vorgabe ist die Deutung der Notation durch eine Forscherin oder einen Forscher, mit dem Jahr der Veröffentlichung. „Eigene Lesung“ öffnet die Werkbank (nur auf Englisch und Chinesisch): Sie gehen von der gerade gewählten Lesung aus und können jede Regel, die Stimmung und die gespielten Zeilen ändern. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
     files2: 'Wählen Sie eine oder mehrere Audiodateien oder ziehen Sie sie hierher. Sie bleiben in diesem Browser und werden nirgendwohin geschickt.', add: 'Dateien hinzufügen', remove: 'Entfernen', bad: n => `Dieser Browser kann „${n}“ nicht abspielen.`
   },
   play_again: 'Noch einmal'
@@ -459,11 +461,12 @@ zh: {
   r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子入场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，奖励的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示吃掉对方一枚棋子（泥板玩法里是打下一只鸟）。'], ['1:14-off', '棋子走出棋盘。'], ['3:-', '掷出 3，但没有棋子能走，比如要去的格子上是自己的棋子，或者对方正停在那个花位上。掷出 0 就写成 0:-'],
     ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   music: {
-    h: '背景音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '读法', col: '：',
+    h: '背景音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '预设读法', custom: '自定', col: '：',
+    hint: n => `自定：现在是从${n ? ' ' + n + ' 的规则' : '上一次选的读法'}改起的。下面工作台里的每一条规则都可以改，调律和要放哪几行也可以改。在工作台里或上面的列表里点一位学者，就换回那一家的读法。`,
     loop: '循环方式', loops: { once: '只播一遍', one: '循环播放', all: '各家读法轮流', files: '全部文件轮流' }, open: '打开工作台', shut: '收起工作台',
-    human: '拟人化', stiff: '关', own_set: '你的设置',
+    human: '拟人化', stiff: '关',
     tone: '乐器', tones: { harp: '竖琴，余音长', lyre: '里拉琴，短促' }, low: '音高', lows: { 1: '低八度', 0: '按记谱' },
-    note: '工作台里能看到每一家是怎样读这块泥板的，也可以逐条改规则、改调律，或者只放其中一行。拟人化只改时间、力度和音色，不改音。',
+    note: '每个预设是一位学者对泥板上乐谱的解读，后面是发表的年份。选“自定”会打开工作台：从当前这一家的设置改起，每一条规则、调律和要放的行都可以自己定。拟人化只改时间、力度和音色，不改音。',
     files2: '选一个或几个音频文件，也可以直接拖进来。它们只存在这个浏览器里，不会传到任何地方。', add: '添加文件', remove: '移除', bad: n => `这个浏览器放不了“${n}”。`
   },
   play_again: '再来一局'
