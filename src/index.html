@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Royal Game of Ur</title>
+<meta name="claude:search" content="Playable Royal Game of Ur (Game of Twenty Squares) in English, German and Chinese. Play the computer, a second person at the same screen, or someone from the online lobby with its rooms and pairing codes, on the shell-and-lapis board from Ur or by the rules of the cuneiform tablet BM 33333B. The assumptions behind each reconstruction (route, dice, entry, stakes) can be changed and played, alone or in a room where both players see them. A step-by-step lesson teaches each game; a separate view holds photographs and a translation of the tablet. Lapis blue page with an inlaid board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--lapis:#1a3a8a;--deep:#112863;--night:#0c1d4a;--shell:#f0dfba;--shell2:#d8c090;--bitumen:#1c1714;--red:#c23f26;--ink:#f7ecd2;--soft:#c3cdec;--line:#4562ad}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--lapis);color:var(--ink);font:17px/1.55 "Alegreya Sans","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,46px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:44px;padding:8px 16px;background:var(--deep);touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 10px}
+.top .seg{flex:none}.top .seg button{flex:none;min-width:46px}
+.top h1{font-size:clamp(25px,4.4vw,40px)}
+.seg{display:flex;background:var(--deep);border-radius:8px;padding:3px;gap:3px}
+.seg button{white-space:nowrap;background:none;padding:6px 12px;min-height:44px;flex:1;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--shell);color:var(--bitumen);font-weight:700}
+.views{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+.views a{text-align:center;text-decoration:none;font-weight:700;font-size:18px;padding:10px 4px;min-height:44px;border-bottom:4px solid var(--deep);color:var(--soft)}.views a[aria-current]{color:#fff;border-color:var(--red)}
+#dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff6a4a;margin-left:6px}
+#coach{display:grid;gap:10px}#coach .bar{display:grid;gap:6px;font-size:15px;color:var(--soft)}#coach .bar div{height:5px;border-radius:3px;background:var(--deep)}#cbar{display:block;height:100%;border-radius:3px;background:var(--shell);transition:width .3s}
+#ctext{font-size:19px;line-height:1.4}#cdone{font-size:19px;line-height:1.4;font-weight:700;color:#ffe07a}#cdone:empty{display:none}
+.tut #status,.tut #log,.tut .set,.tut .zod{display:none}
+.hn{font:700 21px "Alegreya Sans",system-ui,sans-serif;fill:#fff;stroke:#0c1d4a;stroke-width:4px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.fs{font:800 22px "Alegreya Sans",system-ui,sans-serif;fill:#1c1714;text-anchor:middle}
+.gh{transition:transform .38s cubic-bezier(.3,.8,.4,1);pointer-events:none}
+@keyframes glow{from{stroke-opacity:.25}to{stroke-opacity:1}}.glow,.tut .pc.can .ring{animation:glow .7s ease-in-out infinite alternate}
+@keyframes halo{from{box-shadow:0 0 0 0 rgba(255,224,122,.8)}to{box-shadow:0 0 0 12px rgba(255,224,122,0)}}.tut #go button:not(.second):not(:disabled){animation:halo 1.3s ease-out infinite}
+.bm .hn{font-size:24px}
+.go button.hint:disabled{flex-basis:100%;background:none;border:1px dashed var(--line);color:var(--soft);opacity:1;font-weight:400;font-size:16px}
+.sets{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:14px}
+.sets button{white-space:normal;text-align:left;padding:8px 14px}.sets b{display:block;font-size:18px}.sets small{font-size:14px;opacity:.85}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;align-items:center;padding-bottom:34px}
+.board{display:flex;justify-content:center;align-items:center}
+#board{width:100%;max-height:min(74vh,620px);display:block;overflow:visible;user-select:none;-webkit-user-select:none}
+.panel{display:grid;gap:14px}
+.act{display:grid;gap:12px}
+#status{font-size:20px;font-weight:700;line-height:1.25;min-height:2.5em}
+.dice{display:flex;gap:10px;align-items:center;min-height:58px}.dice svg{height:54px;width:auto}
+.dice figure{margin:0;text-align:center;font-size:14px;line-height:1.1}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{flex:1 1 130px;min-height:52px;font-weight:700;font-size:18px;background:var(--red);color:#fff}
+.go button.second,.go button:disabled{background:var(--deep)}
+.purse{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.purse div{background:var(--deep);border-radius:6px;padding:7px 4px;font-size:14px;line-height:1.2}
+.purse b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+#log{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35;color:var(--soft);height:8.4em;overflow-y:auto;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+#log li{padding:2px 0}#log li:first-child{color:var(--ink)}#log i{display:block;color:var(--shell2)}
+.set{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.set .seg button{white-space:normal;font-size:15px;padding:4px 6px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.3;min-height:32px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
+.net{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--deep);border-radius:8px;padding:10px 14px;margin-bottom:14px;line-height:1.35}.net p{flex:1 1 240px}.net button{background:var(--lapis)}
+.code{font-size:34px;font-weight:800;letter-spacing:.16em;line-height:1}
+@media(min-width:861px){
+ .play.bm{grid-template-columns:minmax(0,1fr);gap:18px}
+ .bm .panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"st pu se" "di lo se" "go lo se";gap:12px 32px;grid-template-rows:auto auto 1fr}
+ .bm .act{display:contents}.bm #status{grid-area:st;min-height:0;align-self:center}.bm #dice{grid-area:di;min-height:96px}.bm #go{grid-area:go;align-self:start}.bm #purse{grid-area:pu}.bm #log{grid-area:lo;height:auto;max-height:11em}.bm .set{grid-area:se;border-top:0;padding-top:0;align-content:start}
+}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr);gap:12px}#status{min-height:0;font-size:18px}}
+.play.v.ur #board{max-height:none;max-width:400px}
+.play.v.bm{grid-template-columns:minmax(150px,46%) minmax(0,1fr);align-items:start}
+.play.v.bm #board{max-height:min(80vh,640px)}
+.play.v.bm #log{height:15em}.play.v.bm .set{grid-column:1/-1}.play.v.bm .panel{display:contents}.play.v.bm .act{align-content:start}
+@media(min-width:861px){.play.bm.tut .panel{grid-template-areas:"co di" "co go" "co pu";grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}.bm.tut #coach{grid-area:co}}
+.play.v.ur.tut{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"co co" "di go" "bo bo";gap:10px 14px;align-items:center}.play.v.ur.tut .panel,.play.v.ur.tut .act{display:contents}.v.ur.tut #coach{grid-area:co}.v.ur.tut #dice{grid-area:di}.v.ur.tut #go{grid-area:go}.v.ur.tut .board{grid-area:bo}
+.play.v.ur.tut #board{max-height:48vh}
+.v.ur.tut .dice{gap:4px;min-height:44px}.v.ur.tut .dice svg{height:30px}.v.ur.tut .dice b{font-size:26px!important}
+.v.ur.tut #go{flex-wrap:nowrap;gap:6px}.v.ur.tut #go button{flex:1 1 auto;min-height:46px;padding:6px 10px;font-size:16px}.v.ur.tut #go .hint{display:none}
+.play.v.ur:not(.tut) #board{max-height:min(60vh,560px)}
+.play.v.ur:not(.tut) .act{grid-template-columns:auto minmax(0,1fr);gap:8px 14px}.play.v.ur:not(.tut) :is(#status,#log){grid-column:1/-1}.v.ur:not(.tut) .dice{gap:5px}.v.ur .dice svg{height:38px}
+@media(max-width:430px){.sets small{display:none}.views{margin-bottom:8px}.views a{font-size:16px;padding:8px 2px}#ctext,#cdone{font-size:17px}.sets button{padding:6px 10px}.sets b{font-size:16px}.top{padding-block:10px 8px}.top h1{font-size:24px}.top .seg button{padding:6px 10px}.purse b{font-size:20px}.v.bm .purse{gap:4px}.v.bm .go button{flex-basis:100%}}
+/* pieces */
+.pc{transition:transform .38s cubic-bezier(.3,.8,.4,1)}
+.pc.can{cursor:pointer}.pc .ring{opacity:0}.pc.can .ring{opacity:1}
+.pc.sel .ring{stroke:#fff;stroke-width:9}
+.pc:focus{outline:none}.pc:focus-visible .ring{opacity:1;stroke:#fff;stroke-width:10}
+.tgt{cursor:pointer}.tgt:hover circle{fill-opacity:.55}.tgt:focus{outline:none}.tgt:focus-visible circle{stroke-width:9}
+@keyframes tumble{0%{transform:rotate(-16deg) translateY(-7px)}45%{transform:rotate(12deg)}100%{transform:none}}
+.dice.go2 svg{animation:tumble .32s}
+</style>
+<header class="wrap top">
+ <h1 data-i="title"></h1>
+ <div class="seg" id="langs" role="group" aria-label="Language"><button data-l="en" lang="en">EN</button><button data-l="de" lang="de">DE</button><button data-l="zh" lang="zh">中文</button></div>
+</header>
+<nav class="wrap views" id="views"><a href="#start" data-w="play" data-i="v_play"></a><a href="#lobby" data-w="lobby"><span data-i="v_lobby"></span><i id="dot" hidden></i></a><a href="#tutorial" data-w="tutorial" data-i="v_tut"></a><a href="#tablet" data-w="tablet" data-i="v_tablet"></a></nav>
+<main>
+<section class="wrap" id="v-game">
+ <div class="seg sets" id="sets"><button data-g="ur"><b data-i="tab_ur"></b><small data-i="tab_ur2"></small></button><button data-g="bm"><b data-i="tab_bm"></b><small data-i="tab_bm2"></small></button></div>
+ <div class="net" id="net" hidden></div>
+ <div class="play ur" id="play">
+  <div class="board"><svg id="board" role="group"></svg></div>
+  <div class="panel">
+   <div class="act">
+    <div id="coach" hidden><div class="bar"><span id="cstep"></span><div><i id="cbar"></i></div></div><p id="ctext" aria-live="polite"></p><p id="cdone" aria-live="polite"></p></div>
+    <div id="status" role="status"></div>
+    <div class="dice" id="dice"></div>
+    <div class="go" id="go"></div>
+    <div class="purse" id="purse"></div>
+    <ol id="log" aria-live="polite" tabindex="0"></ol>
+   </div>
+   <div class="set">
+    <div class="seg" id="modes" role="group"><button data-m="ai" data-i="ai"></button><button data-m="two" data-i="two"></button></div>
+    <div class="seg" id="lvls" role="group"><button data-v="1" data-i="l1"></button><button data-v="2" data-i="l2"></button><button data-v="3" data-i="l3"></button></div>
+    <button id="obtn" class="obtn"></button>
+    <div class="row"><label class="chk" style="align-items:center"><input type="checkbox" id="route"><span data-i="route"></span></label><button id="anew"></button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<style>
+.lob{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px 48px;padding-block:22px 48px;align-items:start}
+.lob h2{font-size:clamp(28px,4vw,40px)}.lob h3{margin-bottom:12px}.lob .lede{margin-top:8px}
+.who{margin-top:18px;color:var(--shell2);font-weight:700}
+#rooms{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+#rooms li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#rooms b{font-size:19px;overflow-wrap:anywhere}#rooms small{font-size:15px;color:var(--soft);display:block;line-height:1.35}#rooms li.none{display:block;color:var(--soft);padding-block:22px}
+#rooms button,.box button{background:var(--red);color:#fff;font-weight:700}
+.box{background:var(--deep);border-radius:10px;padding:18px;display:grid;gap:10px;font-size:15px;line-height:1.35}.box+.box{margin-top:16px}
+.box label{display:grid;gap:4px}.box input{min-height:44px;font-size:17px;border:1px solid var(--line);background:var(--night);border-radius:6px;padding:4px 10px;width:100%}
+.box .seg{background:var(--night)}.box .seg button{background:none;white-space:normal;font-size:15px;font-weight:400;color:inherit}.box .seg button[aria-pressed=true]{background:var(--shell);color:var(--bitumen);font-weight:700}
+#jcode{text-transform:uppercase;letter-spacing:.14em;font-weight:700}#jmsg{font-weight:700;font-size:16px;color:#ffd9a0}.fine{margin-top:16px;font-size:15px;color:var(--soft)}
+@media(max-width:860px){.lob{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap lob" id="v-lobby" hidden>
+ <div><h2 data-i="lb_h"></h2><p class="lede" data-i="lb_p"></p><p class="who" id="here" role="status"></p><ul id="rooms"></ul><p class="fine" id="lhint"></p></div>
+ <div id="forms">
+  <form class="box" id="fopen"><h3 data-i="lb_open"></h3>
+   <div class="seg" id="ggame" role="group"><button type="button" data-g="ur" data-i="tab_ur"></button><button type="button" data-g="bm" data-i="tab_bm"></button></div>
+   <div class="oline"><span id="osum"></span><button type="button" id="oedit" class="plain" data-i="o_edit"></button></div><ul id="ochg" class="chgl"></ul>
+   <label><span data-i="lb_name"></span><input id="oname" maxlength="24" autocomplete="off"></label>
+   <label><span data-i="lb_pw"></span><input id="opw" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label><span data-i="lb_pwhint"></span>
+   <button data-i="lb_open"></button></form>
+  <form class="box" id="fjoin"><h3 data-i="lb_code"></h3><p id="jmsg" role="status" hidden></p>
+   <label><span data-i="lb_c"></span><input id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+   <label><span data-i="lb_pw2"></span><input id="jpw" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+   <button data-i="lb_join"></button></form>
+ </div>
+</section>
+<style>
+.jump{background:#65290f}.jump .scroll{display:flex;gap:6px;padding-block:6px}.jump a{padding:10px 14px;text-decoration:none;font-weight:700;min-height:44px;flex:none}.jump a:hover{text-decoration:underline}
+.band{padding-block:clamp(36px,5vw,68px)}.lede{margin-top:14px;font-size:19px}
+.rules{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0}
+.rules li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--line)}
+.rules p{max-width:72ch}.tag{font-weight:700;font-size:15px;line-height:1.3;display:flex;gap:9px;align-items:center;align-self:start;padding-top:3px}
+.tag svg{width:20px;height:20px;flex:none}
+#v-rules{padding-bottom:40px}#v-rules summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 0;min-height:44px;border-top:1px solid var(--line)}
+@media(max-width:640px){.rules li{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="wrap" id="v-rules" hidden><details><summary data-i="h_rules"></summary><p data-i="p_rules"></p><ol class="rules" id="rulelist"></ol></details></section>
+<div id="v-tablet" hidden>
+<nav class="jump"><div class="wrap scroll"><a href="#photos" data-i="nav_photo"></a><a href="#front" data-i="nav_obv"></a><a href="#back" data-i="nav_rev"></a><a href="#questions" data-i="nav_find"></a><a href="#sources" data-i="nav_src"></a></div></nav>
+<style>
+.clay{background:#7d3a1f;color:#fff3da}
+.clay .top2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start;margin-bottom:44px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:24px 0 0;font-size:16px}dt{font-weight:700}dd{margin:0}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pics figure{margin:0;font-size:14px;line-height:1.35}.pics img{width:100%;height:auto;aspect-ratio:1050/1130;object-fit:cover;display:block;border-radius:4px;background:#000;margin-bottom:6px}
+.pics button{padding:0;background:none;display:block;width:100%;min-height:0}.credit{font-size:14px;line-height:1.35;margin-top:10px;grid-column:1/-1;max-width:none}
+.obv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:10px;margin:22px 0 52px;padding:0;list-style:none}
+.obv li{background:#65290f;border-radius:4px;padding:12px 14px;font-size:16px;line-height:1.35}
+.obv b{display:block}.tl{font-family:"Gentium Book Plus","Gentium Plus",Gentium,"Charis SIL","Noto Serif",Georgia,serif}.obv .tl{font-size:15px;margin:3px 0 5px;color:#ffdca6}
+.rev{display:grid;gap:0;margin-top:22px}
+.rev article{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:2px solid #b0653f}
+.rev h4{margin:0;grid-column:1/-1;font-size:20px;line-height:1.2}
+.rev ol{list-style:none;margin:0;padding:0;font-size:18px;line-height:1.5}.rev ol li{padding-left:2.1em;text-indent:-2.1em}.rev ol li::before{content:attr(data-n);display:inline-block;width:2.1em;text-indent:0;font:14px "Alegreya Sans",system-ui,sans-serif;color:#ffcf98}
+.rev sup{font-size:.68em;line-height:0}.tr{font-size:18px}.ln{color:#ffcf98;font-weight:400}.note{grid-column:1/-1;font-size:15px;line-height:1.45;color:#ffe2b8;max-width:86ch}
+@media(max-width:900px){.clay .top2,.rev article{grid-template-columns:1fr}.obv{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-flow:row}}
+@media(max-width:420px){.obv li{padding:10px}}
+</style>
+<section class="band clay" id="photos"><div class="wrap">
+ <div class="top2"><div><h2 data-i="h_tablet"></h2><p class="lede" data-i="p_tablet"></p><dl id="facts"></dl></div>
+ <div class="pics"><figure><button id="pic1"><img src="obv.jpg" alt="" width="1072" height="1120"></button><figcaption data-i="cap_obv"></figcaption></figure><figure><button id="pic2"><img src="rev.jpg" alt="" width="1050" height="1144"></button><figcaption data-i="cap_rev"></figcaption></figure><p class="credit" data-i="credit"></p></div></div>
+ <h3 id="front" data-i="h_obv"></h3><p data-i="p_obv" style="margin-top:6px"></p><ol class="obv" id="obv"></ol>
+ <h3 id="back" data-i="h_rev"></h3><p data-i="p_rev" style="margin-top:6px"></p><div class="rev" id="rev"></div>
+</div></section>
+<style>
+.qs{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 44px;counter-reset:q}
+.qs h3{margin-bottom:6px}.qs p+p{margin-top:8px;font-weight:700}
+.qhead{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+.src{list-style:none;padding:0;margin:20px 0 0;columns:2;column-gap:44px;font-size:16px;line-height:1.4}.src li{break-inside:avoid;padding-bottom:12px}
+.srcband{background:var(--night)}.srcnote{margin-top:22px;font-size:16px}
+@media(max-width:760px){.qs{grid-template-columns:1fr}.src{columns:1}}
+dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:96vh}dialog::backdrop{background:rgba(5,10,30,.85)}dialog img{display:block;max-width:96vw;max-height:94vh}
+</style>
+<section class="band" id="questions"><div class="wrap"><div class="qhead"><h2 data-i="h_find"></h2><button id="copyq" data-i="copyq"></button></div><p class="lede" data-i="p_find"></p><ol class="qs" id="qs"></ol></div></section>
+<section class="band srcband" id="sources"><div class="wrap"><h2 data-i="h_src"></h2><ul class="src" id="src"></ul><p class="srcnote" data-i="src_note"></p><p class="srcnote"><a href="https://github.com/Skatophagos/royal-game-of-ur" target="_blank" rel="noopener">github.com/Skatophagos/royal-game-of-ur</a></p></div></section>
+</div>
+</main>
+<style>
+button.plain,.net button.plain{background:none;border:1px solid var(--line);font-weight:400}
+.obtn{text-align:left;width:100%}.obtn.odd{box-shadow:inset 0 0 0 2px #ffb36a}
+.oline{display:flex;gap:10px;align-items:center;justify-content:space-between}.box .oline button{background:none;color:inherit;font-weight:400}
+.chgl{margin:0;padding-left:20px;color:#ffd9a0}.chgl:empty{display:none}
+#rooms small.chg{color:#ffd9a0}
+.net .chg,.net .ask{flex:1 1 100%}.net .chg ul,.net .ask ul{margin:4px 0 8px;padding-left:20px;font-size:15px;color:#ffd9a0}.net .chg p,.net .ask p{max-width:none}
+.net .ask{background:#7d3a1f;border-radius:8px;padding:12px 14px}.net .ask ul{color:#fff3da}.net .ask p{margin-bottom:6px}.net .ask button{margin:4px 8px 0 0}.net .ask button[data-n=ack]{background:var(--red);color:#fff;font-weight:700}
+.net .chg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.net .chg p{flex:1 1 200px}.net .chg ul{flex:1 1 100%;order:3;margin:0}
+.odlg{background:var(--night);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(760px,96vw);max-height:92vh;overflow:auto}
+.odlg>*{padding-inline:22px}
+.ohead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px 8px;position:sticky;top:0;background:var(--night);z-index:1}.ohead h2{font-size:26px}.ohead button{flex:none;white-space:nowrap}
+.olede{font-size:16px;color:var(--soft);max-width:none}
+#olist{list-style:none;margin:14px 0 0;padding-block:0}
+#olist li{border-top:1px solid var(--line);padding:12px 0}
+#olist fieldset{border:0;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+#olist legend{font-weight:800;font-size:19px;padding:0;margin-bottom:4px}
+#olist fieldset>p{font-size:15px;line-height:1.4;color:var(--soft);max-width:none}
+#olist label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--deep);cursor:pointer;line-height:1.35;min-height:44px}
+#olist input{width:20px;height:20px;accent-color:var(--red);flex:none;margin:2px 0 0}
+#olist label:has(input:checked){box-shadow:inset 0 0 0 2px var(--shell)}
+#olist small{display:block;font-size:14px;color:var(--shell2)}
+#olist li.off{opacity:.55}#olist li.off label{cursor:default}
+#olist li.chg legend::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffb36a;margin-left:9px}
+.onote{font-size:15px;color:#ffd9a0;padding-top:10px;max-width:none}.onote:empty{display:none}
+.ofoot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;background:var(--night);padding-block:14px 18px;border-top:1px solid var(--line);margin-top:14px}
+#oapply{background:var(--red);color:#fff;font-weight:700;margin-left:auto}
+@media(max-width:430px){.odlg>*{padding-inline:14px}.ohead h2{font-size:22px}}
+</style>
+<dialog id="odlg" class="odlg" aria-labelledby="otitle">
+ <div class="ohead"><h2 id="otitle"></h2><button id="oclose" class="plain" data-i="o_close"></button></div>
+ <p class="olede" data-i="o_p"></p>
+ <ol id="olist"></ol>
+ <p class="onote" id="onote"></p>
+ <div class="ofoot"><button id="oreset" class="plain" data-i="o_reset"></button><button id="oapply"></button></div>
+</dialog>
+<dialog id="big"><form method="dialog"><button style="padding:0;background:none"><img alt=""></button></form></dialog>
+<!--SCRIPTS-->
+</body>
+</html>
