@@ -15,9 +15,33 @@ const page = read('src/index.html').replace(/(<(\w+)[^>]*\sdata-i="(\w+)"[^>]*>)
   return open + T.en[key].replace(/&/g, '&amp;').replace(/</g, '&lt;') + close;
 });
 
+/* The workbench for the Hurrian hymn (workbench/hurrian-h6.html, the finished page of github.com/Skatophagos/Hurrian-6,
+   copied without a change) runs in a frame inside the music panel. Here it gets what it needs for that: a door to its
+   state (window.H6), a playhead that can follow the loop, this page's
+   instrument in place of its own, and tabs that work without an address. Its looks stay as they are. */
+function workbench() {
+  let w = read('workbench/hurrian-h6.html');
+  const put = (n, from, to) => { const k = w.split(from).length - 1; if (k !== n) throw new Error(`workbench: ${k} instead of ${n} times: ${from}`); w = w.split(from).join(to); };
+  put(1, 'var L = null;', "var L = '{{LANG}}';");
+  put(1, "  try { localStorage.setItem('h6-lang', L); } catch (e) {}\n  window", '  window');
+  put(1, '</style>\n</head>', '.langbar{display:none}\n</style>\n</head>'); // it follows the language of the game
+  put(2, "location.hash = 'score'", "showTab('score')");
+  put(2, 'function schedule(evs, t0, cfg, k) {', 'function schedule(evs, t0, cfg, k) {\n  if (window.H6.play) return window.H6.play(evs, t0, cfg, k);');
+  put(2, 'if (!P || !AU.ctx) return;', 'if (!P || !AU.ctx && !P.beat) return;');
+  put(2, 'const beat = P.t0 + (AU.ctx.currentTime - P.start) / P.spb;', 'const beat = P.beat ? P.beat() : window.H6.where(P);');
+  put(2, "showTab(location.hash.slice(1) || 'score');\n})();", `showTab('score');
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); showTab(a.getAttribute('href').slice(1)); } });
+window.H6 = { S, AU, kick, preset: applyPreset, stop: stopPlayback, button: updatePlayBtn,
+  vib: (s, ms, amp) => { if (s < 10 && s > 0) { pendingVis.push({ s, at: performance.now() + Math.max(0, ms), amp }); kick(); } },
+  set: o => { stopPlayback(); S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.bpm = o.bpm; S.line = o.line; S.sel = null; S.k = o.k; [LY.yL, LY.yR] = yokeEnds(S.cfg.dir); layoutLyre(); recompute(); renderBench(); renderView(S.tab); } };
+})();`);
+  return 'const H6PAGE = ' + JSON.stringify(w).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') + ';\n';
+}
+
 if (process.argv.includes('--artifact')) {
   fs.rmSync('dist/artifact', { recursive: true, force: true }); fs.mkdirSync('dist/artifact', { recursive: true });
-  fs.writeFileSync('dist/artifact/index.html', swap(page, '<!--SCRIPTS-->', SCRIPTS.map(f => `<script src="${f}.js"></script>`).join('\n')));
+  fs.writeFileSync('dist/artifact/index.html', swap(page, '<!--SCRIPTS-->', ['h6page', ...SCRIPTS].map(f => `<script src="${f}.js"></script>`).join('\n')));
+  fs.writeFileSync('dist/artifact/h6page.js', workbench());
   SCRIPTS.forEach(f => fs.writeFileSync(`dist/artifact/${f}.js`, script(f)));
   for (const p of ['obv.jpg', 'rev.jpg']) fs.copyFileSync('img/' + p, 'dist/artifact/' + p);
   console.log('dist/artifact written');
@@ -42,7 +66,7 @@ if (process.argv.includes('--artifact')) {
     .replace(/<link rel="preconnect"[^\n]*\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^\n]*\n/, () => `<style>\n${fonts}</style>\n`);
   if (/googleapis|claude:search/.test(h) || !h.includes('og:image')) throw new Error('the head was not replaced');
   for (const p of ['obv.jpg', 'rev.jpg']) h = swap(h, `src="${p}"`, `src="data:image/jpeg;base64,${b64('img/' + p)}"`);
-  h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n` + SCRIPTS.map(f => `<script>\n${script(f)}</script>`).join('\n'));
+  h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n<script>\n${workbench()}</script>\n` + SCRIPTS.map(f => `<script>\n${script(f)}</script>`).join('\n'));
   fs.writeFileSync('index.html', h); fs.writeFileSync('windows/page.html', h); // the second copy is what windows/main.go puts into the program
   console.log(`index.html written, ${(Buffer.byteLength(h) / 1e6).toFixed(2)} MB`);
 }

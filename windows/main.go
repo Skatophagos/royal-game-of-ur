@@ -170,8 +170,8 @@ func inBrowser() {
 
 // Links to other sites belong in the person's own browser. F11 is the usual key for the whole screen.
 const script = `document.addEventListener('DOMContentLoaded',()=>window.chrome.webview.postMessage('up'));
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a){e.preventDefault();window.chrome.webview.postMessage('open '+a.href)}},true);
-document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();window.chrome.webview.postMessage('full')}},true);`
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a){e.preventDefault();top.chrome.webview.postMessage('open '+a.href)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();top.chrome.webview.postMessage('full')}},true);`
 
 func main() {
 	runtime.LockOSThread()

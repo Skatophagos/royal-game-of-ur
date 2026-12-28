@@ -66,7 +66,7 @@ A record is a plain text file: a few lines about the game, then the turns, Light
 | `2:2-4*` | the star is a rosette; on the Ur board the extra throw follows in the same cell |
 | `3:4x7` | an opposing piece is knocked off |
 | `1:14-off` | the piece leaves the board |
-| `0:-` | nothing can move |
+| `3:-` | throw 3, but nothing can move (own piece in the way, or the opponent holds the rosette); a throw of 0 is always `0:-` |
 | `1:SIM8-9` | game of the tablet: the birds go by the signs that write them there: SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈) |
 | `3>7:DAR0-7` | the sheep bone gave 3, the ox bone turned it into 7 |
 | `2>0:-` | the ox bone said no, the turn is lost |
