@@ -22,10 +22,11 @@ Deutsch und 中文 stehen am Ende dieser Datei.
 
 `index.html` is the whole page in one file (1.2 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network.
 
-**Online play** has no server of its own. The two browsers connect directly (WebRTC); the public [PeerJS](https://peerjs.com) server introduces them, and the first visitor's browser keeps the list of rooms for the others. Three things follow:
+**Online play** has no server of its own. The two browsers connect directly (WebRTC); the public [PeerJS](https://peerjs.com) server introduces them, and the first visitor's browser keeps the list of rooms for the others. Four things follow:
 
 - Every copy of the page, wherever it is hosted, shares one lobby.
 - The two players' browsers can see each other's network address.
+- A browser that may not connect to others (behind some VPNs, company networks or strict privacy settings) cannot play online. The page checks this first and says so.
 - The password keeps strangers out of a room. It does not protect anything secret, so use a throwaway word. Nothing stops somebody who edits the code from cheating.
 
 A host that forbids outgoing connections (a strict `connect-src` policy) switches online play off and leaves the rest working.

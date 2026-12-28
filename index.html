@@ -634,6 +634,8 @@ en: {
   n_nocode: 'There is no open room with that code.', n_full: 'That room already has two players.', n_badpw: 'That is not the right password.', n_needpw: 'This room has a password. Please enter it.', n_gone: 'The room was closed.',
   n_fail: 'No connection to the matching service. Check the network and try again.', n_quit: 'Leave the room',
   n_hint_c: 'The lobby shows everyone who has this page open in Claude. Share the page with the people you want to play with.', n_hint_p: 'Rooms and games run directly between browsers. A public PeerJS server only introduces them. The two browsers in a room can therefore see each other’s network address.',
+  n_blocked: 'This browser or network does not let browsers connect to each other, so online play cannot work here. A VPN, a company network or a strict privacy setting can be the cause. Everything else on the page works.',
+  n_nolink: 'The two browsers could not reach each other. A VPN, a company network or a strict privacy setting on either side can be the cause. Try again or change the network.',
   n_none: 'Online play is not available in this view. Open the page signed in to Claude, or use the stand-alone copy on your own site.',
   t_tap: 'Tap the ringed piece on the board', t_next: 'Next', t_back: 'Back', t_step: (a, b) => `Step ${a} of ${b}`, t_play: 'Play against the computer', t_other: 'Next lesson: the game of the tablet', t_other2: 'To the lesson on the Ur board',
   a_board: 'Game board', a_piece: (b, p) => `${b || 'Piece'} ${p ? 'on house ' + p : 'in hand'}`, a_to: h => `Move to house ${h}`, a_home: 'Move off the board',
@@ -761,6 +763,8 @@ de: {
   n_nocode: 'Zu diesem Code gibt es keinen offenen Raum.', n_full: 'In diesem Raum sind schon zwei Spieler.', n_badpw: 'Das Passwort stimmt nicht.', n_needpw: 'Dieser Raum hat ein Passwort. Bitte geben Sie es ein.', n_gone: 'Der Raum wurde geschlossen.',
   n_fail: 'Der Vermittlungsdienst ist nicht erreichbar. Bitte Netzwerk prüfen und erneut versuchen.', n_quit: 'Raum verlassen',
   n_hint_c: 'Die Lobby zeigt alle, die diese Seite gerade in Claude geöffnet haben. Geben Sie die Seite für Ihre Mitspieler frei.', n_hint_p: 'Räume und Partien laufen direkt zwischen den Browsern. Ein öffentlicher PeerJS-Server stellt nur den Kontakt her. Die beiden Browser in einem Raum sehen daher gegenseitig ihre Netzwerkadresse.',
+  n_blocked: 'Dieser Browser oder dieses Netz lässt keine direkten Verbindungen zwischen Browsern zu, deshalb geht Online-Spiel hier nicht. Ein VPN, ein Firmennetz oder strenge Privatsphäre-Einstellungen können der Grund sein. Alles andere auf der Seite funktioniert.',
+  n_nolink: 'Die beiden Browser konnten einander nicht erreichen. Ein VPN, ein Firmennetz oder strenge Privatsphäre-Einstellungen auf einer der beiden Seiten können der Grund sein. Versuchen Sie es noch einmal oder in einem anderen Netz.',
   n_none: 'Online-Spiel ist in dieser Ansicht nicht möglich. Öffnen Sie die Seite bei Claude angemeldet oder nutzen Sie die eigenständige Kopie auf Ihrer Website.',
   t_tap: 'Stein mit gelbem Ring antippen', t_next: 'Weiter', t_back: 'Zurück', t_step: (a, b) => `Schritt ${a} von ${b}`, t_play: 'Gegen den Computer spielen', t_other: 'Nächste Lektion: das Spiel der Tafel', t_other2: 'Zur Lektion über das Brett aus Ur',
   a_board: 'Spielbrett', a_piece: (b, p) => `${b || 'Stein'} ${p ? 'auf Haus ' + p : 'in der Hand'}`, a_to: h => `Auf Haus ${h} ziehen`, a_home: 'Vom Brett ziehen',
@@ -888,6 +892,8 @@ zh: {
   n_nocode: '没有找到这个配对码的房间。', n_full: '这个房间已经有两个人了。', n_badpw: '密码不对。', n_needpw: '这个房间有密码，请输入。', n_gone: '房间已经关闭。',
   n_fail: '连不上配对服务器，请检查网络后再试。', n_quit: '离开房间',
   n_hint_c: '大厅里能看到所有在 Claude 里打开本页的人。想和谁玩，先把页面分享给对方。', n_hint_p: '房间和对局都在浏览器之间直接进行，公共的 PeerJS 服务器只负责牵线，所以同一房间的两个浏览器能看到彼此的网络地址。',
+  n_blocked: '当前的浏览器或网络不允许浏览器之间直接连接，所以这里不能联机。可能是 VPN、公司网络或较严的隐私设置造成的。页面上其他功能都能用。',
+  n_nolink: '两边的浏览器没能互相连上。任何一方开着 VPN、在公司网络里或隐私设置较严，都可能这样。请再试一次，或者换个网络。',
   n_none: '当前窗口无法联机。请登录 Claude 后打开本页，或使用放在自己网站上的独立版本。',
   t_tap: '请点棋盘上带黄圈的棋子', t_next: '下一步', t_back: '上一步', t_step: (a, b) => `第 ${a} 步，共 ${b} 步`, t_play: '和电脑下一局', t_other: '下一课：泥板玩法', t_other2: '去学乌尔棋盘',
   a_board: '棋盘', a_piece: (b, p) => `${b || '棋子'}，${p ? '在第 ' + p + ' 格' : '在手中'}`, a_to: h => `走到第 ${h} 格`, a_home: '走出棋盘',
@@ -1227,22 +1233,33 @@ const Net = (() => {
     const revive = (p, ok) => p.on('disconnected', () => setTimeout(() => { if (ok() && !p.destroyed && p.disconnected) p.reconnect(); }, 1500));
     const pulse = (list, lost) => setInterval(() => { for (const x of list()) { if (Date.now() - x.heard > 15000) lost(x); else if (x.c.open) x.c.send({ ping: 1 }); } }, 3000);
     const all = new Set(); addEventListener('pagehide', () => all.forEach(p => p.destroy()));
+    /* Can this browser connect to another one at all? VPNs, company networks and strict privacy settings can rule it out; then not a
+       single address turns up. Such a browser must not become the keeper of the lobby, because nobody could reach it. */
+    let known = null;
+    const able = () => known || (known = new Promise(ok => {
+      let pc; const end = v => { if (pc) { pc.onicecandidate = null; pc.close(); pc = null; } ok(v); };
+      try {
+        pc = new RTCPeerConnection(opts().config || { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        pc.onicecandidate = e => { if (e.candidate && e.candidate.candidate) end(true); else if (!e.candidate) end(false); };
+        pc.createDataChannel('x'); pc.createOffer().then(o => pc && pc.setLocalDescription(o)).catch(() => end(false)); setTimeout(end, 5000, false);
+      } catch (e) { end(false); }
+    }));
     const mk = (...a) => { const p = new window.Peer(...a); all.add(p); p.on('close', () => all.delete(p)); return p; };
 
     let mine = null, repost = () => {}; // the card of the room this page hosts
     return {
       async lobby({ rooms, status }) {
         const LOB = 'ur20sq2-lobby'; // the same for every copy of the page, wherever it is hosted; raise the 2 here and in rid() when the messages change
-        let on = true, lead = null, me = null, up = null, folk = new Set(), clock = 0, beat = 0;
+        let on = true, lead = null, me = null, up = null, folk = new Set(), clock = 0, beat = 0, miss = 0;
         const again = ms => { clearTimeout(clock); if (on) clock = setTimeout(elect, ms); };
         const drop = () => { for (const p of [lead, me]) if (p) p.destroy(); lead = me = up = null; folk = new Set(); };
         const list = () => tidy([mine, ...[...folk].map(x => x.card)].filter(Boolean));
         const tell = () => { if (!lead) return; const r = list(), n = folk.size + 1; folk.forEach(x => { if (x.c.open) x.c.send({ rooms: r, n }); }); rooms(r, n); };
         repost = () => { if (lead) tell(); else if (up && up.c.open) up.c.send({ card: mine }); };
         function elect() { // try to become the one who keeps the list
-          if (!on) return; drop(); status('try');
+          if (!on) return; drop(); status(miss > 1 ? 'fail' : 'try'); // after two failed attempts say so, and keep trying
           const p = mk(LOB, opts()); let ok = false;
-          p.on('open', () => { if (ok) return; ok = true; lead = p; status('on'); tell(); });
+          p.on('open', () => { if (ok) return; ok = true; miss = 0; lead = p; status('on'); tell(); });
           p.on('connection', c => { const x = { c, card: null, heard: Date.now() };
             c.on('open', () => { if (folk.size > 60) return c.close(); folk.add(x); tell(); });
             c.on('data', d => { x.heard = Date.now(); if (d && 'card' in d) { x.card = cardOk(d.card) ? card(d.card) : null; tell(); } });
@@ -1252,16 +1269,16 @@ const Net = (() => {
         }
         function visit() { // somebody else keeps the list
           if (!on) return; const p = me = mk(opts()); let live = false;
-          const lost = () => { if (me === p) { p.destroy(); me = up = null; again(300 + Math.random() * 1500); } };
+          const lost = () => { if (me === p) { if (!live) miss++; p.destroy(); me = up = null; again(300 + Math.random() * 1500); } };
           setTimeout(() => { if (!live) lost(); }, 9000);
           p.on('open', () => { if (up) return; const c = p.connect(LOB, { reliable: true }); up = { c, heard: Date.now() };
-            c.on('open', () => { live = true; up.heard = Date.now(); status('on'); c.send({ card: mine }); });
+            c.on('open', () => { live = true; miss = 0; up.heard = Date.now(); status('on'); c.send({ card: mine }); });
             c.on('data', d => { if (up) up.heard = Date.now(); if (d && Array.isArray(d.rooms)) rooms(tidy(d.rooms), +d.n || 1); });
             c.on('close', lost); });
           p.on('error', e => { if (e.type === 'peer-unavailable' || !live) lost(); });
         }
         beat = pulse(() => lead ? [...folk] : up && up.c.open ? [up] : [], x => { x.c.close(); if (folk.delete(x)) tell(); });
-        elect();
+        status('try'); able().then(yes => { if (!on) return; if (yes) elect(); else status('blocked'); });
         return { leave() { on = false; clearTimeout(clock); clearInterval(beat); repost = () => {}; drop(); } };
       },
       async host({ code, name, g, o, pass, status, data }) {
@@ -1310,7 +1327,7 @@ const Net = (() => {
         p.on('open', () => { if (!x) call(); });
         revive(p, () => !over);
         p.on('error', e => { if (e.type === 'peer-unavailable') { x = null; retry(); } else if (!been && DOWN.includes(e.type)) end('fail'); });
-        setTimeout(() => { if (!been && !over) end('nocode'); }, 15000);
+        setTimeout(() => { if (!been && !over) end('nolink'); }, 15000); // the room answered the matching service, but no connection came about
         return { send: m => { last = m; if (on && x && x.c.open) x.c.send({ m }); }, card() {}, close };
       }
     };
@@ -1702,9 +1719,9 @@ async function openLobby() {
 function shutLobby() { if (lobSt === 'off') return; lobTok++; if (lob) lob.leave(); lob = null; lobSt = 'off'; rooms = []; }
 function drawLobby() {
   if ($('v-lobby').hidden) return;
-  const ok = Net.possible() && lobSt !== 'none', name = g => g === 'ur' ? L.tab_ur : L.tab_bm;
+  const ok = Net.possible() && lobSt !== 'none' && lobSt !== 'blocked', name = g => g === 'ur' ? L.tab_ur : L.tab_bm;
   $('forms').hidden = !ok;
-  $('here').textContent = !ok ? L.n_none : lobSt === 'on' ? L.lb_n(here) : lobSt === 'fail' ? L.lb_fail : L.lb_try;
+  $('here').textContent = !ok ? (lobSt === 'blocked' ? L.n_blocked : L.n_none) : lobSt === 'on' ? L.lb_n(here) : lobSt === 'fail' ? L.lb_fail : L.lb_try;
   $('lhint').textContent = !ok ? '' : Net.inClaude() ? L.n_hint_c : L.n_hint_p;
   const html = !ok || lobSt !== 'on' ? '' : rooms.length ? rooms.map(r => { const c = r.code.toUpperCase();
     const ch = changes(r.g, r.o); // anyone can see what a room plays by before sitting down
@@ -1712,7 +1729,7 @@ function drawLobby() {
   if ($('rooms').dataset.k !== html) { $('rooms').dataset.k = html; $('rooms').innerHTML = html; }
   document.querySelectorAll('#ggame button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === gpick));
   $('osum').textContent = L.o_btn + L.col + sumText(gpick, set.opts[gpick]); $('ochg').innerHTML = changes(gpick, set.opts[gpick]).map(x => `<li>${esc(x)}</li>`).join('');
-  const m = { nocode: L.n_nocode, full: L.n_full, badpw: L.n_badpw, needpw: L.n_needpw, gone: L.n_gone, fail: L.n_fail, none: L.n_none, try: L.n_try }[jerr] || '';
+  const m = { nocode: L.n_nocode, full: L.n_full, badpw: L.n_badpw, needpw: L.n_needpw, gone: L.n_gone, nolink: L.n_nolink, fail: L.n_fail, none: L.n_none, try: L.n_try }[jerr] || '';
   $('jmsg').textContent = m; $('jmsg').hidden = !m;
   document.querySelectorAll('#forms form > button').forEach(b => { b.disabled = jerr === 'try'; });
 }

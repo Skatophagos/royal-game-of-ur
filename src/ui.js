@@ -380,9 +380,9 @@ async function openLobby() {
 function shutLobby() { if (lobSt === 'off') return; lobTok++; if (lob) lob.leave(); lob = null; lobSt = 'off'; rooms = []; }
 function drawLobby() {
   if ($('v-lobby').hidden) return;
-  const ok = Net.possible() && lobSt !== 'none', name = g => g === 'ur' ? L.tab_ur : L.tab_bm;
+  const ok = Net.possible() && lobSt !== 'none' && lobSt !== 'blocked', name = g => g === 'ur' ? L.tab_ur : L.tab_bm;
   $('forms').hidden = !ok;
-  $('here').textContent = !ok ? L.n_none : lobSt === 'on' ? L.lb_n(here) : lobSt === 'fail' ? L.lb_fail : L.lb_try;
+  $('here').textContent = !ok ? (lobSt === 'blocked' ? L.n_blocked : L.n_none) : lobSt === 'on' ? L.lb_n(here) : lobSt === 'fail' ? L.lb_fail : L.lb_try;
   $('lhint').textContent = !ok ? '' : Net.inClaude() ? L.n_hint_c : L.n_hint_p;
   const html = !ok || lobSt !== 'on' ? '' : rooms.length ? rooms.map(r => { const c = r.code.toUpperCase();
     const ch = changes(r.g, r.o); // anyone can see what a room plays by before sitting down
@@ -390,7 +390,7 @@ function drawLobby() {
   if ($('rooms').dataset.k !== html) { $('rooms').dataset.k = html; $('rooms').innerHTML = html; }
   document.querySelectorAll('#ggame button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === gpick));
   $('osum').textContent = L.o_btn + L.col + sumText(gpick, set.opts[gpick]); $('ochg').innerHTML = changes(gpick, set.opts[gpick]).map(x => `<li>${esc(x)}</li>`).join('');
-  const m = { nocode: L.n_nocode, full: L.n_full, badpw: L.n_badpw, needpw: L.n_needpw, gone: L.n_gone, fail: L.n_fail, none: L.n_none, try: L.n_try }[jerr] || '';
+  const m = { nocode: L.n_nocode, full: L.n_full, badpw: L.n_badpw, needpw: L.n_needpw, gone: L.n_gone, nolink: L.n_nolink, fail: L.n_fail, none: L.n_none, try: L.n_try }[jerr] || '';
   $('jmsg').textContent = m; $('jmsg').hidden = !m;
   document.querySelectorAll('#forms form > button').forEach(b => { b.disabled = jerr === 'try'; });
 }

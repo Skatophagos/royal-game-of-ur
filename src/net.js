@@ -91,22 +91,33 @@ const Net = (() => {
     const revive = (p, ok) => p.on('disconnected', () => setTimeout(() => { if (ok() && !p.destroyed && p.disconnected) p.reconnect(); }, 1500));
     const pulse = (list, lost) => setInterval(() => { for (const x of list()) { if (Date.now() - x.heard > 15000) lost(x); else if (x.c.open) x.c.send({ ping: 1 }); } }, 3000);
     const all = new Set(); addEventListener('pagehide', () => all.forEach(p => p.destroy()));
+    /* Can this browser connect to another one at all? VPNs, company networks and strict privacy settings can rule it out; then not a
+       single address turns up. Such a browser must not become the keeper of the lobby, because nobody could reach it. */
+    let known = null;
+    const able = () => known || (known = new Promise(ok => {
+      let pc; const end = v => { if (pc) { pc.onicecandidate = null; pc.close(); pc = null; } ok(v); };
+      try {
+        pc = new RTCPeerConnection(opts().config || { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        pc.onicecandidate = e => { if (e.candidate && e.candidate.candidate) end(true); else if (!e.candidate) end(false); };
+        pc.createDataChannel('x'); pc.createOffer().then(o => pc && pc.setLocalDescription(o)).catch(() => end(false)); setTimeout(end, 5000, false);
+      } catch (e) { end(false); }
+    }));
     const mk = (...a) => { const p = new window.Peer(...a); all.add(p); p.on('close', () => all.delete(p)); return p; };
 
     let mine = null, repost = () => {}; // the card of the room this page hosts
     return {
       async lobby({ rooms, status }) {
         const LOB = 'ur20sq2-lobby'; // the same for every copy of the page, wherever it is hosted; raise the 2 here and in rid() when the messages change
-        let on = true, lead = null, me = null, up = null, folk = new Set(), clock = 0, beat = 0;
+        let on = true, lead = null, me = null, up = null, folk = new Set(), clock = 0, beat = 0, miss = 0;
         const again = ms => { clearTimeout(clock); if (on) clock = setTimeout(elect, ms); };
         const drop = () => { for (const p of [lead, me]) if (p) p.destroy(); lead = me = up = null; folk = new Set(); };
         const list = () => tidy([mine, ...[...folk].map(x => x.card)].filter(Boolean));
         const tell = () => { if (!lead) return; const r = list(), n = folk.size + 1; folk.forEach(x => { if (x.c.open) x.c.send({ rooms: r, n }); }); rooms(r, n); };
         repost = () => { if (lead) tell(); else if (up && up.c.open) up.c.send({ card: mine }); };
         function elect() { // try to become the one who keeps the list
-          if (!on) return; drop(); status('try');
+          if (!on) return; drop(); status(miss > 1 ? 'fail' : 'try'); // after two failed attempts say so, and keep trying
           const p = mk(LOB, opts()); let ok = false;
-          p.on('open', () => { if (ok) return; ok = true; lead = p; status('on'); tell(); });
+          p.on('open', () => { if (ok) return; ok = true; miss = 0; lead = p; status('on'); tell(); });
           p.on('connection', c => { const x = { c, card: null, heard: Date.now() };
             c.on('open', () => { if (folk.size > 60) return c.close(); folk.add(x); tell(); });
             c.on('data', d => { x.heard = Date.now(); if (d && 'card' in d) { x.card = cardOk(d.card) ? card(d.card) : null; tell(); } });
@@ -116,16 +127,16 @@ const Net = (() => {
         }
         function visit() { // somebody else keeps the list
           if (!on) return; const p = me = mk(opts()); let live = false;
-          const lost = () => { if (me === p) { p.destroy(); me = up = null; again(300 + Math.random() * 1500); } };
+          const lost = () => { if (me === p) { if (!live) miss++; p.destroy(); me = up = null; again(300 + Math.random() * 1500); } };
           setTimeout(() => { if (!live) lost(); }, 9000);
           p.on('open', () => { if (up) return; const c = p.connect(LOB, { reliable: true }); up = { c, heard: Date.now() };
-            c.on('open', () => { live = true; up.heard = Date.now(); status('on'); c.send({ card: mine }); });
+            c.on('open', () => { live = true; miss = 0; up.heard = Date.now(); status('on'); c.send({ card: mine }); });
             c.on('data', d => { if (up) up.heard = Date.now(); if (d && Array.isArray(d.rooms)) rooms(tidy(d.rooms), +d.n || 1); });
             c.on('close', lost); });
           p.on('error', e => { if (e.type === 'peer-unavailable' || !live) lost(); });
         }
         beat = pulse(() => lead ? [...folk] : up && up.c.open ? [up] : [], x => { x.c.close(); if (folk.delete(x)) tell(); });
-        elect();
+        status('try'); able().then(yes => { if (!on) return; if (yes) elect(); else status('blocked'); });
         return { leave() { on = false; clearTimeout(clock); clearInterval(beat); repost = () => {}; drop(); } };
       },
       async host({ code, name, g, o, pass, status, data }) {
@@ -174,7 +185,7 @@ const Net = (() => {
         p.on('open', () => { if (!x) call(); });
         revive(p, () => !over);
         p.on('error', e => { if (e.type === 'peer-unavailable') { x = null; retry(); } else if (!been && DOWN.includes(e.type)) end('fail'); });
-        setTimeout(() => { if (!been && !over) end('nocode'); }, 15000);
+        setTimeout(() => { if (!been && !over) end('nolink'); }, 15000); // the room answered the matching service, but no connection came about
         return { send: m => { last = m; if (on && x && x.c.open) x.c.send({ m }); }, card() {}, close };
       }
     };
