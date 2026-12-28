@@ -703,7 +703,8 @@ const recText = () => { const c = document.querySelector('link[rel=canonical]');
 $('rakk').addEventListener('click', () => { set.akk = !set.akk; save(); render(); });
 $('rclay').addEventListener('click', async () => { const cv = $('ccan'); cv.setAttribute('aria-label', L.r_clay); $('cdlg').showModal(); $('cdlg').scrollTop = 0; await Clay.draw(cv, rep.x, changes(rep.x.g, rep.x.o).join(' · ')); });
 $('cclose').addEventListener('click', () => $('cdlg').close());
-$('csave').addEventListener('click', () => $('ccan').toBlob(b => { if (b) give(b, recFile('png')); }, 'image/png'));
+$('csave').addEventListener('click', () => { // on black, like a museum photograph, and small enough to send
+  const s = $('ccan'), t = document.createElement('canvas'), x = t.getContext('2d'); t.width = s.width; t.height = s.height; x.fillStyle = '#0c0a08'; x.fillRect(0, 0, t.width, t.height); x.drawImage(s, 0, 0); t.toBlob(b => { if (b) give(b, recFile('jpg')); }, 'image/jpeg', .9); });
 $('rfile').addEventListener('click', () => {
   give(new Blob([recText()], { type: 'text/plain;charset=utf-8' }), recFile('txt'));
 });
