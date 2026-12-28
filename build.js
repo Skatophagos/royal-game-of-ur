@@ -35,13 +35,14 @@ window.H6 = { S, AU, kick, preset: applyPreset, tempo: v => { $('#bpm').value = 
   vib: (s, ms, amp) => { if (s < 10 && s > 0) { pendingVis.push({ s, at: performance.now() + Math.max(0, ms), amp }); kick(); } },
   set: o => { stopPlayback(); S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.bpm = o.bpm; S.line = o.line; S.sel = null; S.k = o.k; [LY.yL, LY.yR] = yokeEnds(S.cfg.dir); layoutLyre(); recompute(); renderBench(); renderView(S.tab); } };
 })();`);
-  return 'const H6PAGE = ' + JSON.stringify(w).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') + ';\n';
+  return w;
 }
+const inPage = () => 'const H6PAGE = ' + JSON.stringify(workbench()).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') + ';\n'; // one file: the workbench travels inside the page
 
 if (process.argv.includes('--artifact')) {
   fs.rmSync('dist/artifact', { recursive: true, force: true }); fs.mkdirSync('dist/artifact', { recursive: true });
-  fs.writeFileSync('dist/artifact/index.html', swap(page, '<!--SCRIPTS-->', ['h6page', ...SCRIPTS].map(f => `<script src="${f}.js"></script>`).join('\n')));
-  fs.writeFileSync('dist/artifact/h6page.js', workbench());
+  fs.writeFileSync('dist/artifact/index.html', swap(page, '<!--SCRIPTS-->', SCRIPTS.map(f => `<script src="${f}.js"></script>`).join('\n')));
+  for (const l of ['en', 'zh']) fs.writeFileSync(`dist/artifact/h6-${l}.html`, workbench().replace('{{LANG}}', l)); // there the workbench is a file of its own, in each of its two languages
   SCRIPTS.forEach(f => fs.writeFileSync(`dist/artifact/${f}.js`, script(f)));
   for (const p of ['obv.jpg', 'rev.jpg']) fs.copyFileSync('img/' + p, 'dist/artifact/' + p);
   console.log('dist/artifact written');
@@ -66,7 +67,7 @@ if (process.argv.includes('--artifact')) {
     .replace(/<link rel="preconnect"[^\n]*\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^\n]*\n/, () => `<style>\n${fonts}</style>\n`);
   if (/googleapis|claude:search/.test(h) || !h.includes('og:image')) throw new Error('the head was not replaced');
   for (const p of ['obv.jpg', 'rev.jpg']) h = swap(h, `src="${p}"`, `src="data:image/jpeg;base64,${b64('img/' + p)}"`);
-  h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n<script>\n${workbench()}</script>\n` + SCRIPTS.map(f => `<script>\n${script(f)}</script>`).join('\n'));
+  h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n<script>\n${inPage()}</script>\n` + SCRIPTS.map(f => `<script>\n${script(f)}</script>`).join('\n'));
   fs.writeFileSync('index.html', h); fs.writeFileSync('windows/page.html', h); // the second copy is what windows/main.go puts into the program
   console.log(`index.html written, ${(Buffer.byteLength(h) / 1e6).toFixed(2)} MB`);
 }

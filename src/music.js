@@ -207,7 +207,7 @@ function bench() { // put the workbench up, in the language of the page as far a
   if (shown === M.bench) return; shown = M.bench; H6 = null; const f = $('mframe');
   f.onload = () => { const w = f.contentWindow; if (!w || !w.H6) return; H6 = w.H6; hands(H6); lend(w.document); H6.set({ preset: st.preset, cfg: cfgOf(st.preset), bpm: st.bpm, k: st.k, line: st.line }); sig = signature(); follow();
     w.document.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'm' || e.key === 'M') playing ? stop() : start(); if (e.key === 'Escape') $('mdlg').close(); }); };
-  f.srcdoc = H6PAGE.replace('{{LANG}}', shown);
+  if (typeof H6PAGE === 'string') f.srcdoc = H6PAGE.replace('{{LANG}}', shown); else f.src = `h6-${shown}.html`; // inside the page, or as a file beside it (see build.js)
 }
 setInterval(() => { // has anything been changed in the workbench?
   if (!H6 || !$('mdlg').open) return; const W = H6.S;
