@@ -90,10 +90,17 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:430px){.sets small{display:none}.views{margin-bottom:8px;gap:2px}.views a{font-size:15px;padding:8px 1px}#ctext,#cdone{font-size:17px}.sets button{padding:6px 10px}.sets b{font-size:16px}.top{padding-block:10px 8px}.top h1{font-size:24px}.top .seg button{padding:6px 10px}.purse b{font-size:20px}.v.bm .purse{gap:4px}.v.bm .go button{flex-basis:100%}}
 /* pieces */
 .pc{transition:transform .38s cubic-bezier(.3,.8,.4,1)}
-.pc.can{cursor:pointer}.pc .ring{opacity:0}.pc.can .ring{opacity:1}
+.pc:not(.can){pointer-events:none}.pc.can{cursor:pointer}.pc .ring{opacity:0}.pc.can .ring{opacity:1}
 .pc.sel .ring{stroke:#fff;stroke-width:9}
 .pc:focus{outline:none}.pc:focus-visible .ring{opacity:1;stroke:#fff;stroke-width:10}
-.tgt{cursor:pointer}.tgt:hover circle{fill-opacity:.55}.tgt:focus{outline:none}.tgt:focus-visible circle{stroke-width:9}
+.tgt{cursor:pointer}.pc .ring,.tgt,.tgt circle{transition:opacity .15s,stroke .15s,stroke-width .15s,fill-opacity .15s}
+#board.aim .pc.can:not(.hot) .ring{opacity:.25;animation:none}#board.aim .tgt:not(.hot){opacity:.25}
+#board .pc.hot .ring{stroke:#f26a0a;stroke-width:9;opacity:1;transform-box:fill-box;transform-origin:center;animation:throb .7s ease-in-out infinite alternate}
+#board .tgt.hot circle:not(.u){stroke:#f26a0a;stroke-width:8;fill:#f26a0a;fill-opacity:.55;stroke-dasharray:14 9.56;animation:march .7s linear infinite}
+#board .tgt.hot.cap circle:not(.u){stroke:#d4180a;fill:#d4180a;fill-opacity:.5;stroke-dasharray:18 9.02;animation-name:march3}
+#trail polyline{fill:none;stroke:#f26a0a;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 14;animation:march2 .5s linear infinite}#trail .cap{stroke:#d4180a}#trail .under{stroke:#1c1714;stroke-width:12;stroke-opacity:.75}
+@keyframes throb{from{transform:scale(.97)}to{transform:scale(1.09)}}@keyframes march{to{stroke-dashoffset:-23.56}}@keyframes march3{to{stroke-dashoffset:-27.02}}@keyframes march2{to{stroke-dashoffset:-15}}
+.tgt:focus{outline:none}.tgt:focus-visible circle:not(.u){stroke-width:9}
 @keyframes tumble{0%{transform:rotate(-16deg) translateY(-7px)}45%{transform:rotate(12deg)}100%{transform:none}}
 .dice.go2 svg{animation:tumble .32s}
 </style>

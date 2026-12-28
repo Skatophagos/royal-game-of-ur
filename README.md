@@ -23,7 +23,7 @@ Deutsch und 中文 stehen am Ende dieser Datei.
 
 ## Using it
 
-`index.html` is the whole page in one file (1.2 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network. The space bar throws, digits choose a piece, and in a replay the arrow keys go back and forth.
+`index.html` is the whole page in one file (1.2 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network. Point at a piece, or at a place it can go to, and the two light up together with the way between them. The space bar throws, digits choose a piece, and in a replay the arrow keys go back and forth.
 
 **Online play** has no server of its own. The two browsers connect directly (WebRTC); the public [PeerJS](https://peerjs.com) server introduces them, and the first visitor's browser keeps the list of rooms for the others. Four things follow:
 

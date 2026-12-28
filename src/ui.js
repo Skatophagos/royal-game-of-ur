@@ -109,7 +109,7 @@ function drawBoard() {
     }
     o += '</g>';
   }
-  o += '<g id="path"></g><g id="tgts"></g><g id="pcs"></g><g id="keys" pointer-events="none"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
+  o += '<g id="path"></g><g id="trail" pointer-events="none"></g><g id="tgts"></g><g id="pcs"></g><g id="keys" pointer-events="none"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
   svg.innerHTML = o;
   const pcs = $('pcs');
   for (const t of [1, 0]) for (let i = 0; i < E.rules(G.s).n; i++) {
@@ -288,8 +288,9 @@ function render(moved) {
   const show = sel === null ? ms : ms.filter(m => m.i === sel), tos = [...new Set(show.map(m => m.to))];
   $('tgts').innerHTML = tos.map(to => {
     const side = s.t === viewer() ? 0 : 1, [x, y] = P(...(to === end ? homeSpot(g, side, s.p[s.t].filter(p => p === end).length) : house(g, side, to))), cap = show.some(m => m.to === to && m.cap >= 0);
-    return `<g class="tgt" data-to="${to}" role="button" tabindex="0" aria-label="${esc(to === end ? L.a_home : L.a_to(to))}" transform="translate(${x} ${y})"><circle r="${cap ? 43 : 30}" fill="${cap ? '#c23f26' : '#ffe07a'}" fill-opacity="${cap ? .35 : .3}" stroke="${cap ? '#ff6a4a' : '#ffe07a'}" stroke-width="5" stroke-dasharray="${cap ? '' : '9 7'}"/></g>`;
+    return `<g class="tgt${cap ? ' cap' : ''}" data-to="${to}" role="button" tabindex="0" aria-label="${esc(to === end ? L.a_home : L.a_to(to))}" transform="translate(${x} ${y})">${cap ? '' : '<circle class="u" r="30" fill="none" stroke="#1c1714" stroke-width="9" stroke-opacity=".6"/>'}<circle r="${cap ? 43 : 30}" fill="${cap ? '#c23f26' : '#ffe07a'}" fill-opacity="${cap ? .35 : .3}" stroke="${cap ? '#ff6a4a' : '#ffe07a'}" stroke-width="5" stroke-dasharray="${cap ? '' : '9 7'}"/></g>`;
   }).join('');
+  aim(matchMedia('(hover:hover)').matches ? document.querySelector('#board .pc.can:hover,#board .tgt:hover') : null); // the pointer may already be resting on something
   const opt = kb && !tut && act ? options() : []; // once the keyboard is in use, the pieces show the number that moves them
   $('keys').innerHTML = opt.length < 2 ? '' : opt.map((m, i) => { const many = opt.filter(o => o.i === m.i).length > 1, side = s.t === viewer() ? 0 : 1, q = many ? m.to : m.from;
     const [x, y] = P(...(q === 0 ? handSpot(g, side, m.i) : house(g, side, q))); return `<g transform="translate(${x - 25} ${y - 25})"><circle r="15" fill="#ffe07a" stroke="#1c1714" stroke-width="2.5"/><text class="fs" y="7">${i + 1}</text></g>`; }).join('');
@@ -528,6 +529,24 @@ document.addEventListener('keydown', e => {
   const b = $('go').querySelector('button:not(:disabled):not(.second)'), o = canAct() ? options() : [];
   if (d) { if (o[d - 1]) doMove(o[d - 1]); } else if (b && ['roll', 'next', 'again'].includes(b.dataset.a)) b.click(); else if (o.length === 1) doMove(o[0]); else if (b && !o.length) b.click();
 });
+
+/* ---------- pointing at a piece or at a landing place: what belongs together stands out, the rest steps back ---------- */
+function aim(el) {
+  const ms = !el || !canAct() ? [] : legal().filter(m => el.classList.contains('tgt') ? m.to === +el.dataset.to && (sel === null || m.i === sel) : el.classList.contains('can') && m.i === +el.dataset.k && (sel === null || m.i === sel));
+  const s = G.s, end = E.rules(s).end, side = s.t === viewer() ? 0 : 1;
+  $('board').classList.toggle('aim', ms.length > 0);
+  document.querySelectorAll('#pcs .pc').forEach(p => p.classList.toggle('hot', +p.dataset.t === s.t && ms.some(m => m.i === +p.dataset.k)));
+  document.querySelectorAll('#tgts .tgt').forEach(t => t.classList.toggle('hot', ms.some(m => m.to === +t.dataset.to)));
+  $('trail').innerHTML = ms.map(m => { // the way there, square by square; a bird enters straight on its house
+    const a = [m.from ? house(s.g, side, m.from) : handSpot(s.g, side, m.i)];
+    for (let p = s.g === 'bm' && !m.from ? m.to : m.from + 1; p <= m.to; p++) a.push(p === end ? homeSpot(s.g, side, s.p[s.t].filter(q => q === end).length) : house(s.g, side, p));
+    const d = pts(a); return `<polyline class="under" points="${d}"/><polyline class="${m.cap >= 0 ? 'cap' : ''}" points="${d}"/>`; }).join('');
+}
+const spot = e => e.target.closest ? e.target.closest('.pc.can,.tgt') : null;
+$('board').addEventListener('pointerover', e => { if (e.pointerType !== 'touch') aim(spot(e)); }); // a finger does not hover
+$('board').addEventListener('pointerleave', () => aim(null));
+$('board').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) aim(spot(e)); });
+$('board').addEventListener('focusout', () => aim(null));
 
 /* ---------- events on the board ---------- */
 function clickPiece(el) {

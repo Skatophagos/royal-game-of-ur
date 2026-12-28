@@ -25,7 +25,7 @@ const LESSON = (() => {
       { want: 'next', glow: 1, x: [
         ['This is a race. You have seven light pieces, your opponent seven dark ones, and all of them are waiting beside the board. Whoever takes all seven of their pieces along the whole route and off the board first wins.'],
         ['Das Spiel ist ein Wettlauf. Sie haben sieben helle Steine, die Gegenseite sieben dunkle, und alle warten noch neben dem Brett. Es gewinnt, wer zuerst alle sieben Steine über die ganze Strecke und vom Brett gebracht hat.'],
-        ['这是一场赛跑。你有 7 枚浅色棋子，对手有 7 枚深色棋子，现在都在棋盘外面等着。谁先让自己的 7 枚全部走完全程、离开棋盘，谁就赢。']] },
+        ['这种棋比的是谁先走完。你有 7 枚浅色棋子，对手有 7 枚深色棋子，现在都在棋盘外面等着。谁先让自己的 7 枚全部走完全程、离开棋盘，谁就赢。']] },
       { want: 'next', walk: 1, x: [
         ['Every piece takes the same route: follow the white arrows from square 1 to square 14, and one more step takes it off the board. The numbers on the squares show the order. Watch the pale piece with the yellow rim: it is walking the route for you.'],
         ['Jeder Stein läuft denselben Weg: den weißen Pfeilen nach von Feld 1 bis Feld 14, und ein Schritt weiter führt vom Brett. Die Zahlen auf den Feldern zeigen die Reihenfolge. Achten Sie auf den blassen Stein mit gelbem Rand: Er läuft die Strecke einmal vor.'],
@@ -77,7 +77,7 @@ const LESSON = (() => {
       { want: 'roll', v: 0, pass: 1, x: [
         ['Take your extra throw.', 'No die shows a white top corner: a 0. Nothing can move on a 0, so the turn is over. Luck is part of the game.'],
         ['Nehmen Sie Ihren Extrawurf.', 'Kein Würfel zeigt oben eine weiße Ecke: eine 0. Mit einer 0 kann nichts ziehen, der Zug ist vorbei. Glück gehört zum Spiel.'],
-        ['掷出奖励的这一次。', '没有一枚骰子的顶角是白色的：0 点。0 点什么也走不了，这一轮就过去了。运气也是游戏的一部分。']] },
+        ['掷奖励的这一次。', '没有一枚骰子的顶角是白色的：0 点。0 点什么也走不了，这一轮就过去了。运气也是游戏的一部分。']] },
       { want: 'watch', opp: { v: 4, i: 0 }, x: opp(
         'Your opponent threw a 4 and went to square 6, two squares behind your front piece. Your piece stands on a rosette, so it cannot be captured.',
         'Die Gegenseite hat eine 4 geworfen und steht nun auf Feld 6, zwei Felder hinter Ihrem vorderen Stein. Der steht auf einer Rosette und kann nicht geschlagen werden.',
@@ -105,7 +105,7 @@ const LESSON = (() => {
       { want: 'next', glow: 1, x: [
         ['This is the game written on the tablet, as Irving Finkel reconstructs it. It is a race too, with stakes added. You have five different birds, and so has your opponent. Whoever takes all five along the route and off the board first wins the race. If you have not done the lesson on the Ur board yet, start there.'],
         ['Das ist das Spiel, das auf der Tafel steht, in der Rekonstruktion von Irving Finkel. Auch es ist ein Wettlauf, aber mit Einsätzen. Sie haben fünf verschiedene Vögel, die Gegenseite ebenso. Das Rennen gewinnt, wer zuerst alle fünf über die Strecke und vom Brett bringt. Falls Sie die Lektion zum Brett aus Ur noch nicht kennen, beginnen Sie besser dort.'],
-        ['这是泥板上记的玩法，按 Irving Finkel 的复原。它也是赛跑，只是多了赌注。你有 5 只不同的鸟，对手也有 5 只。谁先让 5 只鸟全部走完全程、离开棋盘，谁就赢得赛跑。如果还没学过乌尔棋盘那一课，建议先学那一课。']] },
+        ['这是泥板上记的玩法，按 Irving Finkel 的复原。同样是比谁先走完，只是多了赌注。你有 5 只不同的鸟，对手也有 5 只。谁先让 5 只鸟全部走完全程、离开棋盘，谁就赢。如果还没学过乌尔棋盘，建议先学那一课。']] },
       { want: 'next', walk: 1, own: [1, 2, 3, 4], both: [5, 16], x: [
         ['The route: follow the white arrows to square 16, and one more step leaves the board. The blue squares are yours alone, the long red row is shared. The rosettes are squares 4, 8, 12 and 16. In this reconstruction no bird ever steps on squares 1 to 3, and nobody knows why.'],
         ['Der Weg: den weißen Pfeilen nach bis Feld 16, ein Schritt weiter führt vom Brett. Die blauen Felder gehören Ihnen allein, die lange rote Reihe benutzen beide. Rosetten sind die Felder 4, 8, 12 und 16. Die Felder 1 bis 3 betritt in dieser Rekonstruktion kein Vogel, und niemand weiß, warum.'],
@@ -169,7 +169,7 @@ const LESSON = (() => {
       { want: 'move', only: 0, x: [
         ['A 1, just right. Tap the Swallow and take it home.', 'The Swallow is home. The side that brings all five birds home wins the race. The winner takes what is left in the pool and collects a fine for every bird the other side still has on the board.'],
         ['Eine 1, genau richtig. Tippen Sie die Schwalbe an und bringen Sie sie ins Ziel.', 'Die Schwalbe ist im Ziel. Das Rennen gewinnt, wer alle fünf Vögel im Ziel hat. Der Sieger bekommt den Rest des Topfes und dazu eine Buße für jeden Vogel, den die Gegenseite noch auf dem Brett hat.'],
-        ['正好是 1。点燕子，送它回家。', '燕子到家了。5 只鸟全部到家的一方赢得赛跑。赢家拿走公池里剩下的筹码，还能就对方每只留在棋盘上的鸟收一笔罚金。']] },
+        ['正好是 1。点燕子，送它回家。', '燕子到家了。先让 5 只鸟全部到家的一方获胜。赢家拿走公池里剩下的筹码，还能就对方每只留在棋盘上的鸟收一笔罚金。']] },
       { want: 'end', x: [
         ['You now know the game of the tablet. The sheep bone gives the number, and the ox bone is a gamble. Rosettes pay, and passing over them costs. If you can move, you must. In a real game the middle row carries the Roman numerals I to XII. They number the twelve signs on the front of the tablet, and when a bird stops on one, the list of moves shows the phrase written for that square.'],
         ['Jetzt kennen Sie das Spiel der Tafel. Der Schafknochen gibt die Zahl, der Rinderknochen ist ein Wagnis. Rosetten bringen Marken, das Überspringen kostet. Wer ziehen kann, muss ziehen. In einer richtigen Partie trägt die Mittelreihe die römischen Zahlen I bis XII. Sie zählen die zwölf Zeichen auf der Vorderseite der Tafel, und bleibt ein Vogel auf einem stehen, zeigt die Zugliste den Spruch zu diesem Feld.'],

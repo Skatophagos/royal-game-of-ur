@@ -113,10 +113,17 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:430px){.sets small{display:none}.views{margin-bottom:8px;gap:2px}.views a{font-size:15px;padding:8px 1px}#ctext,#cdone{font-size:17px}.sets button{padding:6px 10px}.sets b{font-size:16px}.top{padding-block:10px 8px}.top h1{font-size:24px}.top .seg button{padding:6px 10px}.purse b{font-size:20px}.v.bm .purse{gap:4px}.v.bm .go button{flex-basis:100%}}
 /* pieces */
 .pc{transition:transform .38s cubic-bezier(.3,.8,.4,1)}
-.pc.can{cursor:pointer}.pc .ring{opacity:0}.pc.can .ring{opacity:1}
+.pc:not(.can){pointer-events:none}.pc.can{cursor:pointer}.pc .ring{opacity:0}.pc.can .ring{opacity:1}
 .pc.sel .ring{stroke:#fff;stroke-width:9}
 .pc:focus{outline:none}.pc:focus-visible .ring{opacity:1;stroke:#fff;stroke-width:10}
-.tgt{cursor:pointer}.tgt:hover circle{fill-opacity:.55}.tgt:focus{outline:none}.tgt:focus-visible circle{stroke-width:9}
+.tgt{cursor:pointer}.pc .ring,.tgt,.tgt circle{transition:opacity .15s,stroke .15s,stroke-width .15s,fill-opacity .15s}
+#board.aim .pc.can:not(.hot) .ring{opacity:.25;animation:none}#board.aim .tgt:not(.hot){opacity:.25}
+#board .pc.hot .ring{stroke:#f26a0a;stroke-width:9;opacity:1;transform-box:fill-box;transform-origin:center;animation:throb .7s ease-in-out infinite alternate}
+#board .tgt.hot circle:not(.u){stroke:#f26a0a;stroke-width:8;fill:#f26a0a;fill-opacity:.55;stroke-dasharray:14 9.56;animation:march .7s linear infinite}
+#board .tgt.hot.cap circle:not(.u){stroke:#d4180a;fill:#d4180a;fill-opacity:.5;stroke-dasharray:18 9.02;animation-name:march3}
+#trail polyline{fill:none;stroke:#f26a0a;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 14;animation:march2 .5s linear infinite}#trail .cap{stroke:#d4180a}#trail .under{stroke:#1c1714;stroke-width:12;stroke-opacity:.75}
+@keyframes throb{from{transform:scale(.97)}to{transform:scale(1.09)}}@keyframes march{to{stroke-dashoffset:-23.56}}@keyframes march3{to{stroke-dashoffset:-27.02}}@keyframes march2{to{stroke-dashoffset:-15}}
+.tgt:focus{outline:none}.tgt:focus-visible circle:not(.u){stroke-width:9}
 @keyframes tumble{0%{transform:rotate(-16deg) translateY(-7px)}45%{transform:rotate(12deg)}100%{transform:none}}
 .dice.go2 svg{animation:tumble .32s}
 </style>
@@ -1034,7 +1041,7 @@ zh: {
   o_btn: '假设', o_std: '默认', o_n: n => `改了 ${n} 条`, o_edit: '修改', o_all: '查看全部', o_close: '关闭',
   o_h: '这盘棋靠哪些假设',
   o_p: '下面这些地方，泥板和出土器物都没有交代。每组的第一项是本页的默认做法：Finkel 有主张的，用他的。换成别的，下一盘看看。',
-  o_reset: '恢复默认', o_apply: '按这些假设新开一局', o_apply2: '按这些假设新开一局，双方生效', o_use: '房间用这些假设',
+  o_reset: '恢复默认', o_apply: '按这些假设新开一局', o_apply2: '按这些假设新开一局，双方都生效', o_use: '房间用这些假设',
   o_lock: '两枚骰子相加时固定为此项：1、2、3、5 永远凑不出 1，停在第 16 格的鸟就永远走不出去。',
   o_ai: '电脑是在默认假设下练出来的。换了假设，它仍然守规则，只是对局面的判断会差一些。',
   o_view: '这些由开房间的一方设定，双方看到的是同一份清单。',
@@ -1043,7 +1050,7 @@ zh: {
   opt: {
     ur: {
       route: ['路线', '没有任何古代材料交代过路线。',
-        ['14 格，绕过己方角落离盘', 'Bell 提出，Finkel 沿用'],
+        ['14 格，绕过己方角落走出棋盘', 'Bell 提出，Finkel 沿用'],
         ['16 格，绕远端小块一圈，要经过对方的角落', 'Masters']],
       n: ['每方棋子数', '乌尔出土的整套棋是每方七枚。两千多年后的泥板上是五枚。',
         ['七枚', '乌尔出土'], ['五枚', '同泥板']],
@@ -1051,8 +1058,8 @@ zh: {
         ['四枚，点数 0 到 4', 'Finkel'], ['三枚，没有标记朝上时算 4', 'Masters']],
       again: ['落在花位上', '泥板说花位吉利。它在这块棋盘上起什么作用，只能猜。',
         ['再掷一次', 'Finkel'], ['没有奖励', '替代方案']],
-      safe: ['停在花位上的棋子', '', ['不能被打下', 'Finkel'], ['可以被打下', '替代方案']],
-      exit: ['离盘', '', ['点数必须正好', 'Finkel'], ['点数够了就行', '替代方案']]
+      safe: ['停在花位上的棋子', '', ['不会被吃', 'Finkel'], ['照样会被吃', '替代方案']],
+      exit: ['走出棋盘', '', ['点数必须正好', 'Finkel'], ['点数够了就行', '替代方案']]
     },
     bm: {
       dice: ['两枚距骨怎么读', '泥板提到一枚羊距骨、一枚牛距骨（第 7–8 行），也给出 2、5、6、7、10 这几个点数，却没说两枚骨头怎样掷出这些数。',
@@ -1068,8 +1075,8 @@ zh: {
         ['严格按顺序：手里排最前的鸟必须先入场', '替代方案'],
         ['掷出谁的点数，谁就可以入场', '替代方案']],
       safe: ['停在花位上的鸟', '', ['不能被打下', 'Finkel'], ['可以被打下', '替代方案']],
-      exit: ['离盘', '', ['点数必须正好', 'Finkel'], ['点数够了就行', '替代方案']],
-      stake: ['花位的得失', '泥板说：到了花位，带来女子之爱、面包、啤酒或肉；没到，就缺这些（第 11–32 行）。用筹码来算，是 Finkel 的办法。',
+      exit: ['走出棋盘', '', ['点数必须正好', 'Finkel'], ['点数够了就行', '替代方案']],
+      stake: ['花位的得失', '泥板说：到了花位，有女子之爱、饼、酒或肉；没到，就得不到（第 11–32 行）。用筹码来算，是 Finkel 的办法。',
         ['落在花位从公池取 3、4 或 5；越过花位则交出同样的数', 'Finkel'],
         ['落在花位有得；越过不罚', '替代方案'],
         ['不用筹码，纯粹比谁先走完', '替代方案']],
@@ -1085,15 +1092,15 @@ zh: {
   s_pick: v => `你掷出 ${v}，选一枚棋子。`, s_pick2: (w, v) => `${w}掷出 ${v}，选一枚棋子。`,
   s_none: v => `${v}：没有棋子能走。`,
   s_ox: v => `羊骨掷出 ${v}。可以直接用，也可以再掷牛骨。`, s_ox0: v => `羊骨掷出 ${v}，没有棋子能用。要掷牛骨吗？`,
-  s_oxyes: (a, b) => `是：${a} 变成 ${b}。选一只鸟。`,
-  s_win: '你赢了这场赛跑。', s_lose: w => `${w}赢了这场赛跑。`, s_poor: '不过输家手里的筹码更多。',
+  s_oxyes: (a, b) => `牛骨说“是”，${a} 变成 ${b}。选一只鸟。`,
+  s_win: '你赢了！', s_lose: w => `${w}赢了。`, s_poor: '不过输家手里的筹码更多。',
   e_start: w => `${w}先手`, e_roll: v => `掷出 ${v}`, e_ox: (y, v) => y ? `牛骨说“是”，得 ${v}` : '牛骨说“否”，这一轮作废',
   e_pass: '无子可走', e_enter: h => `入场，到第 ${h} 格`, e_move: h => `走到第 ${h} 格`, e_ros: '落在花位上', e_home: '走出棋盘',
-  e_cap: b => b ? `打下对方的${b}` : '打下一枚棋子', e_gain: n => `从公池取 ${n}`, e_pay: n => `向公池交 ${n}`, e_again: '再掷一次',
+  e_cap: b => b ? `打下对方的${b}` : '吃掉对方一枚棋子', e_gain: n => `从公池取 ${n}`, e_pay: n => `向公池交 ${n}`, e_again: '再掷一次',
   e_fine: n => `收罚金 ${n}`, e_sweep: n => `收走公池里剩下的 ${n}`, sep: '，', col: '：',
   v_play: '下棋', v_lobby: '联机', v_tut: '教程', v_tablet: '泥板',
   s_net: '正在等对手加入。',
-  lb_h: '联机大厅', lb_p: '挑一个空房间坐下，或者自己开一间，等别人进来。',
+  lb_h: '联机大厅', lb_p: '挑一个正在等人的房间坐下，或者自己开一间，等别人进来。',
   lb_n: n => n > 1 ? `现在有 ${n} 人在这里` : '这里暂时只有你一个人', lb_none: '还没有房间。开一间吧，大厅里的人都能看到。',
   lb_try: '正在进入大厅……', lb_fail: '暂时连不上大厅，正在继续尝试。如果一直这样，请检查网络。',
   lb_open: '开一个房间', lb_name: '房间名（可不填）', lb_pw: '密码（可不填）', lb_pwhint: '设了密码，陌生人就进不来。随便取个词就好，不要用你在别处用的密码。',
@@ -1111,8 +1118,8 @@ zh: {
   a_board: '棋盘', a_piece: (b, p) => `${b || '棋子'}，${p ? '在第 ' + p + ' 格' : '在手中'}`, a_to: h => `走到第 ${h} 格`, a_home: '走出棋盘',
   nav_photo: '照片', nav_find: '待解的问题', nav_src: '文献', nav_obv: '正面', nav_rev: '背面',
   h_rules: '完整规则与出处',
-  p_rules: '完整的规则书没有传下来。泥板讲了五枚棋子怎样入场、在花位上会怎样，对路线、吃子和胜负只字未提。下面每条规则都注明了出处。其中大可以是另一种样子的几条，可以在“下棋”页的“假设”里改。',
-  src: { T: '泥板原文', F: 'Finkel 2007', A: '考古实物', H: '本页补定' },
+  p_rules: '完整的规则书没有传下来。泥板讲了五枚棋子怎样入场、在花位上会怎样，对路线、吃子和胜负只字未提。下面每条规则都注明了出处。其中有几条并不是只有一种可能，可以在“下棋”页的“假设”里更改。',
+  src: { T: '泥板原文', F: 'Finkel 2007', A: '考古实物', H: '本页自定' },
   r_ur: [
     ['A', '棋盘仿照大英博物馆所藏、出自乌尔王陵的一件（BM 120834）：二十块贝壳方片嵌在沥青里，以青金石条相隔。双方各有七枚相同的棋子。'],
     ['A', '骰子是四面体，四个角中有两个带标记，标记角朝上算一点。这里一次掷四枚，所以每掷得 0 到 4。'],
@@ -1127,19 +1134,19 @@ zh: {
     ['F', '羊骨掷出 1 到 4，可以直接用，也可以再掷牛骨来换算。牛骨说“是”，1、2、3、4 变成 5、6、7、10；说“否”，这一轮作废。'],
     ['F', '燕子从第一个花位（第4格）出发，五只鸟按上面的次序入场。'],
     ['T', '到达花位的鸟会给己方带来爱情、饼、酒或肉，错过了就得不到（第11–32行）。'],
-    ['F', '在游戏里就是筹码。双方各有 25 枚，先各放 10 枚进公池。落在花位上，燕子取 3，风暴鸟、渡鸦、公鸡取 4，鹰取 5；越过花位则交出同样的数目。'],
+    ['F', '这里用筹码来表示。双方各有 25 枚，先各放 10 枚进公池。落在花位上，燕子取 3，风暴鸟、渡鸦、公鸡取 4，鹰取 5；越过花位则交出同样的数目。'],
     ['F', '落到对方的鸟上就把它打下，花位上的除外。走出棋盘必须掷出恰好的点数。能走就必须走。先把五只鸟全部走出的一方获胜，并可就对方仍留在盘上的每枚棋子收取罚金。'],
     ['F', '中间十二格也许就是泥板正面的十二个星座。鸟停在哪一格，游戏就显示那一格的短语。'],
-    ['H', '燕子入场落在第4格就算得分，因为 Finkel 给它算了四次机会。被打下的鸟可以不按次序重新入场。罚金按鸟的分值计，公池里剩下的归赢家。谁手里或公池里不够，就有多少付多少。']],
+    ['H', '燕子入场落在第4格就能拿筹码，因为 Finkel 给它算了四次机会。被打下的鸟可以不按次序重新入场。罚金按鸟的分值计，公池里剩下的归赢家。谁手里或公池里不够，就有多少付多少。']],
   h_tablet: '泥板 BM 33333B',
   p_tablet: '塞琉古纪元135年八月（Araḫsamnu）第三日，即公元前177年11月15日，书吏伊提-马尔杜克-巴拉图（Itti-Marduk-balāṭu）抄完了一块属于伊丁-贝尔（Iddin-Bēl）的泥板。一面是十二星座的网格，每个星座配一句短语；另一面有两栏文字，自右向左读，讲棋子、骰子、入场的点数和带标记的格子。',
   facts: [['馆藏号', 'BM 33333B（Rm-III.6.b）'], ['尺寸', '10 × 9.4 × 2.8 厘米，泥质'], ['语言', '阿卡德语，夹有大量苏美尔语词符'], ['同类泥板', '列德凯克-博福尔伯爵（de Liedekerke-Beaufort）旧藏一块（简称 DLB），毁于第一次世界大战，仅存照片。它重复了网格，没有规则']],
   cap_obv: '正面：十二星座网格', cap_rev: '背面：规则。第一栏在右',
   credit: '© 大英博物馆理事会（The Trustees of the British Museum）。依 CC BY-NC-SA 4.0 许可使用，有裁切。',
   h_obv: '正面：十二星座，十二句短语', p_obv: '按泥板上的位置排列，四栏，每栏三个。残缺处据同类泥板补出。',
-  h_rev: '背面：规则', p_rev: '转写依据 eBL 2026年3月的修订本，与 Finkel 2007 不同之处都已注明。这里是据两种刊本读出的，没有核对过原泥板。',
+  h_rev: '背面：规则', p_rev: '转写依据 eBL 2026年3月的修订本，与 Finkel 2007 不同之处都已注明。文字取自这两种刊本，没有核对过原泥板。',
   h_find: '复原时冒出来的问题',
-  p_find: '把文本变成程序，每个空白都得填上，有些空白本身就很有意思。下面八点都写成了可以直接拿去问 Irving Finkel 的样子。',
+  p_find: '把文本变成程序，每个空白都得填上，有些空白本身就很有意思。下面八点都写成了可以直接拿去请教 Irving Finkel 的问题。',
   copyq: '复制英文版问题',
   q: [
     ['日期', 'Finkel 的文章写的是11月3日。题记里是巴比伦历八月（Araḫsamnu）第三日，eBL 换算为公元前177年11月15日。月相也支持后者：朔在11月10日，所以当月第三日不可能早于13日。', '“11月3日”是不是直接用来翻译“Araḫsamnu 月3日”的？'],
@@ -1159,11 +1166,11 @@ zh: {
   r_save: '存成文件', r_link: '复制链接', r_text: '复制文本', r_list: '全部棋谱', r_name: '棋手名字',
   r_player: '玩家', r_host: '房主', r_guest: '客人', r_at: (a, b) => `第 ${a} 掷，共 ${b} 掷`,
   r_first: '回到开头', r_prev: '后退一掷', r_play: '播放', r_pause: '暂停', r_next: '前进一掷', r_last: '跳到结尾',
-  r_gap: '这一局没有棋谱，因为网页漏掉了其中一段。下一局会照常记录。',
+  r_gap: '这一局没有棋谱，因为网页没有记到其中一段。下一局会照常记录。',
   r_err: { form: () => '这不是这两种玩法的棋谱。', code: () => '这个链接已损坏或不完整。', rule: e => `不认识的假设：${e.txt}`, word: (e, w) => `第 ${e.turn} 回合${w}：看不懂“${e.txt}”。`, move: (e, w) => `第 ${e.turn} 回合${w}：当时的局面走不出“${e.txt}”。` },
-  r_key_h: '怎样看棋谱', r_key_p: '每个编号是一个回合，先浅色方，后深色方。冒号前面是掷出的点数，后面是走法。格子按各方自己的路线数，跟教程里一样。',
-  r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子上场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，多得的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示打掉对方一枚棋子。'], ['1:14-off', '棋子走出棋盘。'], ['0:-', '没有棋子能走。'],
-    ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一回合作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
+  r_key_h: '怎样看棋谱', r_key_p: '每个编号是一个回合，先浅色方，后深色方。冒号前面是掷出的点数，后面是走法。格子按各方自己的路线编号，跟教程里一样。',
+  r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子入场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，奖励的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示吃掉对方一枚棋子（泥板玩法里是打下一只鸟）。'], ['1:14-off', '棋子走出棋盘。'], ['0:-', '没有棋子能走。'],
+    ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   play_again: '再来一局'
 }
 };
@@ -1210,7 +1217,7 @@ const LESSON = (() => {
       { want: 'next', glow: 1, x: [
         ['This is a race. You have seven light pieces, your opponent seven dark ones, and all of them are waiting beside the board. Whoever takes all seven of their pieces along the whole route and off the board first wins.'],
         ['Das Spiel ist ein Wettlauf. Sie haben sieben helle Steine, die Gegenseite sieben dunkle, und alle warten noch neben dem Brett. Es gewinnt, wer zuerst alle sieben Steine über die ganze Strecke und vom Brett gebracht hat.'],
-        ['这是一场赛跑。你有 7 枚浅色棋子，对手有 7 枚深色棋子，现在都在棋盘外面等着。谁先让自己的 7 枚全部走完全程、离开棋盘，谁就赢。']] },
+        ['这种棋比的是谁先走完。你有 7 枚浅色棋子，对手有 7 枚深色棋子，现在都在棋盘外面等着。谁先让自己的 7 枚全部走完全程、离开棋盘，谁就赢。']] },
       { want: 'next', walk: 1, x: [
         ['Every piece takes the same route: follow the white arrows from square 1 to square 14, and one more step takes it off the board. The numbers on the squares show the order. Watch the pale piece with the yellow rim: it is walking the route for you.'],
         ['Jeder Stein läuft denselben Weg: den weißen Pfeilen nach von Feld 1 bis Feld 14, und ein Schritt weiter führt vom Brett. Die Zahlen auf den Feldern zeigen die Reihenfolge. Achten Sie auf den blassen Stein mit gelbem Rand: Er läuft die Strecke einmal vor.'],
@@ -1262,7 +1269,7 @@ const LESSON = (() => {
       { want: 'roll', v: 0, pass: 1, x: [
         ['Take your extra throw.', 'No die shows a white top corner: a 0. Nothing can move on a 0, so the turn is over. Luck is part of the game.'],
         ['Nehmen Sie Ihren Extrawurf.', 'Kein Würfel zeigt oben eine weiße Ecke: eine 0. Mit einer 0 kann nichts ziehen, der Zug ist vorbei. Glück gehört zum Spiel.'],
-        ['掷出奖励的这一次。', '没有一枚骰子的顶角是白色的：0 点。0 点什么也走不了，这一轮就过去了。运气也是游戏的一部分。']] },
+        ['掷奖励的这一次。', '没有一枚骰子的顶角是白色的：0 点。0 点什么也走不了，这一轮就过去了。运气也是游戏的一部分。']] },
       { want: 'watch', opp: { v: 4, i: 0 }, x: opp(
         'Your opponent threw a 4 and went to square 6, two squares behind your front piece. Your piece stands on a rosette, so it cannot be captured.',
         'Die Gegenseite hat eine 4 geworfen und steht nun auf Feld 6, zwei Felder hinter Ihrem vorderen Stein. Der steht auf einer Rosette und kann nicht geschlagen werden.',
@@ -1290,7 +1297,7 @@ const LESSON = (() => {
       { want: 'next', glow: 1, x: [
         ['This is the game written on the tablet, as Irving Finkel reconstructs it. It is a race too, with stakes added. You have five different birds, and so has your opponent. Whoever takes all five along the route and off the board first wins the race. If you have not done the lesson on the Ur board yet, start there.'],
         ['Das ist das Spiel, das auf der Tafel steht, in der Rekonstruktion von Irving Finkel. Auch es ist ein Wettlauf, aber mit Einsätzen. Sie haben fünf verschiedene Vögel, die Gegenseite ebenso. Das Rennen gewinnt, wer zuerst alle fünf über die Strecke und vom Brett bringt. Falls Sie die Lektion zum Brett aus Ur noch nicht kennen, beginnen Sie besser dort.'],
-        ['这是泥板上记的玩法，按 Irving Finkel 的复原。它也是赛跑，只是多了赌注。你有 5 只不同的鸟，对手也有 5 只。谁先让 5 只鸟全部走完全程、离开棋盘，谁就赢得赛跑。如果还没学过乌尔棋盘那一课，建议先学那一课。']] },
+        ['这是泥板上记的玩法，按 Irving Finkel 的复原。同样是比谁先走完，只是多了赌注。你有 5 只不同的鸟，对手也有 5 只。谁先让 5 只鸟全部走完全程、离开棋盘，谁就赢。如果还没学过乌尔棋盘，建议先学那一课。']] },
       { want: 'next', walk: 1, own: [1, 2, 3, 4], both: [5, 16], x: [
         ['The route: follow the white arrows to square 16, and one more step leaves the board. The blue squares are yours alone, the long red row is shared. The rosettes are squares 4, 8, 12 and 16. In this reconstruction no bird ever steps on squares 1 to 3, and nobody knows why.'],
         ['Der Weg: den weißen Pfeilen nach bis Feld 16, ein Schritt weiter führt vom Brett. Die blauen Felder gehören Ihnen allein, die lange rote Reihe benutzen beide. Rosetten sind die Felder 4, 8, 12 und 16. Die Felder 1 bis 3 betritt in dieser Rekonstruktion kein Vogel, und niemand weiß, warum.'],
@@ -1354,7 +1361,7 @@ const LESSON = (() => {
       { want: 'move', only: 0, x: [
         ['A 1, just right. Tap the Swallow and take it home.', 'The Swallow is home. The side that brings all five birds home wins the race. The winner takes what is left in the pool and collects a fine for every bird the other side still has on the board.'],
         ['Eine 1, genau richtig. Tippen Sie die Schwalbe an und bringen Sie sie ins Ziel.', 'Die Schwalbe ist im Ziel. Das Rennen gewinnt, wer alle fünf Vögel im Ziel hat. Der Sieger bekommt den Rest des Topfes und dazu eine Buße für jeden Vogel, den die Gegenseite noch auf dem Brett hat.'],
-        ['正好是 1。点燕子，送它回家。', '燕子到家了。5 只鸟全部到家的一方赢得赛跑。赢家拿走公池里剩下的筹码，还能就对方每只留在棋盘上的鸟收一笔罚金。']] },
+        ['正好是 1。点燕子，送它回家。', '燕子到家了。先让 5 只鸟全部到家的一方获胜。赢家拿走公池里剩下的筹码，还能就对方每只留在棋盘上的鸟收一笔罚金。']] },
       { want: 'end', x: [
         ['You now know the game of the tablet. The sheep bone gives the number, and the ox bone is a gamble. Rosettes pay, and passing over them costs. If you can move, you must. In a real game the middle row carries the Roman numerals I to XII. They number the twelve signs on the front of the tablet, and when a bird stops on one, the list of moves shows the phrase written for that square.'],
         ['Jetzt kennen Sie das Spiel der Tafel. Der Schafknochen gibt die Zahl, der Rinderknochen ist ein Wagnis. Rosetten bringen Marken, das Überspringen kostet. Wer ziehen kann, muss ziehen. In einer richtigen Partie trägt die Mittelreihe die römischen Zahlen I bis XII. Sie zählen die zwölf Zeichen auf der Vorderseite der Tafel, und bleibt ein Vogel auf einem stehen, zeigt die Zugliste den Spruch zu diesem Feld.'],
@@ -1672,7 +1679,7 @@ function drawBoard() {
     }
     o += '</g>';
   }
-  o += '<g id="path"></g><g id="tgts"></g><g id="pcs"></g><g id="keys" pointer-events="none"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
+  o += '<g id="path"></g><g id="trail" pointer-events="none"></g><g id="tgts"></g><g id="pcs"></g><g id="keys" pointer-events="none"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
   svg.innerHTML = o;
   const pcs = $('pcs');
   for (const t of [1, 0]) for (let i = 0; i < E.rules(G.s).n; i++) {
@@ -1851,8 +1858,9 @@ function render(moved) {
   const show = sel === null ? ms : ms.filter(m => m.i === sel), tos = [...new Set(show.map(m => m.to))];
   $('tgts').innerHTML = tos.map(to => {
     const side = s.t === viewer() ? 0 : 1, [x, y] = P(...(to === end ? homeSpot(g, side, s.p[s.t].filter(p => p === end).length) : house(g, side, to))), cap = show.some(m => m.to === to && m.cap >= 0);
-    return `<g class="tgt" data-to="${to}" role="button" tabindex="0" aria-label="${esc(to === end ? L.a_home : L.a_to(to))}" transform="translate(${x} ${y})"><circle r="${cap ? 43 : 30}" fill="${cap ? '#c23f26' : '#ffe07a'}" fill-opacity="${cap ? .35 : .3}" stroke="${cap ? '#ff6a4a' : '#ffe07a'}" stroke-width="5" stroke-dasharray="${cap ? '' : '9 7'}"/></g>`;
+    return `<g class="tgt${cap ? ' cap' : ''}" data-to="${to}" role="button" tabindex="0" aria-label="${esc(to === end ? L.a_home : L.a_to(to))}" transform="translate(${x} ${y})">${cap ? '' : '<circle class="u" r="30" fill="none" stroke="#1c1714" stroke-width="9" stroke-opacity=".6"/>'}<circle r="${cap ? 43 : 30}" fill="${cap ? '#c23f26' : '#ffe07a'}" fill-opacity="${cap ? .35 : .3}" stroke="${cap ? '#ff6a4a' : '#ffe07a'}" stroke-width="5" stroke-dasharray="${cap ? '' : '9 7'}"/></g>`;
   }).join('');
+  aim(matchMedia('(hover:hover)').matches ? document.querySelector('#board .pc.can:hover,#board .tgt:hover') : null); // the pointer may already be resting on something
   const opt = kb && !tut && act ? options() : []; // once the keyboard is in use, the pieces show the number that moves them
   $('keys').innerHTML = opt.length < 2 ? '' : opt.map((m, i) => { const many = opt.filter(o => o.i === m.i).length > 1, side = s.t === viewer() ? 0 : 1, q = many ? m.to : m.from;
     const [x, y] = P(...(q === 0 ? handSpot(g, side, m.i) : house(g, side, q))); return `<g transform="translate(${x - 25} ${y - 25})"><circle r="15" fill="#ffe07a" stroke="#1c1714" stroke-width="2.5"/><text class="fs" y="7">${i + 1}</text></g>`; }).join('');
@@ -2091,6 +2099,24 @@ document.addEventListener('keydown', e => {
   const b = $('go').querySelector('button:not(:disabled):not(.second)'), o = canAct() ? options() : [];
   if (d) { if (o[d - 1]) doMove(o[d - 1]); } else if (b && ['roll', 'next', 'again'].includes(b.dataset.a)) b.click(); else if (o.length === 1) doMove(o[0]); else if (b && !o.length) b.click();
 });
+
+/* ---------- pointing at a piece or at a landing place: what belongs together stands out, the rest steps back ---------- */
+function aim(el) {
+  const ms = !el || !canAct() ? [] : legal().filter(m => el.classList.contains('tgt') ? m.to === +el.dataset.to && (sel === null || m.i === sel) : el.classList.contains('can') && m.i === +el.dataset.k && (sel === null || m.i === sel));
+  const s = G.s, end = E.rules(s).end, side = s.t === viewer() ? 0 : 1;
+  $('board').classList.toggle('aim', ms.length > 0);
+  document.querySelectorAll('#pcs .pc').forEach(p => p.classList.toggle('hot', +p.dataset.t === s.t && ms.some(m => m.i === +p.dataset.k)));
+  document.querySelectorAll('#tgts .tgt').forEach(t => t.classList.toggle('hot', ms.some(m => m.to === +t.dataset.to)));
+  $('trail').innerHTML = ms.map(m => { // the way there, square by square; a bird enters straight on its house
+    const a = [m.from ? house(s.g, side, m.from) : handSpot(s.g, side, m.i)];
+    for (let p = s.g === 'bm' && !m.from ? m.to : m.from + 1; p <= m.to; p++) a.push(p === end ? homeSpot(s.g, side, s.p[s.t].filter(q => q === end).length) : house(s.g, side, p));
+    const d = pts(a); return `<polyline class="under" points="${d}"/><polyline class="${m.cap >= 0 ? 'cap' : ''}" points="${d}"/>`; }).join('');
+}
+const spot = e => e.target.closest ? e.target.closest('.pc.can,.tgt') : null;
+$('board').addEventListener('pointerover', e => { if (e.pointerType !== 'touch') aim(spot(e)); }); // a finger does not hover
+$('board').addEventListener('pointerleave', () => aim(null));
+$('board').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) aim(spot(e)); });
+$('board').addEventListener('focusout', () => aim(null));
 
 /* ---------- events on the board ---------- */
 function clickPiece(el) {
