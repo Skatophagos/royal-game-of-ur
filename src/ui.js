@@ -28,7 +28,7 @@ try {
   if (['ai', 'two'].includes(o.mode)) set.mode = o.mode;
   if (int(o.lvl, 1, 3)) set.lvl = o.lvl;
   if (E.RULES[o.g]) set.g = o.g;
-  set.route = o.route !== false; set.sound = o.sound !== false;
+  set.route = o.route !== false; set.sound = o.sound !== false; set.akk = o.akk === true;
   for (const g in E.OPTS) set.opts[g] = E.norm(g, { ...(o.opts && o.opts[g]), ...(g === 'bm' && o.wild ? { sw: 'wild' } : {}) }); // o.wild: a switch of the first version
   for (const g in E.OPTS) for (const m of ['ai', 'two']) { const x = o.games && o.games[m + g];
     if (x && x.s && x.s.wild !== undefined) { if (x.s.wild && !x.s.o) x.s.o = E.norm('bm', { sw: 'wild' }); delete x.s.wild; }
@@ -620,7 +620,7 @@ function seeNow() { // the record of the game on the board, finished or not
 function openText(t) { // a pasted text, a file or a link
   let x, m = /#game-([\w-]+)(?:~([^~\s]*)~([^~\s]*))?/.exec(t); $('rerr').hidden = true;
   try {
-    if (m) { x = Rec.decode(m[1]); x.names = [m[2], m[3]].map(n => { try { return decodeURIComponent(n || '').slice(0, 40); } catch (e) { return ''; } }); } else x = Rec.read(t);
+    if (m) { x = Rec.decode(m[1]); x.names = [m[2], m[3]].map(n => { try { return decodeURIComponent(n || '').slice(0, 40); } catch (e) { return ''; } }); } else x = Rec.read(Akk.read(t) || t);
     openRec(x);
   } catch (e) { rep = null; show('records'); $('rerr').textContent = (L.r_err[e.why] || L.r_err.form)(e, [L.light, L.dark][e.t]); $('rerr').hidden = false; }
 }
@@ -649,10 +649,10 @@ const repButtons = () => ['first', 'prev', 'play', 'next', 'last'].map(a => { co
 function drawRep() {
   const { x, frames, words, k } = rep, f = frames[k], s = f.s, wi = words.findIndex(w => w.a <= k && k <= w.b), note = x.notes && x.notes[k];
   $('status').innerHTML = say(f) + (s.ph === 'over' ? `<em>${esc(L.s_lose(who(s.w)))}</em>` : '') + (note ? `<em>${esc(note)}</em>` : '');
-  const key = set.lang + words.length + x.names.join('~');
+  const key = set.lang + words.length + x.names.join('~') + !!set.akk;
   if (rep.sheet !== key) {
-    rep.sheet = key; $('sheet').scrollTop = 0;
-    $('sheet').innerHTML = Rec.rows(words).map((r, i) => `<div><b>${i + 1}</b>${r.map(c => `<span>${c.map(w => `<button data-k="${words.indexOf(w)}"${x.notes && x.notes[w.b] ? ' class="nt"' : ''}>${esc(w.txt)}</button>`).join('')}</span>`).join('')}</div>`).join('');
+    rep.sheet = key; $('sheet').scrollTop = 0; $('sheet').className = set.akk ? 'akk cu' : ''; $('rakk').textContent = L.r_akk; $('rakk').setAttribute('aria-pressed', !!set.akk); $('rgloss').hidden = !set.akk; rep.akk = set.akk ? Akk.sheet(x) : null;
+    $('sheet').innerHTML = set.akk ? akkSheet(rep.akk) : Rec.rows(words).map((r, i) => `<div><b>${i + 1}</b>${r.map(c => `<span>${c.map(w => `<button data-k="${words.indexOf(w)}"${x.notes && x.notes[w.b] ? ' class="nt"' : ''}>${esc(w.txt)}</button>`).join('')}</span>`).join('')}</div>`).join('');
     [0, 1].forEach(t => { const el = $('rn' + t); el.placeholder = recName({ ...x, names: ['', ''] }, t); el.setAttribute('aria-label', L.r_name + L.col + [L.light, L.dark][t]); if (document.activeElement !== el) el.value = x.names[t]; });
   }
   const old = $('sheet').querySelector('[aria-current]'), now = wi < 0 ? null : $('sheet').querySelector(`[data-k="${wi}"]`);
@@ -661,7 +661,16 @@ function drawRep() {
   const d = x.day ? new Date(Rec.ymd(x.day).join('-') + 'T12:00').toLocaleDateString(set.lang === 'zh' ? 'zh-CN' : set.lang, { dateStyle: 'medium' }) : '', ch = changes(x.g, x.o);
   $('rinfo').textContent = [d, L.r_at(wi + 1, words.length), ch.length ? L.o_btn + L.col + ch.join(' · ') : ''].filter(Boolean).join(' · ');
   $('rlink').hidden = Net.inClaude() || rep.x.r.length > 4000;
+  if (rep.akk && (old !== now || !$('rgloss').innerHTML || !now)) { const w = now && words[wi]; if (w) { const q = Akk.word(w.txt, w.t); gloss(q[1], q[2]); } else gloss(...rep.akk.title.slice(1), L.ak_g[x.g]); }
 }
+/* the same record in cuneiform: heading, turns, and the notes at the end; a tap on a line tells what it says */
+const akkLines = q => { const g = L.ak_g; return [[...q.title, g[rep.x.g]], [...q.side[0], g.light], [...q.side[1], g.dark], [...q.end, q.over ? g.done : g.not], [...q.seen, g.seen], ...(q.date ? [[...q.date, g.date(q.day.d, q.day.m, q.day.se)]] : []), ...(E.diff(rep.x.g, rep.x.o).length ? [[...q.iff, g.iff]] : [])]; };
+function akkSheet(q) {
+  const a = akkLines(q), b = (i, c) => `<button data-g="${i}">${esc(a[i][0])}</button>`, wide = a.length - 1, iff = a[wide][1] === 'šum₄-ma';
+  return `<p class="top">${b(0)}${iff ? b(wide) : ''}</p><div><b></b><span>${b(1)}</span><span>${b(2)}</span></div>` + q.rows.map((r, i) => `<div><b>${Akk.num(i + 1)}</b>${r.map((c, t) => `<span>${c.map(w => `<button data-k="${q.words.indexOf(w)}"${rep.x.notes && rep.x.notes[w.b] ? ' class="nt"' : ''}>${esc(Akk.word(w.txt, t)[0])}</button>`).join('')}</span>`).join('')}</div>`).join('') +
+    `<p class="end">${b(3)}</p><p>${b(4)}</p>${q.date ? `<p>${b(5)}</p>` : ''}`;
+}
+const gloss = (tl, akk, tr) => { $('rgloss').innerHTML = `<span class="tl">${mark(tl)}</span><i class="tl">${esc(akk)}</i>${tr ? ' ' + esc(tr) : ''}`; };
 function drawTrace() { // where the last piece came from, and the numbers of all houses
   const f = rep.frames[rep.k], s = f.s, g = s.g, end = E.rules(s).end; let d = '';
   if (f.ev.k === 'mv') { const side = f.ev.t, at = p => P(...(p === 0 ? handSpot(g, side, f.ev.i) : house(g, side, p))), [x, y] = at(f.ev.from);
@@ -686,13 +695,18 @@ $('rpick').addEventListener('click', () => $('rinput').click());
 $('rinput').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openText(f.size < 5e5 ? await f.text() : ''); });
 $('v-records').addEventListener('dragover', e => e.preventDefault());
 $('v-records').addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openText(f.size < 5e5 ? await f.text() : ''); });
-$('sheet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clearTimeout(repT); rep.on = false; repGo(rep.words[+b.dataset.k].b, true); } });
-for (const t of [0, 1]) $('rn' + t).addEventListener('input', e => { if (!rep) return; rep.x.names[t] = e.target.value.trim().replace(/~/g, '-'); rep.sheet = set.lang + rep.words.length + rep.x.names.join('~'); if (recs[rep.mine]) { recs[rep.mine].n = rep.x.names.slice(); storeRecs(); } render(); });
-const recText = () => { const c = document.querySelector('link[rel=canonical]'); return Rec.write(rep.x, c ? c.href : ''); };
+$('sheet').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.g) return gloss(...akkLines(rep.akk)[+b.dataset.g].slice(1)); if (b) { clearTimeout(repT); rep.on = false; repGo(rep.words[+b.dataset.k].b, true); } });
+for (const t of [0, 1]) $('rn' + t).addEventListener('input', e => { if (!rep) return; rep.x.names[t] = e.target.value.trim().replace(/~/g, '-'); rep.sheet = set.lang + rep.words.length + rep.x.names.join('~') + !!set.akk; if (recs[rep.mine]) { recs[rep.mine].n = rep.x.names.slice(); storeRecs(); } render(); });
+const recText = () => { const c = document.querySelector('link[rel=canonical]'); return set.akk ? Akk.write(rep.x) : Rec.write(rep.x, c ? c.href : ''); };
+$('rakk').addEventListener('click', () => { set.akk = !set.akk; save(); render(); });
+$('rclay').addEventListener('click', async () => { const cv = $('ccan'); cv.setAttribute('aria-label', L.r_clay); $('cdlg').showModal(); $('cdlg').scrollTop = 0; await Clay.draw(cv, rep.x, changes(rep.x.g, rep.x.o).join(' · ')); });
+$('cclose').addEventListener('click', () => $('cdlg').close());
+$('csave').addEventListener('click', () => $('ccan').toBlob(b => { if (b) give(b, recFile('png')); }, 'image/png'));
 $('rfile').addEventListener('click', () => {
-  const a = document.createElement('a'), s = rep.frames[rep.frames.length - 1].s; a.href = URL.createObjectURL(new Blob([recText()], { type: 'text/plain;charset=utf-8' }));
-  a.download = ['royal-game-of-ur', ...(rep.x.day ? [Rec.ymd(rep.x.day).join('-')] : []), Rec.result(s).join('-')].join('_') + '.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+  give(new Blob([recText()], { type: 'text/plain;charset=utf-8' }), recFile('txt'));
 });
+const recFile = ext => ['royal-game-of-ur', ...(rep.x.day ? [Rec.ymd(rep.x.day).join('-')] : []), Rec.result(rep.frames[rep.frames.length - 1].s).join('-'), ...(ext === 'txt' && set.akk ? ['akkadian'] : [])].join('_') + '.' + ext;
+const give = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 $('rtext').addEventListener('click', e => copy(recText(), e.currentTarget));
 $('rlink').addEventListener('click', e => { const n = rep.x.names.map(encodeURIComponent); copy(home() + '#game-' + Rec.code(rep.x) + (n[0] || n[1] ? '~' + n.join('~') : ''), e.currentTarget); });
 $('rlist').addEventListener('click', () => { rep = null; show('records'); try { history.replaceState(null, '', '#records'); } catch (e) { /* fine */ } });
@@ -745,6 +759,7 @@ function drawText() {
   document.querySelectorAll('[data-i]').forEach(e => { e.textContent = L[e.dataset.i]; });
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === set.lang));
   drawRules(); Music.words(L.music);
+  $('akey').innerHTML = L.ak_key.map(k => `<dt><span class="cu">${esc(k[0])}</span>${k[1] ? `<small>${esc(k[1])}</small>` : ''}</dt><dd>${esc(k[2]).replace(/[\u{12000}-\u{1254f}]+/gu, '<span class="cu">$&</span>')}</dd>`).join('');
   $('rkey').innerHTML = L.r_key.map(k => `<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('');
   $('facts').innerHTML = L.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('');
   $('obv').innerHTML = OBV.map(o => `<li><b>${o[0]} · ${esc(o[3][li])}</b><div class="tl" lang="akk"><span>${esc(o[1])}</span><br><i>${esc(o[2])}</i></div>${esc(o[4][li])}</li>`).join('');

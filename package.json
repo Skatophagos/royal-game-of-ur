@@ -6,9 +6,15 @@
   "license": "MIT",
   "scripts": {
     "build": "node build.js",
-    "test": "node test/lessons.js && node test/assumptions.js && node test/records.js",
+    "test": "node test/lessons.js && node test/assumptions.js && node test/records.js && node test/akkadian.js",
     "simulate": "node tools/simulate.js"
   },
-  "dependencies": { "peerjs": "1.5.5" },
-  "devDependencies": { "@fontsource/alegreya-sans": "^5.0.0", "@fontsource/gentium-book-plus": "^5.0.0" }
+  "dependencies": {
+    "peerjs": "1.5.5"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^5.0.0",
+    "@fontsource/gentium-book-plus": "^5.0.0",
+    "@fontsource/noto-sans-cuneiform": "^5.3.1"
+  }
 }

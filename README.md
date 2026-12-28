@@ -73,6 +73,8 @@ A record is a plain text file: a few lines about the game, then the turns, Light
 | `2+5:DAR0-7` | two dice added, where the assumptions say so |
 | `{…}` | a remark, shown in the replay |
 
+The button “Akkadian” writes the same record in cuneiform, throw by throw, for example `𒐈 ○ 𒋫 𒐉 𒂗 𒐌` (3 ○ TA 4 EN 7, *ultu 4 adi 7*) for `3:4-7`, dated in the Seleucid era. It can be saved, copied and opened again like the ordinary form, and “Clay tablet” draws it as a picture. The key on the page says which words come from BM 33333B, which from the astronomers and scribes of the time, and that the notation itself is a joke of ours.
+
 `[Board]` is `Ur` or `Tablet`. `[Assumptions]` lists what differs from the defaults, for example `route=masters, safe=no`. `*` after the result marks an unfinished game. When a record is read in, every throw and move is checked against the rules it was played by, and the page names the first one that does not fit. A link holds the same game (without remarks) in about a hundred characters.
 
 ## Sources and licences
@@ -84,6 +86,8 @@ A record is a plain text file: a few lines about the game, then the turns, Light
 | Transliteration of the reverse (`REV` in `src/tablet.js`) | adapted from the electronic Babylonian Library, [BM.33333.B](https://www.ebl.badw.de/library/BM.33333.B): Peterson, revised by Jiménez and López-Kuczmik, March 2026 | CC BY-NC-SA 4.0 |
 | PeerJS 1.5.5 | [peerjs.com](https://peerjs.com) | MIT |
 | go-webview2, Go (only in the Windows program) | [wailsapp/go-webview2](https://github.com/wailsapp/go-webview2), [go.dev](https://go.dev) | MIT, BSD (`windows/THIRD-PARTY.txt`) |
+| Noto Sans Cuneiform (`fonts/`, cut down to the signs used) | The Noto Project Authors | SIL Open Font License 1.1 |
+| Oracc Global Sign List (which sign has which value) | Oracc | consulted |
 | Alegreya Sans, Gentium Book Plus (`fonts/`, the extended Latin files cut down to the characters used) | Huerta Tipográfica; SIL International | SIL Open Font License 1.1 |
 
 Because of the second and third rows, **the page as a whole may not be used commercially**.
@@ -95,8 +99,8 @@ The transliteration comes from published editions (the back from eBL, the front 
 ## Working on it
 
 ```
-npm install          # PeerJS and the two typefaces
-npm test             # both lessons, all 514 combinations of assumptions played through, their records written and read back
+npm install          # PeerJS and the typefaces
+npm test             # both lessons, all 514 combinations of assumptions played through, their records written and read back, in cuneiform too
 npm run build        # writes index.html and windows/page.html
 npm run simulate     # the figures quoted under "How much is luck"
 ```
@@ -107,6 +111,8 @@ npm run simulate     # the figures quoted under "How much is luck"
 | `src/tablet.js` | readings, translations and notes for BM 33333B |
 | `src/i18n.js` | all other text in three languages, the open questions, the list of sources |
 | `src/record.js` | game records: notation, link code, checking |
+| `src/akkad.js`, `src/clay.js` | the records in cuneiform, and the picture of the tablet |
+| `src/music.js`, `src/hymn.js`, `workbench/` | background music: the instrument and the playing, the engine of the Hurrian hymn h.6, its workbench |
 | `src/tutor.js` | the two lessons, as scripts for the engine |
 | `src/net.js` | lobby and rooms |
 | `src/ui.js`, `src/index.html` | the page |

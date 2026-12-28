@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 process.chdir(__dirname);
 const { T } = require('./src/i18n.js');
 const read = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
-const SCRIPTS = ['engine', 'record', 'tablet', 'i18n', 'tutor', 'net', 'hymn', 'music', 'ui'];
+const SCRIPTS = ['engine', 'record', 'akkad', 'clay', 'tablet', 'i18n', 'tutor', 'net', 'hymn', 'music', 'ui'];
 const script = f => read(`src/${f}.js`).replace(/\nif \(typeof module[^\n]*\n/g, '\n'); // the last line is only for node
 const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error('expected once: ' + from); return s.replace(from, () => to); };
 

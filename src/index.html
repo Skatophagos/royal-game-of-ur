@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Playable Royal Game of Ur (Game of Twenty Squares) in English, German and Chinese. Play the computer, a second person at the same screen, or someone from the online lobby with its rooms and pairing codes, on the shell-and-lapis board from Ur or by the rules of the cuneiform tablet BM 33333B. The assumptions behind each reconstruction (route, dice, entry, stakes) can be changed and played, alone or in a room where both players see them. Every finished game is kept as a game record in its own notation, to replay, save or pass on. A step-by-step lesson teaches each game; a separate view holds photographs and a translation of the tablet. Lapis blue page with an inlaid board.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Noto+Sans+Cuneiform&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{color-scheme:dark;--lapis:#1a3a8a;--deep:#112863;--night:#0c1d4a;--shell:#f0dfba;--shell2:#d8c090;--bitumen:#1c1714;--red:#c23f26;--ink:#f7ecd2;--soft:#c3cdec;--line:#4562ad}
 *{box-sizing:border-box;min-width:0}
@@ -136,8 +136,8 @@ button:disabled{opacity:.45;cursor:default}
    <div class="rsheet" id="rsheet" hidden>
     <div class="rnames"><input id="rn0" maxlength="40" autocomplete="off"><input id="rn1" maxlength="40" autocomplete="off"></div>
     <div id="sheet" tabindex="0"></div>
-    <p class="fine2" id="rinfo"></p>
-    <div class="rsave"><button id="rfile" data-i="r_save"></button><button id="rlink" data-i="r_link"></button><button id="rtext" data-i="r_text"></button><button id="rlist" data-i="r_list"></button></div>
+    <p id="rgloss" aria-live="polite" hidden></p><p class="fine2" id="rinfo"></p>
+    <div class="rsave"><button id="rfile" data-i="r_save"></button><button id="rlink" data-i="r_link"></button><button id="rtext" data-i="r_text"></button><button id="rlist" data-i="r_list"></button><button id="rakk" aria-pressed="false"></button><button id="rclay" data-i="r_clay"></button></div>
    </div>
   </div>
  </div>
@@ -152,9 +152,17 @@ button:disabled{opacity:.45;cursor:default}
 #sheet{height:250px;overflow-y:auto;font-size:15px;line-height:1.25;font-variant-numeric:lining-nums tabular-nums;position:relative}
 #sheet div{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;border-bottom:1px solid rgba(69,98,173,.45)}#sheet b{font-weight:400;color:var(--soft);text-align:right;padding-top:5px}
 #sheet button{background:none;padding:4px 5px;min-height:28px;border-radius:4px;white-space:nowrap}#sheet button:hover{background:var(--deep)}#sheet button[aria-current]{background:var(--shell);color:var(--bitumen);font-weight:700}#sheet button.nt{box-shadow:inset 0 -2px #ffe07a}
+.cu{font-family:"Noto Sans Cuneiform","Segoe UI Historic","Alegreya Sans",system-ui,sans-serif}
+#sheet.akk{background:#b98556 linear-gradient(100deg,#c8976a,#a97243);color:#3a1a0a;border-radius:16px/22px;padding:10px 8px;font-size:16px;line-height:1.5}#rsheet #sheet.akk{height:192px}
+#sheet.akk div{grid-template-columns:30px 1fr 1fr;gap:4px;border-bottom:1px solid rgba(70,30,10,.4)}#sheet.akk span+span{border-left:1px solid rgba(70,30,10,.4);padding-left:3px}#sheet.akk b{color:#5a2c12;text-align:center;padding-top:4px}
+#sheet.akk button{color:inherit;white-space:normal;text-align:left;padding:3px 4px;text-shadow:0 1px rgba(255,235,205,.45)}#sheet.akk button:hover{background:rgba(255,235,205,.35)}#sheet.akk button[aria-current]{background:#3a1a0a;color:#ffe9c9;text-shadow:none;font-weight:400}#sheet.akk button.nt{box-shadow:inset 0 -2px #8c1f0e}
+#sheet.akk p{display:block;margin:0;text-align:center}#sheet.akk p button{text-align:center}#sheet.akk p.top{line-height:1.2;border-bottom:3px double rgba(70,30,10,.5);margin-bottom:2px;padding-bottom:3px}#sheet.akk p.end{padding-top:5px}
+#rgloss{min-height:3.75em;font-size:14.5px;line-height:1.25}#rgloss .tl{display:block}#rgloss i{color:var(--shell2)}
+#cdlg{width:min(900px,96vw)}#cdlg .cpic{margin-top:14px;text-align:center}#cdlg canvas{max-width:100%;height:auto;display:inline-block}
+.rkey .cu{font-size:21px;line-height:1.35;white-space:normal}.rkey dt .cu{display:block;max-width:250px}.rkey dt small{display:block;font:italic 16px/1.3 "Gentium Book Plus",Georgia,serif;color:var(--shell2);white-space:normal;max-width:250px}.rkey h3+p+dl+h3{margin-top:34px}
 .fine2{font-size:14px;line-height:1.35;color:var(--soft)}
-.rsave{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsave button{font-size:15px;line-height:1.2;padding:6px 8px}
-@media(min-width:861px){.play.bm.rep .panel{grid-template-areas:"st pu rs" "di pu rs" "go no rs";grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr}.bm.rep .rsheet{grid-area:rs}.bm.rep #purse{align-self:start}.play.bm.rep #sheet{height:200px}.bm.rep .rsave{grid-template-columns:repeat(4,auto)}}
+.rsave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rsave button{font-size:15px;line-height:1.2;padding:6px 8px}.rsave button[aria-pressed=true]{background:var(--shell);color:var(--bitumen);font-weight:700}
+@media(min-width:861px){.play.bm.rep .panel{grid-template-areas:"st pu rs" "di pu rs" "go no rs";grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr}.bm.rep .rsheet{grid-area:rs}.bm.rep #purse{align-self:start}.play.bm.rep #sheet{height:200px}.bm.rep .rsave{grid-template-columns:repeat(3,1fr)}}
 .play.v.bm.rep .rsheet{grid-column:1/-1}.play.v.ur.rep #go{grid-column:1/-1}.play.v.rep #sheet{height:230px}
 .recs{padding-block:22px 48px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px 48px;align-items:start}.recs h2{font-size:clamp(28px,4vw,40px)}.recs .lede{margin-top:8px}
 #recl{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -207,7 +215,7 @@ button:disabled{opacity:.45;cursor:default}
  <form class="box" id="fopenrec"><h3 data-i="r_open_h"></h3><p id="rerr" role="alert" hidden></p>
   <label><span data-i="r_paste"></span><textarea id="rpaste" spellcheck="false" autocomplete="off"></textarea></label>
   <div class="obs"><button data-i="r_open"></button><button type="button" class="plain" id="rpick" data-i="r_pick"></button></div><input type="file" id="rinput" accept=".txt,text/plain" hidden></form>
- <div class="rkey"><h3 data-i="r_key_h"></h3><p data-i="r_key_p" style="margin-top:8px"></p><dl id="rkey"></dl></div>
+ <div class="rkey"><h3 data-i="r_key_h"></h3><p data-i="r_key_p" style="margin-top:8px"></p><dl id="rkey"></dl><h3 data-i="ak_h" id="akkadian"></h3><p data-i="ak_p" style="margin-top:8px"></p><dl id="akey"></dl><p class="fine" data-i="ak_n"></p></div>
 </section>
 <section class="wrap" id="v-rules" hidden><details><summary data-i="h_rules"></summary><p data-i="p_rules"></p><ol class="rules" id="rulelist"></ol></details></section>
 <div id="v-tablet" hidden>
@@ -311,6 +319,11 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
  </div>
  <iframe id="mframe" title="Hurrian Hymn h.6"></iframe>
  <div id="mown" hidden><p data-m="files2"></p><p id="mbad" role="status"></p><ul id="mfiles"></ul><button id="madd" data-m="add"></button><input type="file" id="minput" accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac" multiple hidden></div>
+</dialog>
+<dialog id="cdlg" class="odlg" aria-labelledby="ctitle">
+ <div class="ohead"><h2 id="ctitle" data-i="r_clay"></h2><button id="cclose" class="plain" data-i="o_close"></button></div>
+ <div class="cpic"><canvas id="ccan" role="img"></canvas></div>
+ <div class="ofoot"><button id="csave" data-i="r_png"></button></div>
 </dialog>
 <dialog id="big"><form method="dialog"><button style="padding:0;background:none"><img alt=""></button></form></dialog>
 <!--SCRIPTS-->

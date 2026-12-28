@@ -196,10 +196,11 @@ function hands(W) { // everything the workbench plays by itself, from a single s
   };
   W.where = p => one ? one(ctx.currentTime) : p.t0 + (ctx.currentTime - p.start) / p.spb;
 }
+function lend(d) { try { for (const s of document.styleSheets) for (const r of s.cssRules) if (r.cssText.startsWith('@font-face') && r.cssText.includes('Cuneiform')) { const e = d.createElement('style'); e.textContent = r.cssText; d.head.append(e); return; } } catch (e) { /* a style sheet from elsewhere: the workbench has its own link */ } } // cuneiform without the net
 function follow() { if (!H6 || !playing || !P || st.src !== 'hymn') return; if (H6.S.playing) H6.stop(); H6.S.playing = mine = { kind: 'score', start: 0, spb: 1, t0: S.t0, t1: S.t0 + S.total, beat }; H6.button(); H6.kick(); }
 function bench() { // put the workbench up, in the language of the page as far as it has it
   if (shown === M.bench) return; shown = M.bench; H6 = null; const f = $('mframe');
-  f.onload = () => { const w = f.contentWindow; if (!w || !w.H6) return; H6 = w.H6; hands(H6); H6.set({ preset: st.preset, cfg: cfgOf(st.preset), bpm: st.bpm, k: st.k, line: st.line }); sig = signature(); follow();
+  f.onload = () => { const w = f.contentWindow; if (!w || !w.H6) return; H6 = w.H6; hands(H6); lend(w.document); H6.set({ preset: st.preset, cfg: cfgOf(st.preset), bpm: st.bpm, k: st.k, line: st.line }); sig = signature(); follow();
     w.document.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'm' || e.key === 'M') playing ? stop() : start(); if (e.key === 'Escape') $('mdlg').close(); }); };
   f.srcdoc = H6PAGE.replace('{{LANG}}', shown);
 }
