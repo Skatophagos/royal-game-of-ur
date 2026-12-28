@@ -17,13 +17,14 @@ Deutsch und 中文 stehen am Ende dieser Datei.
 - **Two games.** *Board from Ur*: seven pieces and four tetrahedral dice on the third-millennium board (BM 120834). *Game of the tablet*: five birds, a sheep and an ox knucklebone, and counters, after Irving Finkel's reconstruction (2007) from the tablet BM 33333B of 177 BCE.
 - **Three ways to play.** Against the computer (three strengths), two people at one screen, or online in rooms with a pairing code and an optional password.
 - **A lesson for beginners.** Each game is taught by playing a short one, one action at a time.
-- **Game records.** Every finished game is written down and can be replayed, saved as text, passed on as a link and read back in. The [notation](#the-notation) is new and made for these two games.
+- **Game records.** Every finished game is written down and can be replayed, saved as text, passed on as a link and read back in. The [notation](#the-notation) is new and made for these two games. For fun, a record can also be written in cuneiform and drawn as a clay tablet.
+- **Background music.** The Hurrian hymn h.6 from Ugarit on a synthesised harp, after any of thirteen scholars' readings: once, repeated, or all readings in turn, with tempo and a human touch to set. The whole [workbench for the hymn](https://github.com/Skatophagos/Hurrian-6) opens inside the panel. Or your own audio files, which stay in the browser.
 - **The tablet.** Photographs, transliteration, a new translation into three languages, notes on where the editions differ, and eight open questions.
 - **Assumptions you can change.** The tablet covers how the pieces enter and what the rosettes bring. It is silent on the route, captures and winning. Fourteen such points can be switched, each labelled with who proposed it, and played through. Online, both players see what a room has changed before the first move, and the guest has to agree.
 
 ## Using it
 
-`index.html` is the whole page in one file (1.2 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network. Point at a piece, or at a place it can go to, and the two light up together with the way between them. The space bar throws, digits choose a piece, and in a replay the arrow keys go back and forth.
+`index.html` is the whole page in one file (1.9 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network. Point at a piece, or at a place it can go to, and the two light up together with the way between them. The space bar throws, digits choose a piece, and in a replay the arrow keys go back and forth.
 
 **Online play** has no server of its own. The two browsers connect directly (WebRTC); the public [PeerJS](https://peerjs.com) server introduces them, and the first visitor's browser keeps the list of rooms for the others. Four things follow:
 
@@ -84,6 +85,7 @@ The button “Akkadian” writes the same record in cuneiform, throw by throw, f
 | Program, drawings, lesson, translations and notes | this repository | MIT |
 | Photographs of the tablet (`img/`, cropped) | © The Trustees of the British Museum, [W_Rm-III-6-b](https://www.britishmuseum.org/collection/object/W_Rm-III-6-b) | CC BY-NC-SA 4.0 |
 | Transliteration of the reverse (`REV` in `src/tablet.js`) | adapted from the electronic Babylonian Library, [BM.33333.B](https://www.ebl.badw.de/library/BM.33333.B): Peterson, revised by Jiménez and López-Kuczmik, March 2026 | CC BY-NC-SA 4.0 |
+| Workbench for the Hurrian hymn h.6 (`workbench/`, and its engine in `src/hymn.js`) | [Skatophagos/Hurrian-6](https://github.com/Skatophagos/Hurrian-6), by the same author; the editions and studies it rests on are listed in the workbench | as in that repository |
 | PeerJS 1.5.5 | [peerjs.com](https://peerjs.com) | MIT |
 | go-webview2, Go (only in the Windows program) | [wailsapp/go-webview2](https://github.com/wailsapp/go-webview2), [go.dev](https://go.dev) | MIT, BSD (`windows/THIRD-PARTY.txt`) |
 | Noto Sans Cuneiform (`fonts/`, cut down to the signs used) | The Noto Project Authors | SIL Open Font License 1.1 |
@@ -125,12 +127,12 @@ npm run simulate     # the figures quoted under "How much is luck"
 
 ## Deutsch
 
-Das Königliche Spiel von Ur zum Spielen, mit den Quellen daneben: das Brett aus dem Königsfriedhof von Ur, die Keilschrifttafel BM 33333B (177 v. Chr.) mit einem Teil der Regeln in Umschrift und Übersetzung, und eine Liste dessen, was man annehmen muss, um überhaupt spielen zu können. Vierzehn solcher Annahmen lassen sich umstellen und durchspielen. Gespielt wird gegen den Computer, zu zweit an einem Bildschirm oder online in Räumen mit Code. Eine Anleitung führt Schritt für Schritt durch je eine kurze Partie. Jede beendete Partie wird in einer eigenen Notation mitgeschrieben und lässt sich nachspielen, speichern und weitergeben.
+Das Königliche Spiel von Ur zum Spielen, mit den Quellen daneben: das Brett aus dem Königsfriedhof von Ur, die Keilschrifttafel BM 33333B (177 v. Chr.) mit einem Teil der Regeln in Umschrift und Übersetzung, und eine Liste dessen, was man annehmen muss, um überhaupt spielen zu können. Vierzehn solcher Annahmen lassen sich umstellen und durchspielen. Gespielt wird gegen den Computer, zu zweit an einem Bildschirm oder online in Räumen mit Code. Eine Anleitung führt Schritt für Schritt durch je eine kurze Partie. Jede beendete Partie wird in einer eigenen Notation mitgeschrieben und lässt sich nachspielen, speichern und weitergeben. Dazu kommen Hintergrundmusik (der hurritische Hymnus h.6 nach dreizehn Lesungen, mit der ganzen Werkbank dazu, oder eigene Audiodateien) und, zum Spaß, die Notation einer Partie in Keilschrift und als Bild einer Tontafel.
 
 `index.html` enthält alles in einer Datei. Für Windows gibt es dieselbe Seite als Programm (`download/`). Die Fotos (British Museum) und die Umschrift (nach eBL) stehen unter CC BY-NC-SA 4.0, daher darf die Seite als Ganzes nicht kommerziell genutzt werden. Die Übersetzungen stammen von Claude, einem KI-Modell, und wurden nicht assyriologisch geprüft.
 
 ## 中文
 
-可以玩的乌尔王族棋，证据就摆在旁边：乌尔王陵出土的棋盘，记有部分规则的楔形文字泥板 BM 33333B（公元前177年，附转写和翻译），以及要玩起来必须先假设的那些地方。其中十四条假设可以自己改，改完就能按它下一盘。可以跟电脑下、两人同机下，也可以联机开房间下（有配对码，密码可选）。教程会带着完全没接触过的人一步一步下完一小盘。每局下完都会自动记成棋谱，可以回放、存成文件，也可以用链接发给别人。
+可以玩的乌尔王族棋，证据就摆在旁边：乌尔王陵出土的棋盘，记有部分规则的楔形文字泥板 BM 33333B（公元前177年，附转写和翻译），以及要玩起来必须先假设的那些地方。其中十四条假设可以自己改，改完就能按它下一盘。可以跟电脑下、两人同机下，也可以联机开房间下（有配对码，密码可选）。教程会带着完全没接触过的人一步一步下完一小盘。每局下完都会自动记成棋谱，可以回放、存成文件，也可以用链接发给别人。另有背景音乐（胡里颂歌 h.6，十三家读法任选，面板里可以打开完整的工作台；也可以放自己的音频文件），棋谱还能写成楔形文字、做成一张泥板图，纯属整活。
 
 全部内容都在 `index.html` 这一个文件里。`download/` 里另有 Windows 程序版，内容相同。大英博物馆的照片和依据 eBL 的转写采用 CC BY-NC-SA 4.0，所以整个页面不能商用。译文由人工智能模型 Claude 写成，没有经过亚述学者审校。

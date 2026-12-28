@@ -31,7 +31,7 @@ function workbench() {
   put(2, 'const beat = P.t0 + (AU.ctx.currentTime - P.start) / P.spb;', 'const beat = P.beat ? P.beat() : window.H6.where(P);');
   put(2, "showTab(location.hash.slice(1) || 'score');\n})();", `showTab('score');
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); showTab(a.getAttribute('href').slice(1)); } });
-window.H6 = { S, AU, kick, preset: applyPreset, stop: stopPlayback, button: updatePlayBtn,
+window.H6 = { S, AU, kick, preset: applyPreset, tempo: v => { $('#bpm').value = v; $('#bpm').oninput(); }, stop: stopPlayback, button: updatePlayBtn,
   vib: (s, ms, amp) => { if (s < 10 && s > 0) { pendingVis.push({ s, at: performance.now() + Math.max(0, ms), amp }); kick(); } },
   set: o => { stopPlayback(); S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.bpm = o.bpm; S.line = o.line; S.sel = null; S.k = o.k; [LY.yL, LY.yR] = yokeEnds(S.cfg.dir); layoutLyre(); recompute(); renderBench(); renderView(S.tab); } };
 })();`);

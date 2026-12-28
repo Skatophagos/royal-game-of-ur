@@ -131,7 +131,7 @@ en: {
   r_h: 'Game records', r_p: 'Every finished game is written down here and can be replayed throw by throw. The list stays in this browser. To keep a game for good or show it to somebody, save it as a file or copy the link.',
   r_none: 'No finished games yet.', r_replay: 'Replay', r_del: 'Delete', r_sure: 'Sure?', r_unfin: 'unfinished', r_kind: ['one screen', 'computer', 'computer', 'computer', 'online'],
   r_open_h: 'Open a record', r_paste: 'Paste a record, or a link to one', r_open: 'Open', r_pick: 'Choose a file',
-  r_save: 'Save as file', r_link: 'Copy link', r_text: 'Copy text', r_list: 'All records', r_akk: 'Akkadian', r_clay: 'Clay tablet', r_png: 'Save picture',
+  r_save: 'Save as file', r_link: 'Copy link', r_text: 'Copy text', r_list: 'All records', r_back: 'Back to the game', r_mode: 'Replay of the record', r_akk: 'Akkadian', r_clay: 'Clay tablet', r_png: 'Save picture',
   ak_g: { ur: 'The Game of Ur', bm: 'Pack of Dogs, as a note on the lost duplicate of the tablet calls the game', light: 'white', dark: 'black', iff: 'if: the word that opens every rule on the tablet, here for the changed assumptions', done: 'finished', not: 'not finished', seen: 'Written and checked like its original', date: (d, m, y) => `Day ${d} of ${m}, year ${y} of the Seleucid era` },
   ak_h: 'The records in Akkadian', ak_p: '“Akkadian” writes the same record in cuneiform, throw by throw, and “Clay tablet” turns it into a picture. ○ is a light piece, ● a dark one. The text can be saved, copied and opened again like any other record.',
   ak_key: [['𒋫 𒐉 𒂗 𒐌', 'TA 4 EN 7, ultu 4 adi 7', 'From 4 to 7. Astronomers in Babylon wrote the paths of moon and planets like this, in the same centuries as our tablet.'], ['𒋗', 'ŠU, qātu', 'The hand: a piece enters.'], ['𒄮', 'SÙR, tanpaḫu', 'A rosette, as on the tablet BM 33333B. The reading tanpaḫu is Finkel’s.'], ['𒄤 ●', 'GAZ, ṣalma idâk', 'Kills a black one: an opposing piece is knocked off.'], ['𒌓𒁺', 'È, uṣṣi', 'Goes out: the piece leaves the board.'], ['𒐈 𒉡 𒁺', '3 NU DU, ul illak', 'Throw 3, does not go: nothing can move.'], ['𒑊', '0', 'A throw of 0. There was no number zero, but the astronomers marked an empty place with two slanting wedges.'],
@@ -147,11 +147,12 @@ en: {
   r_key: [['3:4-7', 'Throw 3. The piece on house 4 goes to house 7.'], ['2:0-2', '0 is the hand: a piece enters.'], ['2:2-4*', 'The star marks a rosette. In the game on the Ur board the extra throw follows in the same place: 2:2-4* 1:0-1'], ['3:4x7', 'x instead of the dash: an opposing piece is knocked off.'], ['1:14-off', 'The piece leaves the board.'], ['3:-', 'Throw 3, but nothing can move, for example because the way ends on your own piece or on a rosette the opponent holds. A throw of 0 is always 0:-'],
     ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
   music: {
-    h: 'Background music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play in a loop', stop: 'Stop', more: 'Sound', vol: 'Volume', col: ': ',
-    human: 'Human touch', stiff: 'mechanical', turn: 'All scholars in turn', own_set: 'Your settings',
-    tone: 'Instrument', tones: { harp: 'harp, long ringing', lyre: 'lyre, as in the workbench' }, low: 'Pitch', lows: { 1: 'an octave lower', 0: 'as written' },
-    note: 'The loop plays whatever is set below: reading, rules, tuning, lines and tempo. The human touch changes timing, strength and tone, never the notes.',
-    files2: 'Choose one or more audio files, or drop them here. They play in a loop, stay in this browser and are not sent anywhere.', add: 'Add files', remove: 'Remove', bad: n => `This browser cannot play “${n}”.`
+    h: 'Background music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading', col: ': ',
+    loop: 'Repeat', loops: { once: 'Play once', one: 'Repeat', all: 'All readings in turn', files: 'All files in turn' }, open: 'Open the workbench', shut: 'Close the workbench',
+    human: 'Human touch', stiff: 'none', own_set: 'Your settings',
+    tone: 'Instrument', tones: { harp: 'Harp, long ringing', lyre: 'Lyre, short' }, low: 'Pitch', lows: { 1: 'an octave lower', 0: 'as written' },
+    note: 'The workbench shows how each scholar reads the tablet. There you can change every rule and the tuning, or play a single line. The human touch changes timing, strength and tone, never the notes.',
+    files2: 'Choose one or more audio files, or drop them here. They stay in this browser and are not sent anywhere.', add: 'Add files', remove: 'Remove', bad: n => `This browser cannot play “${n}”.`
   },
   play_again: 'Play again'
 },
@@ -286,7 +287,7 @@ de: {
   r_h: 'Partien', r_p: 'Jede beendete Partie wird hier mitgeschrieben und lässt sich Wurf für Wurf nachspielen. Die Liste bleibt in diesem Browser. Um eine Partie dauerhaft zu behalten oder jemandem zu zeigen, speichern Sie sie als Datei oder kopieren Sie den Link.',
   r_none: 'Noch keine beendeten Partien.', r_replay: 'Nachspielen', r_del: 'Löschen', r_sure: 'Sicher?', r_unfin: 'nicht beendet', r_kind: ['ein Bildschirm', 'Computer', 'Computer', 'Computer', 'online'],
   r_open_h: 'Partie öffnen', r_paste: 'Notation oder Link hier einfügen', r_open: 'Öffnen', r_pick: 'Datei wählen',
-  r_save: 'Als Datei speichern', r_link: 'Link kopieren', r_text: 'Text kopieren', r_list: 'Alle Partien', r_akk: 'Akkadisch', r_clay: 'Tontafel', r_png: 'Bild speichern',
+  r_save: 'Als Datei speichern', r_link: 'Link kopieren', r_text: 'Text kopieren', r_list: 'Alle Partien', r_back: 'Zurück zur Partie', r_mode: 'Wiedergabe der Notation', r_akk: 'Akkadisch', r_clay: 'Tontafel', r_png: 'Bild speichern',
   ak_g: { ur: 'Das Spiel von Ur', bm: 'Hundemeute, so nennt ein Vermerk auf dem verlorenen Duplikat der Tafel das Spiel', light: 'weiß', dark: 'schwarz', iff: 'wenn: Mit diesem Wort beginnt jede Regel der Tafel, hier stehen dahinter die geänderten Annahmen', done: 'beendet', not: 'nicht beendet', seen: 'Nach seinem Original geschrieben und geprüft', date: (d, m, y) => `${d}. Tag des ${m}, Jahr ${y} der Seleukidenära` },
   ak_h: 'Die Notation auf Akkadisch', ak_p: '„Akkadisch“ schreibt dieselbe Notation Wurf für Wurf in Keilschrift, „Tontafel“ macht daraus ein Bild. ○ ist ein heller Stein, ● ein dunkler. Der Text lässt sich speichern, kopieren und wieder öffnen wie jede andere Notation.',
   ak_key: [['𒋫 𒐉 𒂗 𒐌', 'TA 4 EN 7, ultu 4 adi 7', 'Von 4 bis 7. So schrieben Astronomen in Babylon die Bahnen von Mond und Planeten auf, in denselben Jahrhunderten, aus denen unsere Tafel stammt.'], ['𒋗', 'ŠU, qātu', 'Die Hand: Ein Stein kommt ins Spiel.'], ['𒄮', 'SÙR, tanpaḫu', 'Eine Rosette, wie auf der Tafel BM 33333B. Die Lesung tanpaḫu stammt von Finkel.'], ['𒄤 ●', 'GAZ, ṣalma idâk', 'Tötet einen schwarzen: Ein gegnerischer Stein wird geschlagen.'], ['𒌓𒁺', 'È, uṣṣi', 'Geht hinaus: Der Stein verlässt das Brett.'], ['𒐈 𒉡 𒁺', '3 NU DU, ul illak', 'Wurf 3, geht nicht: Kein Zug möglich.'], ['𒑊', '0', 'Ein Wurf von 0. Eine Zahl Null gab es nicht, aber die Astronomen bezeichneten eine leere Stelle mit zwei schrägen Keilen.'],
@@ -302,11 +303,12 @@ de: {
   r_key: [['3:4-7', 'Wurf 3. Der Stein auf Haus 4 zieht auf Haus 7.'], ['2:0-2', '0 ist die Hand: Ein Stein kommt ins Spiel.'], ['2:2-4*', 'Der Stern steht für eine Rosette. Beim Spiel auf dem Brett aus Ur folgt der zusätzliche Wurf an derselben Stelle: 2:2-4* 1:0-1'], ['3:4x7', 'x statt des Strichs: Ein gegnerischer Stein wird geschlagen.'], ['1:14-off', 'Der Stein verlässt das Brett.'], ['3:-', 'Wurf 3, aber kein Stein kann ziehen, etwa weil das Ziel von einem eigenen Stein besetzt ist oder der Gegner dort auf einer Rosette steht. Ein Wurf von 0 ist immer 0:-'],
     ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
   music: {
-    h: 'Hintergrundmusik', bench: 'en', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'In Schleife spielen', stop: 'Stopp', more: 'Klang', vol: 'Lautstärke', col: ': ',
-    human: 'Menschlich', stiff: 'mechanisch', turn: 'Alle Lesungen reihum', own_set: 'Ihre Einstellungen',
-    tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang', lyre: 'Leier, wie in der Werkbank' }, low: 'Tonhöhe', lows: { 1: 'eine Oktave tiefer', 0: 'wie notiert' },
-    note: 'Die Schleife spielt, was unten eingestellt ist: Lesung, Regeln, Stimmung, Zeilen und Tempo. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne. Die Werkbank gibt es nur auf Englisch und Chinesisch.',
-    files2: 'Wählen Sie eine oder mehrere Audiodateien oder ziehen Sie sie hierher. Sie laufen in Schleife, bleiben in diesem Browser und werden nirgendwohin geschickt.', add: 'Dateien hinzufügen', remove: 'Entfernen', bad: n => `Dieser Browser kann „${n}“ nicht abspielen.`
+    h: 'Hintergrundmusik', bench: 'en', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung', col: ': ',
+    loop: 'Wiederholung', loops: { once: 'Einmal spielen', one: 'Wiederholen', all: 'Alle Lesungen reihum', files: 'Alle Dateien reihum' }, open: 'Werkbank öffnen', shut: 'Werkbank schließen',
+    human: 'Menschlich', stiff: 'aus', own_set: 'Ihre Einstellungen',
+    tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang', lyre: 'Leier, kurz' }, low: 'Tonhöhe', lows: { 1: 'eine Oktave tiefer', 0: 'wie notiert' },
+    note: 'Die Werkbank zeigt, wie jede Lesung die Tafel versteht. Dort lassen sich alle Regeln und die Stimmung ändern oder einzelne Zeilen spielen; es gibt sie nur auf Englisch und Chinesisch. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
+    files2: 'Wählen Sie eine oder mehrere Audiodateien oder ziehen Sie sie hierher. Sie bleiben in diesem Browser und werden nirgendwohin geschickt.', add: 'Dateien hinzufügen', remove: 'Entfernen', bad: n => `Dieser Browser kann „${n}“ nicht abspielen.`
   },
   play_again: 'Noch einmal'
 },
@@ -441,7 +443,7 @@ zh: {
   r_h: '棋谱', r_p: '每下完一局，棋谱都会自动记在这里，可以一掷一掷地回放。这份列表只存在这个浏览器里。想长期保留或发给别人看，就存成文件，或者复制链接。',
   r_none: '还没有下完的棋局。', r_replay: '回放', r_del: '删除', r_sure: '确定？', r_unfin: '未下完', r_kind: ['两人同机', '对电脑', '对电脑', '对电脑', '联机'],
   r_open_h: '打开棋谱', r_paste: '把棋谱或棋谱链接粘贴到这里', r_open: '打开', r_pick: '选择文件',
-  r_save: '存成文件', r_link: '复制链接', r_text: '复制文本', r_list: '全部棋谱', r_akk: '阿卡德语', r_clay: '做成泥板', r_png: '保存图片',
+  r_save: '存成文件', r_link: '复制链接', r_text: '复制文本', r_list: '全部棋谱', r_back: '回到对局', r_mode: '棋谱回放', r_akk: '阿卡德语', r_clay: '做成泥板', r_png: '保存图片',
   ak_g: { ur: '乌尔之棋', bm: '“犬群”，已失的另一块同类泥板上的附记这样称呼这个游戏', light: '白', dark: '黑', iff: '若：泥板上每条规则都以这个词开头，这里用来列出改过的假设', done: '已完', not: '未完', seen: '依原本抄写并核对', date: (d, m, y) => `${m} 月第 ${d} 日，塞琉古纪元 ${y} 年` },
   ak_h: '阿卡德语棋谱', ak_p: '点“阿卡德语”，同一份棋谱会一掷一掷地写成楔形文字；点“做成泥板”，就得到一张泥板图。○ 是浅色棋子，● 是深色棋子。这种文本和普通棋谱一样，可以存成文件、复制、再打开回放。',
   ak_key: [['𒋫 𒐉 𒂗 𒐌', 'TA 4 EN 7, ultu 4 adi 7', '从 4 到 7。巴比伦的天文学家就是这样记录月亮和行星的行程的，和我们这块泥板属于同一时期。'], ['𒋗', 'ŠU, qātu', '手：一枚棋子入场。'], ['𒄮', 'SÙR, tanpaḫu', '花位，用的是泥板 BM 33333B 上的词。读作 tanpaḫu 是 Finkel 的意见。'], ['𒄤 ●', 'GAZ, ṣalma idâk', '杀死一枚黑子：吃掉对方的棋子。'], ['𒌓𒁺', 'È, uṣṣi', '出去：棋子走出棋盘。'], ['𒐈 𒉡 𒁺', '3 NU DU, ul illak', '掷出 3，走不了：没有棋子能走。'], ['𒑊', '0', '掷出 0。当时没有“零”这个数，但天文学家会用两个斜楔标出数字中的空位。'],
@@ -457,11 +459,12 @@ zh: {
   r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子入场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，奖励的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示吃掉对方一枚棋子（泥板玩法里是打下一只鸟）。'], ['1:14-off', '棋子走出棋盘。'], ['3:-', '掷出 3，但没有棋子能走，比如要去的格子上是自己的棋子，或者对方正停在那个花位上。掷出 0 就写成 0:-'],
     ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   music: {
-    h: '背景音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '循环播放', stop: '停止', more: '声音设置', vol: '音量', col: '：',
-    human: '拟人化', stiff: '机械', turn: '各家轮流上场', own_set: '你的设置',
-    tone: '乐器', tones: { harp: '竖琴，余音长', lyre: '里拉琴，同 workbench' }, low: '音高', lows: { 1: '低八度', 0: '按记谱' },
-    note: '下面怎么设，循环就怎么放：读法、规则、调律、行数和速度都算。拟人化只改时间、力度和音色，不改音。',
-    files2: '选一个或几个音频文件，也可以直接拖进来。它们会循环播放，只存在这个浏览器里，不会传到任何地方。', add: '添加文件', remove: '移除', bad: n => `这个浏览器放不了“${n}”。`
+    h: '背景音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '读法', col: '：',
+    loop: '循环方式', loops: { once: '只播一遍', one: '循环播放', all: '各家读法轮流', files: '全部文件轮流' }, open: '打开工作台', shut: '收起工作台',
+    human: '拟人化', stiff: '关', own_set: '你的设置',
+    tone: '乐器', tones: { harp: '竖琴，余音长', lyre: '里拉琴，短促' }, low: '音高', lows: { 1: '低八度', 0: '按记谱' },
+    note: '工作台里能看到每一家是怎样读这块泥板的，也可以逐条改规则、改调律，或者只放其中一行。拟人化只改时间、力度和音色，不改音。',
+    files2: '选一个或几个音频文件，也可以直接拖进来。它们只存在这个浏览器里，不会传到任何地方。', add: '添加文件', remove: '移除', bad: n => `这个浏览器放不了“${n}”。`
   },
   play_again: '再来一局'
 }

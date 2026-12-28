@@ -1,16 +1,18 @@
-/* Background music: the Hurrian hymn h.6 in a loop, as it is set in the workbench, or the listener's own files, which never
-   leave the device. The workbench is a page of its own in a frame (see build.js); this file reads its settings, plays the
-   loop and moves its strings and playhead. src/hymn.js has the same engine, so that music can start before the workbench is
-   opened. */
+/* Background music: the Hurrian hymn h.6, once or round and round, or the listener's own files, which never leave the
+   device. The panel is a small player; the workbench of the hymn, a page of its own in a frame (see build.js), opens below
+   it on request. This file plays the music, reads what is set in the workbench and moves its strings and playhead.
+   src/hymn.js has the same engine, so that nothing depends on the workbench being open. */
 const Music = (() => {
 const H = Hymn, KEY = 'ur-twenty-squares-music', TURN = H.PRESET_ORDER.filter(k => k !== 'gibson'); // Gibson's is a tablature, not a tune
-const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', low: true, turn: false, on: false }; // low: an octave below the pitches in which the scholars write
+const LOOPS = ['once', 'one', 'all']; // play once, repeat, all readings (or all files) in turn
+const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', low: true, loop: 'one', loopOwn: 'all', on: false }; // low: an octave below the pitches in which the scholars write
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (['hymn', 'own'].includes(o.src)) st.src = o.src;
   if (H.PRESETS[o.preset]) st.preset = o.preset;
   if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); }
   for (const [n, a, b] of [['k', -21, 21], ['bpm', 40, 160], ['human', 0, 100], ['vol', 0, 100]]) if (Number.isFinite(o[n])) st[n] = Math.max(a, Math.min(b, Math.round(o[n])));
-  if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; st.low = o.low !== false; st.turn = o.turn === true; st.on = o.on === true;
+  if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; st.low = o.low !== false; st.on = o.on === true;
+  if (LOOPS.includes(o.loop)) st.loop = o.loop; else if (o.turn === true) st.loop = 'all'; if (LOOPS.includes(o.loopOwn)) st.loopOwn = o.loopOwn; // turn: the switch of the first version
 } catch (e) { /* storage may be blocked */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, line: undefined, cfg: st.preset === 'custom' ? st.cfg : undefined })); } catch (e) { /* fine */ } };
 function clean(c) { const r = { ...H.DEFAULT_CFG }; for (const k in r) if (k in c && (typeof c[k] === typeof r[k] || k === 'double' || k === 'pub')) r[k] = c[k]; r.pub = null; return r; }
@@ -145,7 +147,7 @@ async function render(p, secs, o = {}) { // the same thing written into a buffer
   Object.assign(st, keep); return c.startRendering();
 }
 
-/* ---------- playing it round and round ---------- */
+/* ---------- playing it, once or round and round ---------- */
 let S = null, P = null, idx = 0, base = 0, timer = 0, playing = false;
 const spb = () => 60 / st.bpm, GAP = 3; // beats of silence before the next round
 function round(when) { S = score(st.preset, st.line); P = perform(S, st.human); idx = 0; base = when; open(S.cfg, st.k); follow(); }
@@ -157,9 +159,11 @@ function fill() { // notes are handed over shortly before they are due; a hidden
   if (!playing || st.src !== 'hymn' || !ctx) return;
   const till = ctx.currentTime + (document.hidden ? 3 : .45);
   for (let guard = 0; guard < 400; guard++) {
-    if (idx >= P.notes.length) { const end = base + (P.total + GAP) * spb(); if (end > till) break; if (st.turn) next(); round(Math.max(end, ctx.currentTime + .1)); draw(); if (!P.notes.length) break; continue; }
+    if (idx >= P.notes.length) { const end = base + (P.total + GAP) * spb();
+      if (st.loop === 'once') { if (ctx.currentTime > base + P.total * spb() + .4) finish(); break; } // the strings ring on
+      if (end > till) break; if (st.loop === 'all') next(); round(Math.max(end, ctx.currentTime + .1)); draw(); if (!P.notes.length) break; continue; }
     const n = P.notes[idx], w = base + n.at * spb() + n.off; if (w > till) break;
-    pluck(n, w); if (H6 && $('mdlg').open) H6.vib(n.s, (w - ctx.currentTime) * 1000, Math.min(1, .25 + n.v * .8)); idx++;
+    pluck(n, w); if (H6 && wide()) H6.vib(n.s, (w - ctx.currentTime) * 1000, Math.min(1, .25 + n.v * .8)); idx++;
   }
 }
 function rebase(change) { // tempo or manner change in the middle: the next note comes when it was due, the rest follows
@@ -172,7 +176,8 @@ async function start() {
   audio.pause(); if (!ensure()) { playing = false; draw(); return; }
   round(ctx.currentTime + .2); timer = setInterval(fill, 150); fill(); draw();
 }
-function stop() { playing = st.on = false; clearInterval(timer); hush(); audio.pause(); store(); if (H6 && mine && H6.S.playing === mine) { mine = null; H6.stop(); } mine = null; draw(); }
+function stop(ring) { playing = st.on = false; clearInterval(timer); if (!ring) hush(); audio.pause(); store(); if (H6 && mine && H6.S.playing === mine) { mine = null; H6.stop(); } mine = null; draw(); }
+const finish = () => stop(true); // played once: nothing is cut off
 const again = () => { store(); if (playing) start(); else draw(); };
 document.addEventListener('visibilitychange', fill);
 
@@ -206,7 +211,7 @@ function bench() { // put the workbench up, in the language of the page as far a
 }
 setInterval(() => { // has anything been changed in the workbench?
   if (!H6 || !$('mdlg').open) return; const W = H6.S;
-  if (W.bpm !== st.bpm) { rebase(() => { st.bpm = W.bpm; }); store(); }
+  if (W.bpm !== st.bpm) { rebase(() => { st.bpm = W.bpm; }); store(); draw(); }
   if (signature() !== sig) { sig = signature(); st.preset = W.preset; st.cfg = W.preset === 'custom' ? clean(W.cfg) : null; st.k = W.k; st.line = W.line; if (playing && st.src === 'hymn') start(); else { store(); draw(); } }
   else if (playing && st.src === 'hymn' && mine && W.playing !== mine) stop(); // stopped there, or something else is being played there
 }, 200);
@@ -218,8 +223,9 @@ const box = async (mode, f) => { try { const d = await db(); return await new Pr
 const keepFiles = () => box('readwrite', o => o.put(files.map(f => ({ name: f.name, blob: f.blob })), 'list'));
 const ready = box('readonly', o => o.get('list')).then(a => { if (Array.isArray(a) && !files.length) files = a.filter(f => f && f.blob instanceof Blob); draw(); });
 let broken = '';
-function playFile() { if (!files.length) return stop(); fi %= files.length; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(files[fi].blob); audio.src = url; audio.loop = files.length === 1; audio.volume = Math.min(1, loud()); audio.play().catch(() => {}); draw(); }
-audio.addEventListener('ended', () => { if (playing && st.src === 'own') { fi++; playFile(); } });
+const again1 = () => st.loopOwn === 'one' || st.loopOwn === 'all' && files.length === 1;
+function playFile() { if (!files.length) return stop(); fi %= files.length; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(files[fi].blob); audio.src = url; audio.loop = again1(); audio.volume = Math.min(1, loud()); audio.play().catch(() => {}); draw(); }
+audio.addEventListener('ended', () => { if (!playing || st.src !== 'own') return; if (st.loopOwn === 'once') return stop(); fi++; playFile(); });
 audio.addEventListener('error', () => { if (!playing || st.src !== 'own' || !audio.src) return; broken = files[fi] ? files[fi].name : ''; files.splice(fi, 1); keepFiles(); files.length ? playFile() : stop(); });
 function addFiles(list) { broken = ''; const n = files.length; for (const f of list) files.push({ name: f.name, blob: f }); if (files.length === n) return; keepFiles(); fi = n; st.src = 'own'; start(); }
 
@@ -231,31 +237,43 @@ if (st.on) { addEventListener('pointerdown', wake, true); addEventListener('keyd
 const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let M = null; // texts in the language of the page
 const title = p => p === 'custom' ? M.own_set : H.PRESETS[p].name + ' ' + H.PRESETS[p].year;
+let benchOpen = false; const wide = () => $('mdlg').open && benchOpen && st.src === 'hymn';
 function draw() {
   $('mbtn').setAttribute('aria-pressed', playing); if (!M) return;
   $('mbtn').title = M.h + (playing ? M.col + (st.src === 'own' ? files[fi] ? files[fi].name : '' : title(st.preset)) : '') + ' (M)'; $('mbtn').setAttribute('aria-label', M.h);
   if (!$('mdlg').open) return;
-  const own = st.src === 'own'; $('mdlg').classList.toggle('wide', !own); $('mframe').hidden = own; $('mown').hidden = !own; if (!own) bench();
+  const own = st.src === 'own', w = wide(); $('mdlg').classList.toggle('wide', w); $('mframe').hidden = !w; $('mown').hidden = !own; if (w) bench();
   document.querySelectorAll('#msrc button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === st.src); b.textContent = M.src[b.dataset.s]; });
   document.querySelectorAll('#mdlg [data-h]').forEach(e => { e.hidden = own; });
   $('mplay').textContent = playing ? M.stop : M.play; $('mplay').setAttribute('aria-pressed', playing); $('mplay').disabled = own && !files.length;
-  for (const n of ['vol', 'human']) { $('m' + n).value = st[n]; $('m' + n + 'o').textContent = n === 'human' && !st.human ? M.stiff : st[n] + ' %'; }
-  const list = (id, o, v) => { $(id).innerHTML = o.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join(''); $(id).value = v; };
-  list('mtone', Object.entries(M.tones), st.tone); list('mlow', [[1, M.lows[1]], [0, M.lows[0]]], +st.low); $('mturn').checked = st.turn;
+  for (const n of ['vol', 'human', 'bpm']) { $('m' + n).value = st[n]; $('m' + n + 'o').textContent = n === 'bpm' ? st.bpm : n === 'human' && !st.human ? M.stiff : st[n] + ' %'; }
+  const list = (id, o, v) => { const h = o.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join(''), e = $(id); if (e.dataset.k !== h) { e.innerHTML = h; e.dataset.k = h; } e.value = v; }; // an open list is left alone
+  list('mloop', LOOPS.map(k => [k, M.loops[k === 'all' && own ? 'files' : k]]), own ? st.loopOwn : st.loop); $('mloop').setAttribute('aria-label', M.loop);
+  list('mpreset', [...H.PRESET_ORDER, ...(st.preset === 'custom' ? ['custom'] : [])].map(k => [k, title(k)]), st.preset);
+  list('mtone', Object.entries(M.tones), st.tone); list('mlow', [[1, M.lows[1]], [0, M.lows[0]]], +st.low);
+  $('mbench').textContent = benchOpen ? M.shut : M.open; $('mbench').setAttribute('aria-expanded', benchOpen);
   $('mfiles').innerHTML = files.map((x, i) => `<li${playing && i === fi ? ' class="on"' : ''}><button class="plain" data-f="${i}">${esc(x.name)}</button><button class="plain" data-d="${i}" aria-label="${esc(M.remove + ' ' + x.name)}">×</button></li>`).join('');
   $('mbad').textContent = broken ? M.bad(broken) : '';
 }
 function words(m) { M = m; document.querySelectorAll('[data-m]').forEach(e => { e.textContent = M[e.dataset.m]; }); draw(); }
-$('mbtn').addEventListener('click', () => { $('mdlg').showModal(); if (innerWidth < 861) $('mmore').open = false; draw(); if (H6) H6.kick(); });
+function pick(p) { // another scholar's reading, whole and untransposed
+  st.preset = p; st.cfg = null; st.k = 0; st.line = 'all';
+  if (H6) { mine = null; H6.set({ preset: p, cfg: cfgOf(p), bpm: st.bpm, k: 0, line: 'all' }); sig = signature(); }
+  again();
+}
+$('mbtn').addEventListener('click', () => { $('mdlg').showModal(); draw(); if (H6) H6.kick(); });
 $('mclose').addEventListener('click', () => $('mdlg').close());
 $('mdlg').addEventListener('click', e => { if (e.target === $('mdlg')) $('mdlg').close(); });
 $('msrc').addEventListener('click', e => { const s = e.target.dataset.s; if (!s || s === st.src) return; const was = playing; if (was) stop(); st.src = s; store(); if (was && (s === 'hymn' || files.length)) start(); else draw(); });
 $('mplay').addEventListener('click', () => playing ? stop() : start());
+$('mloop').addEventListener('change', e => { if (!LOOPS.includes(e.target.value)) return; st[st.src === 'own' ? 'loopOwn' : 'loop'] = e.target.value; audio.loop = again1(); store(); });
+$('mbpm').addEventListener('input', e => { const v = +e.target.value; rebase(() => { st.bpm = v; }); $('mbpmo').textContent = v; if (H6) H6.tempo(v); store(); });
+$('mpreset').addEventListener('change', e => { if (H.PRESETS[e.target.value]) pick(e.target.value); });
+$('mbench').addEventListener('click', () => { benchOpen = !benchOpen; draw(); if (benchOpen && H6) H6.kick(); $('mdlg').scrollTop = 0; });
 $('mvol').addEventListener('input', e => { st.vol = +e.target.value; $('mvolo').textContent = st.vol + ' %'; if (out) out.gain.setTargetAtTime(loud(), ctx.currentTime, .03); audio.volume = Math.min(1, loud()); store(); });
 $('mhuman').addEventListener('input', e => { rebase(() => { st.human = +e.target.value; if (S && playing) P = perform(S, st.human); }); $('mhumano').textContent = st.human ? st.human + ' %' : M.stiff; store(); });
 $('mtone').addEventListener('change', e => { st.tone = e.target.value; again(); });
 $('mlow').addEventListener('change', e => { st.low = e.target.value === '1'; again(); });
-$('mturn').addEventListener('change', e => { st.turn = e.target.checked; store(); });
 $('madd').addEventListener('click', () => $('minput').click());
 $('minput').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
 $('mdlg').addEventListener('dragover', e => e.preventDefault());
@@ -264,5 +282,5 @@ $('mfiles').addEventListener('click', e => { const b = e.target.closest('button'
   if (b.dataset.f) { fi = +b.dataset.f; start(); return; }
   const i = +b.dataset.d, cur = i === fi; files.splice(i, 1); if (i < fi) fi--; keepFiles(); if (cur && playing) { files.length ? playFile() : stop(); } draw(); });
 document.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat && !e.target.closest('input,textarea,select')) playing ? stop() : start(); });
-return { words, st, score, perform, render, string, start, stop, addFiles, get playing() { return playing; }, get ctx() { return ctx; }, get bench() { return H6; }, get beat() { return playing && P && ctx ? beat() : null; } };
+return { words, st, score, perform, render, string, start, stop, addFiles, get playing() { return playing; }, get ctx() { return ctx; }, get bench() { return H6; }, get audio() { return audio; }, get beat() { return playing && P && ctx ? beat() : null; } };
 })();

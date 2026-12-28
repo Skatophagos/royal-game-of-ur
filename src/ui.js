@@ -350,7 +350,8 @@ function render(moved) {
   $('sets').hidden = cx === 'rep' || cx === 'net' && (!isHost || s.ph !== 'over');
   $('modes').hidden = cx !== 'local'; $('lvls').hidden = mode() !== 'ai'; $('net').hidden = cx !== 'net';
   $('anew').hidden = cx === 'net' && netSt !== 'on'; $('anew').textContent = sure ? L.sure : L.anew;
-  $('rsheet').hidden = cx !== 'rep'; $('rbtn').hidden = cx === 'net' && !(G.r && G.r.length > 1);
+  $('rsheet').hidden = $('repbar').hidden = cx !== 'rep'; if (cx === 'rep') { const t = rep.from ? L.r_back : L.r_list; if ($('rback').dataset.k !== t) { $('rback').dataset.k = t; $('rback').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>' + esc(t); } }
+  $('rbtn').hidden = cx === 'net' && !(G.r && G.r.length > 1);
   $('route').checked = set.route; $('sound').checked = set.sound; $('obtn').textContent = L.o_btn + L.col + sumText(g, s.o); $('obtn').classList.toggle('odd', E.diff(g, s.o).length > 0);
 }
 
@@ -610,11 +611,12 @@ function keep(g = G) { // called after every step
   const c = Rec.code(x); if (recs.some(q => q.c === c)) return;
   recs.unshift({ c, n: ['', ''] }); recs.length = Math.min(recs.length, MAXREC); storeRecs();
 }
-function openRec(x, mine = -1, k = 0) { rep = { x, ...Rec.run(x), k, on: false, mine, sheet: '' }; if (view === 'records') { $('v-records').hidden = true; } show('records'); scrollTo(0, 0); }
+/* from: the view of the game a record was opened from, to go back there */
+function openRec(x, mine = -1, k = 0, from = '') { rep = { x, ...Rec.run(x), k, on: false, mine, sheet: '', from }; if (view === 'records') { $('v-records').hidden = true; } show('records'); scrollTo(0, 0); }
 function seeNow() { // the record of the game on the board, finished or not
   const x = recOf(G); if (!x) { $('status').textContent = L.r_gap; return; }
   const c = Rec.code(x), i = recs.findIndex(q => q.c === c); if (i >= 0) x.names = recs[i].n.slice();
-  openRec(x, i, G.s.ph === 'over' ? 0 : x.r.length - 1);
+  openRec(x, i, G.s.ph === 'over' ? 0 : x.r.length - 1, cx === 'net' ? 'lobby' : 'play');
   try { history.pushState(null, '', '#records'); } catch (e) { /* fine */ }
 }
 function openText(t) { // a pasted text, a file or a link
@@ -709,6 +711,8 @@ const recFile = ext => ['royal-game-of-ur', ...(rep.x.day ? [Rec.ymd(rep.x.day).
 const give = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 $('rtext').addEventListener('click', e => copy(recText(), e.currentTarget));
 $('rlink').addEventListener('click', e => { const n = rep.x.names.map(encodeURIComponent); copy(home() + '#game-' + Rec.code(rep.x) + (n[0] || n[1] ? '~' + n.join('~') : ''), e.currentTarget); });
+$('rback').addEventListener('click', () => { // to the game the record was opened from, or to the list
+  const v = rep && rep.from || 'records'; if (v === 'records') rep = null; show(v); try { location.hash = { play: '#start', lobby: '#lobby', records: '#records' }[v]; } catch (e) { /* the view has changed anyway */ } });
 $('rlist').addEventListener('click', () => { rep = null; show('records'); try { history.replaceState(null, '', '#records'); } catch (e) { /* fine */ } });
 
 /* ---------- the assumptions: what is chosen, and the panel for choosing ---------- */

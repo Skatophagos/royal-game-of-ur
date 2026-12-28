@@ -85,8 +85,9 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
---- Alegreya Sans and Gentium Book Plus ---
+--- Alegreya Sans, Gentium Book Plus and Noto Sans Cuneiform ---
 
 Typefaces under the SIL Open Font License 1.1, https://openfontlicense.org
 Alegreya Sans: Copyright 2013 The Alegreya Sans Project Authors.
 Gentium Book Plus: Copyright 2003-2022 SIL International.
+Noto Sans Cuneiform: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/cuneiform).
