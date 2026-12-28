@@ -139,6 +139,25 @@ en: {
   r_key_h: 'How to read a record', r_key_p: 'Each numbered line holds one turn for Light and one for Dark. A throw stands before the colon, and what was done with it after. Houses are counted along each side’s own route, as in the tutorial.',
   r_key: [['3:4-7', 'Throw 3. The piece on house 4 goes to house 7.'], ['2:0-2', '0 is the hand: a piece enters.'], ['2:2-4*', 'The star marks a rosette. In the game on the Ur board the extra throw follows in the same place: 2:2-4* 1:0-1'], ['3:4x7', 'x instead of the dash: an opposing piece is knocked off.'], ['1:14-off', 'The piece leaves the board.'], ['0:-', 'Nothing can move.'],
     ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
+  music: {
+    h: 'Background music', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', bpm: 'Tempo', col: ': ', semi: '; ', dot: '. ',
+    human: 'Human touch', stiff: 'mechanical', human2: 'The player breathes every few seconds, swells and slows down, rolls the pairs, and never plays two rounds alike. Only timing, strength and tone change, never the notes.',
+    turn: 'All in turn', turn2: 'the next one each round', own_set: 'Your settings', lines: 'Lines', all: 'all', tuning: 'Tuning', tone: 'Instrument', tones: { harp: 'harp, long ringing, in a hall', lyre: 'lyre, short and bright, as in the workbench' }, low: 'Pitch', lows: { 1: 'an octave lower than written', 0: 'as the scholar writes it' }, line: n => `Line ${n}`, strings: p => `strings ${p}`,
+    tab: 'String numbers only. Each pair is sounded three ways, and no rhythm is meant', pub: s => `Note for note after ${s}`, rule: 'Made from the rules below', dur: t => `One round lasts ${t}`,
+    rules: 'The rules behind this reading', rules2: 'Everything the workbench can set. Changing something makes a reading of your own.',
+    about: 'The hymn h.6 from Ugarit, about 1400 BCE, is younger than the board from Ur and older than the tablet. Its notation has been read in very different ways, and each button plays one scholar’s reading. Lyre, tempo and touch are modern guesses.', more: 'More in the workbench',
+    files2: 'Choose one or more audio files, or drop them here. They play in a loop, stay in this browser and are not sent anywhere.', add: 'Add files', remove: 'Remove', bad: n => `This browser cannot play “${n}”.`,
+    set: {
+      reading: ['Edition of the signs', {}], dir: ['String order', { desc: 'string 1 highest', asc: 'string 1 lowest' }], frame: ['String 1 in nīd qablim', {}],
+      temper: ['Fine tuning', { pyth: 'Pythagorean, a chain of 3:2', hagelK: 'Hagel 2005, pure kitmu', hagelE: 'Hagel 2005, pure embūbu', hagelM: 'Hagel 2005, between the two' }],
+      mode: ['A term sounds as', { dyad: 'both strings together', run: 'a run from the first string to the second', upper: 'the upper note with an octave drone', second: 'the second string', tab: 'each string alone, then both' }],
+      path: ['Route of a run', { direct: 'straight, within strings 1–7', wulstan: 'via 8–9, primaries up, secondaries down', down: 'via 8–9, downward where possible', dumbrill: 'five strings down, three up' }],
+      num: ['The numeral counts', { repeat: 'repetitions', hold: 'beats the last note is held', bars: 'bars', select: 'notes taken from the run', embellish: 'ornament notes added', none: 'nothing' }],
+      unit: ['Basic note value', { 0.5: 'half a beat', 1: 'one beat' }], use89: ['Strings 8 and 9', { false: 'not used', true: 'used, as octaves of 1 and 2' }],
+      double: ['Octave doubling', { false: 'off', true: 'primaries on 1–2', all: 'every pair on 1–2' }], tenRest: ['The numeral 10', { false: 'counted like the others', true: 'a pause' }],
+      vitale: ['Instrumental frame', { false: 'off, all bars triple', true: 'duple outside the sung lines' }], plusx: ['Line 7, irbute 1[+x]', { 1: 'read 1', 2: 'read 2' }], four5: ['Lines 8–10, 4 or 5', { 4: 'read 4', 5: 'read 5' }], final: ['Line 10, last numeral', { r: 'as in the edition', 2: '2', 3: '3', 5: '5' }]
+    }
+  },
   play_again: 'Play again'
 },
 de: {
@@ -280,6 +299,25 @@ de: {
   r_key_h: 'So liest man die Notation', r_key_p: 'Jede nummerierte Zeile enthält eine Runde: erst Hell, dann Dunkel. Vor dem Doppelpunkt steht der Wurf, dahinter der Zug. Die Häuser zählt jede Seite auf ihrem eigenen Weg, wie in der Anleitung.',
   r_key: [['3:4-7', 'Wurf 3. Der Stein auf Haus 4 zieht auf Haus 7.'], ['2:0-2', '0 ist die Hand: Ein Stein kommt ins Spiel.'], ['2:2-4*', 'Der Stern steht für eine Rosette. Beim Spiel auf dem Brett aus Ur folgt der zusätzliche Wurf an derselben Stelle: 2:2-4* 1:0-1'], ['3:4x7', 'x statt des Strichs: Ein gegnerischer Stein wird geschlagen.'], ['1:14-off', 'Der Stein verlässt das Brett.'], ['0:-', 'Kein Zug möglich.'],
     ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
+  music: {
+    h: 'Hintergrundmusik', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', bpm: 'Tempo', col: ': ', semi: '; ', dot: '. ',
+    human: 'Menschlich', stiff: 'mechanisch', human2: 'Alle paar Sekunden wird geatmet, das Spiel schwillt an und wird langsamer, Paare werden leicht gebrochen, und kein Durchgang gleicht dem anderen. Verändert werden nur Zeitpunkt, Stärke und Klang, nie die Töne.',
+    turn: 'Alle reihum', turn2: 'jede Runde die nächste', own_set: 'Ihre Einstellungen', lines: 'Zeilen', all: 'alle', tuning: 'Stimmung', tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang, im Saal', lyre: 'Leier, kurz und hell, wie in der Werkbank' }, low: 'Tonhöhe', lows: { 1: 'eine Oktave tiefer als notiert', 0: 'wie in der Umschrift' }, line: n => `Zeile ${n}`, strings: p => `Saiten ${p}`,
+    tab: 'Nur Saitennummern. Jedes Paar erklingt auf drei Arten, ein Rhythmus ist nicht gemeint', pub: s => `Ton für Ton nach ${s}`, rule: 'Aus den Regeln unten erzeugt', dur: t => `Ein Durchgang dauert ${t}`,
+    rules: 'Die Regeln dieser Lesung', rules2: 'Alles, was sich in der Werkbank einstellen lässt. Wer etwas ändert, bekommt eine eigene Lesung.',
+    about: 'Der Hymnus h.6 aus Ugarit, um 1400 v. Chr., ist jünger als das Brett aus Ur und älter als die Tafel. Seine Notation wird sehr verschieden gelesen, und jede Schaltfläche spielt die Lesung einer Forscherin oder eines Forschers. Leier, Tempo und Anschlag sind moderne Vermutungen.', more: 'Mehr in der Werkbank',
+    files2: 'Wählen Sie eine oder mehrere Audiodateien oder ziehen Sie sie hierher. Sie laufen in Schleife, bleiben in diesem Browser und werden nirgendwohin geschickt.', add: 'Dateien hinzufügen', remove: 'Entfernen', bad: n => `Dieser Browser kann „${n}“ nicht abspielen.`,
+    set: {
+      reading: ['Edition der Zeichen', {}], dir: ['Reihenfolge der Saiten', { desc: 'Saite 1 am höchsten', asc: 'Saite 1 am tiefsten' }], frame: ['Saite 1 in nīd qablim', {}],
+      temper: ['Feinstimmung', { pyth: 'pythagoreisch, Kette aus 3:2', hagelK: 'Hagel 2005, reines kitmu', hagelE: 'Hagel 2005, reines embūbu', hagelM: 'Hagel 2005, dazwischen' }],
+      mode: ['Ein Terminus klingt als', { dyad: 'beide Saiten zusammen', run: 'Lauf von der ersten zur zweiten Saite', upper: 'oberer Ton mit Oktavbordun', second: 'zweite Saite', tab: 'jede Saite allein, dann beide' }],
+      path: ['Weg des Laufs', { direct: 'gerade, auf den Saiten 1–7', wulstan: 'über 8–9, primäre auf, sekundäre ab', down: 'über 8–9, möglichst abwärts', dumbrill: 'fünf Saiten ab, drei auf' }],
+      num: ['Die Zahl zählt', { repeat: 'Wiederholungen', hold: 'Schläge, die der letzte Ton dauert', bars: 'Takte', select: 'Töne aus dem Lauf', embellish: 'zusätzliche Verzierungstöne', none: 'nichts' }],
+      unit: ['Grundwert', { 0.5: 'ein halber Schlag', 1: 'ein Schlag' }], use89: ['Saiten 8 und 9', { false: 'nicht benutzt', true: 'benutzt, als Oktaven von 1 und 2' }],
+      double: ['Oktavverdopplung', { false: 'aus', true: 'primäre Paare auf 1–2', all: 'alle Paare auf 1–2' }], tenRest: ['Die Zahl 10', { false: 'zählt wie die anderen', true: 'eine Pause' }],
+      vitale: ['Instrumentaler Rahmen', { false: 'aus, alle Takte dreizeitig', true: 'zweizeitig außerhalb der gesungenen Zeilen' }], plusx: ['Zeile 7, irbute 1[+x]', { 1: 'als 1 gelesen', 2: 'als 2 gelesen' }], four5: ['Zeilen 8–10, 4 oder 5', { 4: 'als 4 gelesen', 5: 'als 5 gelesen' }], final: ['Zeile 10, letzte Zahl', { r: 'wie in der Edition', 2: '2', 3: '3', 5: '5' }]
+    }
+  },
   play_again: 'Noch einmal'
 },
 zh: {
@@ -421,6 +459,25 @@ zh: {
   r_key_h: '怎样看棋谱', r_key_p: '每个编号是一个回合，先浅色方，后深色方。冒号前面是掷出的点数，后面是走法。格子按各方自己的路线编号，跟教程里一样。',
   r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子入场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，奖励的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示吃掉对方一枚棋子（泥板玩法里是打下一只鸟）。'], ['1:14-off', '棋子走出棋盘。'], ['0:-', '没有棋子能走。'],
     ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
+  music: {
+    h: '背景音乐', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', bpm: '速度', col: '：', semi: '；', dot: '。',
+    human: '拟人化', stiff: '机械', human2: '每隔几秒换一口气，有起伏，句尾会慢下来，两根弦略微错开，每一轮都不完全一样。变的只是时间、力度和音色，音一个也不改。',
+    turn: '轮流上场', turn2: '每轮换一家', own_set: '你的设置', lines: '播放哪几行', all: '全部', tuning: '调律', tone: '乐器', tones: { harp: '竖琴，余音长，厅堂里', lyre: '里拉琴，短而亮，同 workbench' }, low: '音高', lows: { 1: '比记谱低八度', 0: '按学者的写法' }, line: n => `第 ${n} 行`, strings: p => `弦 ${p}`,
+    tab: '只给弦号。每对弦用三种方式各响一次，不表示节奏', pub: s => `照已发表的转谱逐音演奏（${s}）`, rule: '按下面的规则生成', dur: t => `一轮 ${t}`,
+    rules: '这种读法的规则', rules2: 'workbench 里能调的都在这里。改动任何一项，就成了你自己的读法。',
+    about: '颂歌 h.6 出自乌加里特，约公元前1400年，比乌尔棋盘晚，比泥板早。它的记谱有很多种读法，每个按钮就是一位学者的读法。里拉琴的音色、速度和弹法都是现代人的猜测。', more: '到 workbench 看详细内容',
+    files2: '选一个或几个音频文件，也可以直接拖进来。它们会循环播放，只存在这个浏览器里，不会传到任何地方。', add: '添加文件', remove: '移除', bad: n => `这个浏览器放不了“${n}”。`,
+    set: {
+      reading: ['符号释读所据版本', {}], dir: ['琴弦方向', { desc: '弦 1 最高', asc: '弦 1 最低' }], frame: ['nīd qablim 中的弦 1', {}],
+      temper: ['细调', { pyth: '毕达哥拉斯律，3:2 相生', hagelK: 'Hagel 2005，纯 kitmu', hagelE: 'Hagel 2005，纯 embūbu', hagelM: 'Hagel 2005，取两者之间' }],
+      mode: ['一个术语怎么发声', { dyad: '两根弦同时响', run: '从第一根弦走到第二根弦', upper: '上方音加八度持续音', second: '第二根弦', tab: '两根弦先分后合' }],
+      path: ['走句的路线', { direct: '直接走，限于弦 1–7', wulstan: '经弦 8–9，主音对上行，次音对下行', down: '经弦 8–9，尽量下行', dumbrill: '主音对下行五弦，次音对上行三弦' }],
+      num: ['数字表示', { repeat: '重复次数', hold: '最后一个音延长的拍数', bars: '小节数', select: '从走句中取几个音', embellish: '加几个装饰音', none: '什么也不表示' }],
+      unit: ['基本时值', { 0.5: '半拍', 1: '一拍' }], use89: ['弦 8 和 9', { false: '不用', true: '用，作为弦 1、2 的八度' }],
+      double: ['八度重叠', { false: '关', true: '涉及弦 1–2 的主音对', all: '涉及弦 1–2 的所有弦对' }], tenRest: ['数字 10', { false: '和其他数字一样计算', true: '一个停顿' }],
+      vitale: ['器乐框架', { false: '关，全用三拍子', true: '演唱行以外用二拍子' }], plusx: ['第 7 行，irbute 1[+x]', { 1: '读作 1', 2: '读作 2' }], four5: ['第 8–10 行，4 还是 5', { 4: '读作 4', 5: '读作 5' }], final: ['第 10 行，最后一个数字', { r: '按所选版本', 2: '2', 3: '3', 5: '5' }]
+    }
+  },
   play_again: '再来一局'
 }
 };

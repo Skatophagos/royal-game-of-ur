@@ -744,7 +744,7 @@ function drawText() {
   document.documentElement.lang = set.lang === 'zh' ? 'zh-Hans' : set.lang; document.title = L.title;
   document.querySelectorAll('[data-i]').forEach(e => { e.textContent = L[e.dataset.i]; });
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === set.lang));
-  drawRules();
+  drawRules(); Music.words(L.music);
   $('rkey').innerHTML = L.r_key.map(k => `<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('');
   $('facts').innerHTML = L.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('');
   $('obv').innerHTML = OBV.map(o => `<li><b>${o[0]} · ${esc(o[3][li])}</b><div class="tl" lang="akk"><span>${esc(o[1])}</span><br><i>${esc(o[2])}</i></div>${esc(o[4][li])}</li>`).join('');
