@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "node build.js",
-    "test": "node test/lessons.js && node test/assumptions.js",
+    "test": "node test/lessons.js && node test/assumptions.js && node test/records.js",
     "simulate": "node tools/simulate.js"
   },
   "dependencies": { "peerjs": "1.5.5" },

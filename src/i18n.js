@@ -51,7 +51,7 @@ en: {
       swpay: ['The Swallow entering on house 4', '', ['Is paid at once', 'our choice'], ['Is paid only for rosettes it reaches later', 'alternative']]
     }
   },
-  route: 'Show my route', anew: 'New game', sure: 'Start over?',
+  route: 'Show my route', sound: 'Sound', keyhint: 'Keyboard: space throws, digits choose a piece.', anew: 'New game', sure: 'Start over?',
   roll: 'Throw', rollox: 'Throw the ox bone', skip: 'Pass',
   pool: 'Pool', counters: 'Counters', sheep: 'sheep', ox: 'ox', yes: 'yes', no: 'no',
   you: 'You', comp: 'Computer', other: 'Opponent', light: 'Light', dark: 'Dark',
@@ -127,6 +127,18 @@ en: {
     ['Where it was found', 'The Museum’s catalogue names Hormuzd Rassam as excavator. Finkel writes that local people found the tablet and a dealer sold it to the Museum. The colophon points to Babylon, one recent catalogue to Borsippa.', 'Which account is right?']],
   h_src: 'Sources',
   src_note: 'The tablet was read here from published editions. The English, German and Chinese translations are new. Claude, an AI model made by Anthropic, wrote them along with the page, and no Assyriologist has checked them.',
+  v_rec: 'Records', r_btn: 'Record', r_see: 'Replay it',
+  r_h: 'Game records', r_p: 'Every finished game is written down here and can be replayed throw by throw. The list stays in this browser. To keep a game for good or show it to somebody, save it as a file or copy the link.',
+  r_none: 'No finished games yet.', r_replay: 'Replay', r_del: 'Delete', r_sure: 'Sure?', r_unfin: 'unfinished', r_kind: ['one screen', 'computer', 'computer', 'computer', 'online'],
+  r_open_h: 'Open a record', r_paste: 'Paste a record, or a link to one', r_open: 'Open', r_pick: 'Choose a file',
+  r_save: 'Save as file', r_link: 'Copy link', r_text: 'Copy text', r_list: 'All records', r_name: 'Name of the player',
+  r_player: 'Player', r_host: 'Host', r_guest: 'Guest', r_at: (a, b) => `throw ${a} of ${b}`,
+  r_first: 'To the start', r_prev: 'One throw back', r_play: 'Play', r_pause: 'Pause', r_next: 'One throw on', r_last: 'To the end',
+  r_gap: 'There is no record of this game, because the page missed part of it. The next game will have one.',
+  r_err: { form: () => 'This is not a record of either game.', code: () => 'This link is damaged or incomplete.', rule: e => `Unknown assumption: ${e.txt}`, word: (e, w) => `Turn ${e.turn}, ${w}: “${e.txt}” cannot be read.`, move: (e, w) => `Turn ${e.turn}, ${w}: “${e.txt}” is not possible in that position.` },
+  r_key_h: 'How to read a record', r_key_p: 'Each numbered line holds one turn for Light and one for Dark. A throw stands before the colon, and what was done with it after. Houses are counted along each side’s own route, as in the tutorial.',
+  r_key: [['3:4-7', 'Throw 3. The piece on house 4 goes to house 7.'], ['2:0-2', '0 is the hand: a piece enters.'], ['2:2-4*', 'The star marks a rosette. In the game on the Ur board the extra throw follows in the same place: 2:2-4* 1:0-1'], ['3:4x7', 'x instead of the dash: an opposing piece is knocked off.'], ['1:14-off', 'The piece leaves the board.'], ['0:-', 'Nothing can move.'],
+    ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
   play_again: 'Play again'
 },
 de: {
@@ -180,7 +192,7 @@ de: {
       swpay: ['Die Schwalbe beim Einsetzen auf Haus 4', '', ['Wird sofort bezahlt', 'unsere Wahl'], ['Wird erst für später erreichte Rosetten bezahlt', 'Alternative']]
     }
   },
-  route: 'Meinen Weg zeigen', anew: 'Neues Spiel', sure: 'Neu beginnen?',
+  route: 'Meinen Weg zeigen', sound: 'Ton', keyhint: 'Tastatur: Leertaste würfelt, Ziffern wählen einen Stein.', anew: 'Neues Spiel', sure: 'Neu beginnen?',
   roll: 'Würfeln', rollox: 'Rinderknochen werfen', skip: 'Passen',
   pool: 'Topf', counters: 'Marken', sheep: 'Schaf', ox: 'Rind', yes: 'ja', no: 'nein',
   you: 'Sie', comp: 'Computer', other: 'Gegner', light: 'Hell', dark: 'Dunkel',
@@ -256,6 +268,18 @@ de: {
     ['Der Fundort', 'Der Katalog des Museums nennt Hormuzd Rassam als Ausgräber. Nach Finkel fanden Einheimische die Tafel, und ein Händler verkaufte sie dem Museum. Der Kolophon weist nach Babylon, ein neuer Katalog nennt Borsippa.', 'Welche Darstellung trifft zu?']],
   h_src: 'Quellen',
   src_note: 'Die Tafel wurde hier nach publizierten Editionen gelesen. Die Übersetzungen ins Englische, Deutsche und Chinesische sind neu. Claude, ein KI-Modell von Anthropic, hat sie zusammen mit der Seite verfasst, und keine Assyriologin und kein Assyriologe hat sie geprüft.',
+  v_rec: 'Partien', r_btn: 'Notation', r_see: 'Nachspielen',
+  r_h: 'Partien', r_p: 'Jede beendete Partie wird hier mitgeschrieben und lässt sich Wurf für Wurf nachspielen. Die Liste bleibt in diesem Browser. Um eine Partie dauerhaft zu behalten oder jemandem zu zeigen, speichern Sie sie als Datei oder kopieren Sie den Link.',
+  r_none: 'Noch keine beendeten Partien.', r_replay: 'Nachspielen', r_del: 'Löschen', r_sure: 'Sicher?', r_unfin: 'nicht beendet', r_kind: ['ein Bildschirm', 'Computer', 'Computer', 'Computer', 'online'],
+  r_open_h: 'Partie öffnen', r_paste: 'Notation oder Link hier einfügen', r_open: 'Öffnen', r_pick: 'Datei wählen',
+  r_save: 'Als Datei speichern', r_link: 'Link kopieren', r_text: 'Text kopieren', r_list: 'Alle Partien', r_name: 'Name der spielenden Person',
+  r_player: 'Spieler', r_host: 'Gastgeber', r_guest: 'Gast', r_at: (a, b) => `Wurf ${a} von ${b}`,
+  r_first: 'Zum Anfang', r_prev: 'Einen Wurf zurück', r_play: 'Abspielen', r_pause: 'Pause', r_next: 'Einen Wurf vor', r_last: 'Zum Ende',
+  r_gap: 'Von dieser Partie gibt es keine Notation, weil die Seite einen Teil davon verpasst hat. Die nächste wird mitgeschrieben.',
+  r_err: { form: () => 'Das ist keine Notation einer der beiden Spielarten.', code: () => 'Dieser Link ist beschädigt oder unvollständig.', rule: e => `Unbekannte Annahme: ${e.txt}`, word: (e, w) => `Runde ${e.turn}, ${w}: „${e.txt}“ ist nicht lesbar.`, move: (e, w) => `Runde ${e.turn}, ${w}: „${e.txt}“ ist in dieser Stellung nicht möglich.` },
+  r_key_h: 'So liest man die Notation', r_key_p: 'Jede nummerierte Zeile enthält eine Runde: erst Hell, dann Dunkel. Vor dem Doppelpunkt steht der Wurf, dahinter der Zug. Die Häuser zählt jede Seite auf ihrem eigenen Weg, wie in der Anleitung.',
+  r_key: [['3:4-7', 'Wurf 3. Der Stein auf Haus 4 zieht auf Haus 7.'], ['2:0-2', '0 ist die Hand: Ein Stein kommt ins Spiel.'], ['2:2-4*', 'Der Stern steht für eine Rosette. Beim Spiel auf dem Brett aus Ur folgt der zusätzliche Wurf an derselben Stelle: 2:2-4* 1:0-1'], ['3:4x7', 'x statt des Strichs: Ein gegnerischer Stein wird geschlagen.'], ['1:14-off', 'Der Stein verlässt das Brett.'], ['0:-', 'Kein Zug möglich.'],
+    ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
   play_again: 'Noch einmal'
 },
 zh: {
@@ -309,7 +333,7 @@ zh: {
       swpay: ['燕子在第 4 格入场时', '', ['当场得筹码', '我们定的'], ['不得，之后走到别的花位才得', '替代方案']]
     }
   },
-  route: '显示我的路线', anew: '新开一局', sure: '确定重来？',
+  route: '显示我的路线', sound: '声音', keyhint: '键盘：空格掷骰，数字键选棋子。', anew: '新开一局', sure: '确定重来？',
   roll: '掷骰', rollox: '掷牛骨', skip: '跳过',
   pool: '公池', counters: '筹码', sheep: '羊', ox: '牛', yes: '是', no: '否',
   you: '你', comp: '电脑', other: '对手', light: '浅色方', dark: '深色方',
@@ -385,6 +409,18 @@ zh: {
     ['出土地', '博物馆目录写发掘者是 Hormuzd Rassam。Finkel 则说是当地人挖到、由商人卖给博物馆的。题记指向巴比伦，近年一部目录却写博尔西帕。', '哪种说法是对的？']],
   h_src: '文献',
   src_note: '本页的泥板文字据已刊版本读出。英、德、中三种译文都是新译，由 Anthropic 的人工智能模型 Claude 连同本页一起写成，没有经过亚述学者审校。',
+  v_rec: '棋谱', r_btn: '棋谱', r_see: '看回放',
+  r_h: '棋谱', r_p: '每下完一局，棋谱都会自动记在这里，可以一掷一掷地回放。这份列表只存在这个浏览器里。想长期保留或发给别人看，就存成文件，或者复制链接。',
+  r_none: '还没有下完的棋局。', r_replay: '回放', r_del: '删除', r_sure: '确定？', r_unfin: '未下完', r_kind: ['两人同机', '对电脑', '对电脑', '对电脑', '联机'],
+  r_open_h: '打开棋谱', r_paste: '把棋谱或棋谱链接粘贴到这里', r_open: '打开', r_pick: '选择文件',
+  r_save: '存成文件', r_link: '复制链接', r_text: '复制文本', r_list: '全部棋谱', r_name: '棋手名字',
+  r_player: '玩家', r_host: '房主', r_guest: '客人', r_at: (a, b) => `第 ${a} 掷，共 ${b} 掷`,
+  r_first: '回到开头', r_prev: '后退一掷', r_play: '播放', r_pause: '暂停', r_next: '前进一掷', r_last: '跳到结尾',
+  r_gap: '这一局没有棋谱，因为网页漏掉了其中一段。下一局会照常记录。',
+  r_err: { form: () => '这不是这两种玩法的棋谱。', code: () => '这个链接已损坏或不完整。', rule: e => `不认识的假设：${e.txt}`, word: (e, w) => `第 ${e.turn} 回合${w}：看不懂“${e.txt}”。`, move: (e, w) => `第 ${e.turn} 回合${w}：当时的局面走不出“${e.txt}”。` },
+  r_key_h: '怎样看棋谱', r_key_p: '每个编号是一个回合，先浅色方，后深色方。冒号前面是掷出的点数，后面是走法。格子按各方自己的路线数，跟教程里一样。',
+  r_key: [['3:4-7', '掷出 3，第 4 格的棋子走到第 7 格。'], ['2:0-2', '0 表示还在手里：一枚棋子上场。'], ['2:2-4*', '星号表示花位。在乌尔棋盘上，多得的一掷接着写在同一格里：2:2-4* 1:0-1'], ['3:4x7', '横线换成 x，表示打掉对方一枚棋子。'], ['1:14-off', '棋子走出棋盘。'], ['0:-', '没有棋子能走。'],
+    ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一回合作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   play_again: '再来一局'
 }
 };

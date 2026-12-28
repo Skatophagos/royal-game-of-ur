@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 process.chdir(__dirname);
 const { T } = require('./src/i18n.js');
 const read = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
-const SCRIPTS = ['engine', 'tablet', 'i18n', 'tutor', 'net', 'ui'];
+const SCRIPTS = ['engine', 'record', 'tablet', 'i18n', 'tutor', 'net', 'ui'];
 const script = f => read(`src/${f}.js`).replace(/\nif \(typeof module[^\n]*\n/g, '\n'); // the last line is only for node
 const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error('expected once: ' + from); return s.replace(from, () => to); };
 
@@ -43,6 +43,6 @@ if (process.argv.includes('--artifact')) {
   if (/googleapis|claude:search/.test(h) || !h.includes('og:image')) throw new Error('the head was not replaced');
   for (const p of ['obv.jpg', 'rev.jpg']) h = swap(h, `src="${p}"`, `src="data:image/jpeg;base64,${b64('img/' + p)}"`);
   h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n` + SCRIPTS.map(f => `<script>\n${script(f)}</script>`).join('\n'));
-  fs.writeFileSync('index.html', h);
+  fs.writeFileSync('index.html', h); fs.writeFileSync('windows/page.html', h); // the second copy is what windows/main.go puts into the program
   console.log(`index.html written, ${(Buffer.byteLength(h) / 1e6).toFixed(2)} MB`);
 }

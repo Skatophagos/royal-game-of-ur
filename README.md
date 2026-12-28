@@ -6,6 +6,8 @@ A playable Royal Game of Ur (Game of Twenty Squares) with the evidence beside it
 
 Online: <https://koprophagos.neocities.org/royal-game-of-ur>
 
+For Windows: [`download/Royal-Game-of-Ur-windows.zip`](https://github.com/Skatophagos/royal-game-of-ur/raw/main/download/Royal-Game-of-Ur-windows.zip) (see [below](#the-windows-program))
+
 The page is in English (default), German and Chinese.
 
 Deutsch und 中文 stehen am Ende dieser Datei.
@@ -15,12 +17,13 @@ Deutsch und 中文 stehen am Ende dieser Datei.
 - **Two games.** *Board from Ur*: seven pieces and four tetrahedral dice on the third-millennium board (BM 120834). *Game of the tablet*: five birds, a sheep and an ox knucklebone, and counters, after Irving Finkel's reconstruction (2007) from the tablet BM 33333B of 177 BCE.
 - **Three ways to play.** Against the computer (three strengths), two people at one screen, or online in rooms with a pairing code and an optional password.
 - **A lesson for beginners.** Each game is taught by playing a short one, one action at a time.
+- **Game records.** Every finished game is written down and can be replayed, saved as text, passed on as a link and read back in. The [notation](#the-notation) is new and made for these two games.
 - **The tablet.** Photographs, transliteration, a new translation into three languages, notes on where the editions differ, and eight open questions.
 - **Assumptions you can change.** The tablet covers how the pieces enter and what the rosettes bring. It is silent on the route, captures and winning. Fourteen such points can be switched, each labelled with who proposed it, and played through. Online, both players see what a room has changed before the first move, and the guest has to agree.
 
 ## Using it
 
-`index.html` is the whole page in one file (1.2 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network.
+`index.html` is the whole page in one file (1.2 MB). Open it in a browser, send it to somebody, or put it on any web space under any name. Playing against the computer or at one screen needs no network. The space bar throws, digits choose a piece, and in a replay the arrow keys go back and forth.
 
 **Online play** has no server of its own. The two browsers connect directly (WebRTC); the public [PeerJS](https://peerjs.com) server introduces them, and the first visitor's browser keeps the list of rooms for the others. Four things follow:
 
@@ -31,6 +34,47 @@ Deutsch und 中文 stehen am Ende dieser Datei.
 
 A host that forbids outgoing connections (a strict `connect-src` policy) switches online play off and leaves the rest working.
 
+### The Windows program
+
+`Royal-Game-of-Ur.exe` shows the same page in a window of its own. Nothing is installed: unpack the zip and start the program. It needs 64-bit Windows 10 or 11 and uses Microsoft's WebView2, which Windows 11 brings along; where that is missing, the program opens the page in the normal browser instead. F11 fills the screen. Settings and game records are kept in `%LocalAppData%\RoyalGameOfUr`.
+
+The program is not signed, so Windows may warn before the first start ("Windows protected your PC", then "More info" and "Run anyway"). If you would rather not, `index.html` does the same in any browser. The source is in `windows/`.
+
+## The notation
+
+A record is a plain text file: a few lines about the game, then the turns, Light on the left and Dark on the right.
+
+```
+[Game "Royal Game of Ur"]
+[Board "Ur"]
+[Date "2026.12.28"]
+[Light "Ea-nāṣir"]
+[Dark "Nanni"]
+[Assumptions "default"]
+[Result "0-0 *"]
+
+1. 2:0-2                      3:0-3
+2. 2:2-4* {Too early?} 1:0-1  1:3-4* 0:-
+3. 1:4-5                      1:4x5
+0-0 *
+```
+
+| Written | Meaning |
+|---|---|
+| `3:4-7` | throw 3, from house 4 to house 7, counted along that side's own route |
+| `2:0-2` | 0 is the hand: a piece enters |
+| `2:2-4*` | the star is a rosette; on the Ur board the extra throw follows in the same cell |
+| `3:4x7` | an opposing piece is knocked off |
+| `1:14-off` | the piece leaves the board |
+| `0:-` | nothing can move |
+| `1:SIM8-9` | game of the tablet: the birds go by the signs that write them there: SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈) |
+| `3>7:DAR0-7` | the sheep bone gave 3, the ox bone turned it into 7 |
+| `2>0:-` | the ox bone said no, the turn is lost |
+| `2+5:DAR0-7` | two dice added, where the assumptions say so |
+| `{…}` | a remark, shown in the replay |
+
+`[Board]` is `Ur` or `Tablet`. `[Assumptions]` lists what differs from the defaults, for example `route=masters, safe=no`. `*` after the result marks an unfinished game. When a record is read in, every throw and move is checked against the rules it was played by, and the page names the first one that does not fit. A link holds the same game (without remarks) in about a hundred characters.
+
 ## Sources and licences
 
 | Part | Source | Licence |
@@ -39,6 +83,7 @@ A host that forbids outgoing connections (a strict `connect-src` policy) switche
 | Photographs of the tablet (`img/`, cropped) | © The Trustees of the British Museum, [W_Rm-III-6-b](https://www.britishmuseum.org/collection/object/W_Rm-III-6-b) | CC BY-NC-SA 4.0 |
 | Transliteration of the reverse (`REV` in `src/tablet.js`) | adapted from the electronic Babylonian Library, [BM.33333.B](https://www.ebl.badw.de/library/BM.33333.B): Peterson, revised by Jiménez and López-Kuczmik, March 2026 | CC BY-NC-SA 4.0 |
 | PeerJS 1.5.5 | [peerjs.com](https://peerjs.com) | MIT |
+| go-webview2, Go (only in the Windows program) | [wailsapp/go-webview2](https://github.com/wailsapp/go-webview2), [go.dev](https://go.dev) | MIT, BSD (`windows/THIRD-PARTY.txt`) |
 | Alegreya Sans, Gentium Book Plus (`fonts/`, the extended Latin files cut down to the characters used) | Huerta Tipográfica; SIL International | SIL Open Font License 1.1 |
 
 Because of the second and third rows, **the page as a whole may not be used commercially**.
@@ -51,8 +96,8 @@ The transliteration comes from published editions (the back from eBL, the front 
 
 ```
 npm install          # PeerJS and the two typefaces
-npm test             # both lessons, and all 514 combinations of assumptions, played through
-npm run build        # writes index.html
+npm test             # both lessons, all 514 combinations of assumptions played through, their records written and read back
+npm run build        # writes index.html and windows/page.html
 npm run simulate     # the figures quoted under "How much is luck"
 ```
 
@@ -61,23 +106,25 @@ npm run simulate     # the figures quoted under "How much is luck"
 | `src/engine.js` | the rules, the assumptions (`OPTS`) and the computer player; no interface code |
 | `src/tablet.js` | readings, translations and notes for BM 33333B |
 | `src/i18n.js` | all other text in three languages, the open questions, the list of sources |
+| `src/record.js` | game records: notation, link code, checking |
 | `src/tutor.js` | the two lessons, as scripts for the engine |
 | `src/net.js` | lobby and rooms |
 | `src/ui.js`, `src/index.html` | the page |
 | `build.js` | puts everything into `index.html` |
-| `tools/fonts.py`, `tools/card.py` | the embedded fonts and the preview image |
+| `windows/` | the Windows program, a small Go wrapper around the page |
+| `tools/fonts.py`, `tools/card.py`, `tools/icon.py` | the embedded fonts, the preview image, the program's icon |
 | `tools/learn.js`, `tools/simulate.js` | how the computer player was trained, and the statistics |
 
 ---
 
 ## Deutsch
 
-Das Königliche Spiel von Ur zum Spielen, mit den Quellen daneben: das Brett aus dem Königsfriedhof von Ur, die Keilschrifttafel BM 33333B (177 v. Chr.) mit einem Teil der Regeln in Umschrift und Übersetzung, und eine Liste dessen, was man annehmen muss, um überhaupt spielen zu können. Vierzehn solcher Annahmen lassen sich umstellen und durchspielen. Gespielt wird gegen den Computer, zu zweit an einem Bildschirm oder online in Räumen mit Code. Eine Anleitung führt Schritt für Schritt durch je eine kurze Partie.
+Das Königliche Spiel von Ur zum Spielen, mit den Quellen daneben: das Brett aus dem Königsfriedhof von Ur, die Keilschrifttafel BM 33333B (177 v. Chr.) mit einem Teil der Regeln in Umschrift und Übersetzung, und eine Liste dessen, was man annehmen muss, um überhaupt spielen zu können. Vierzehn solcher Annahmen lassen sich umstellen und durchspielen. Gespielt wird gegen den Computer, zu zweit an einem Bildschirm oder online in Räumen mit Code. Eine Anleitung führt Schritt für Schritt durch je eine kurze Partie. Jede beendete Partie wird in einer eigenen Notation mitgeschrieben und lässt sich nachspielen, speichern und weitergeben.
 
-`index.html` enthält alles in einer Datei. Die Fotos (British Museum) und die Umschrift (nach eBL) stehen unter CC BY-NC-SA 4.0, daher darf die Seite als Ganzes nicht kommerziell genutzt werden. Die Übersetzungen stammen von Claude, einem KI-Modell, und wurden nicht assyriologisch geprüft.
+`index.html` enthält alles in einer Datei. Für Windows gibt es dieselbe Seite als Programm (`download/`). Die Fotos (British Museum) und die Umschrift (nach eBL) stehen unter CC BY-NC-SA 4.0, daher darf die Seite als Ganzes nicht kommerziell genutzt werden. Die Übersetzungen stammen von Claude, einem KI-Modell, und wurden nicht assyriologisch geprüft.
 
 ## 中文
 
-可以玩的乌尔王族棋，证据就摆在旁边：乌尔王陵出土的棋盘，记有部分规则的楔形文字泥板 BM 33333B（公元前177年，附转写和翻译），以及要玩起来必须先假设的那些地方。其中十四条假设可以自己改，改完就能按它下一盘。可以跟电脑下、两人同机下，也可以联机开房间下（有配对码，密码可选）。教程会带着完全没接触过的人一步一步下完一小盘。
+可以玩的乌尔王族棋，证据就摆在旁边：乌尔王陵出土的棋盘，记有部分规则的楔形文字泥板 BM 33333B（公元前177年，附转写和翻译），以及要玩起来必须先假设的那些地方。其中十四条假设可以自己改，改完就能按它下一盘。可以跟电脑下、两人同机下，也可以联机开房间下（有配对码，密码可选）。教程会带着完全没接触过的人一步一步下完一小盘。每局下完都会自动记成棋谱，可以回放、存成文件，也可以用链接发给别人。
 
-全部内容都在 `index.html` 这一个文件里。大英博物馆的照片和依据 eBL 的转写采用 CC BY-NC-SA 4.0，所以整个页面不能商用。译文由人工智能模型 Claude 写成，没有经过亚述学者审校。
+全部内容都在 `index.html` 这一个文件里。`download/` 里另有 Windows 程序版，内容相同。大英博物馆的照片和依据 eBL 的转写采用 CC BY-NC-SA 4.0，所以整个页面不能商用。译文由人工智能模型 Claude 写成，没有经过亚述学者审校。

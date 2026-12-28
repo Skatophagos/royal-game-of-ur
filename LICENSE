@@ -28,4 +28,5 @@ reverse in src/tablet.js (adapted from the electronic Babylonian Library) are un
 CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/), and index.html contains both.
 The typefaces in fonts/ are under the SIL Open Font License 1.1 (https://openfontlicense.org).
 PeerJS, inside index.html, is under the MIT licence.
+The Windows program contains index.html, go-webview2 (MIT) and parts of Go (BSD); see windows/THIRD-PARTY.txt.
 See README.md, "Sources and licences".

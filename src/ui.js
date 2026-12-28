@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const E = Engine, esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LANGS = ['en', 'de', 'zh'], KEY = 'ur-twenty-squares';
-const set = { lang: 'en', mode: 'ai', lvl: 2, g: 'ur', route: true, games: {}, opts: { ur: E.norm('ur'), bm: E.norm('bm') } }; // opts: the assumptions chosen for each game
+const set = { lang: 'en', mode: 'ai', lvl: 2, g: 'ur', route: true, sound: true, games: {}, opts: { ur: E.norm('ur'), bm: E.norm('bm') } }; // opts: the assumptions chosen for each game
 let L = T.en, G = null, my = 0, sel = null, timer = 0, vert = null, drawn = '', sure = 0;
 let link = null, code = '', netSt = 'off', isHost = false;
 
@@ -19,14 +19,16 @@ function goodState(s) {
 const goodEv = h => h && int(h.n, 0, 1e7) && h.ev && typeof h.ev.k === 'string' && int(h.ev.t, 0, 1) &&
   Object.values(h.ev).every(x => ['string', 'boolean'].includes(typeof x) || int(x, -1, 60) || Array.isArray(x) && x.length <= 4) && h.ev.k.length < 6;
 const goodGame = m => m && int(m.n, 0, 1e7) && goodState(m.s) && Array.isArray(m.h) && m.h.length <= 40 && m.h.every(goodEv);
-const fill = m => { if (!m.s.o) m.s.o = E.norm(m.s.g); return m; }; // games from before there were choices
+const fill = m => { if (!m.s.o) m.s.o = E.norm(m.s.g); if (!Rec.good(m.r)) m.r = fromLog(m.h); return m; }; // games from before there were choices or records
+/* the record of a game (r) from its list of events, if that still reaches back to the first throw */
+function fromLog(h) { const k = h.findIndex(x => x.ev.k === 'start'); return k < 0 ? null : h.slice(0, k + 1).reverse().map(x => Rec.item(x.ev)); }
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (LANGS.includes(o.lang)) set.lang = o.lang;
   if (['ai', 'two'].includes(o.mode)) set.mode = o.mode;
   if (int(o.lvl, 1, 3)) set.lvl = o.lvl;
   if (E.RULES[o.g]) set.g = o.g;
-  set.route = o.route !== false;
+  set.route = o.route !== false; set.sound = o.sound !== false;
   for (const g in E.OPTS) set.opts[g] = E.norm(g, { ...(o.opts && o.opts[g]), ...(g === 'bm' && o.wild ? { sw: 'wild' } : {}) }); // o.wild: a switch of the first version
   for (const g in E.OPTS) for (const m of ['ai', 'two']) { const x = o.games && o.games[m + g];
     if (x && x.s && x.s.wild !== undefined) { if (x.s.wild && !x.s.o) x.s.o = E.norm('bm', { sw: 'wild' }); delete x.s.wild; }
@@ -107,7 +109,7 @@ function drawBoard() {
     }
     o += '</g>';
   }
-  o += '<g id="path"></g><g id="tgts"></g><g id="pcs"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
+  o += '<g id="path"></g><g id="tgts"></g><g id="pcs"></g><g id="keys" pointer-events="none"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
   svg.innerHTML = o;
   const pcs = $('pcs');
   for (const t of [1, 0]) for (let i = 0; i < E.rules(G.s).n; i++) {
@@ -124,7 +126,7 @@ function drawBoard() {
    G is always the one on show; the others wait in `kept`. */
 let cx = 'local', view = 'play'; const kept = {};
 const mode = () => cx === 'local' ? set.mode : cx;
-function enter(c) { if (c === cx) return; kept[cx] = G; clearTimeout(timer); clearTimeout(tutT); clearInterval(ghostT); sel = null; cx = c; G = kept[c] || null; }
+function enter(c) { if (c === cx) return; kept[cx] = G; clearTimeout(timer); clearTimeout(repT); if (rep) rep.on = false; clearTimeout(tutT); clearInterval(ghostT); sel = null; cx = c; G = kept[c] || null; }
 
 /* ---------- the lesson: a scripted game, one small action per step ---------- */
 let lg = 'ur', lk = 0, ldone = false, lbusy = false, tutT = 0, ghostT = 0;
@@ -169,22 +171,23 @@ function walk() { // while the step about the route is open, a pale piece runs t
 /* ---------- who may act ---------- */
 const viewer = () => cx === 'net' ? my : 0;
 const canAct = () => {
+  if (cx === 'rep') return false;
   if (cx === 'tut') { const w = step().want, ph = G.s.ph; return !ldone && !lbusy && G.s.t === 0 && (w === 'roll' ? ph === 'roll' : w === 'ox' ? ph === 'ox' : w === 'move' && ph !== 'roll'); }
   return G.s.ph !== 'over' && (cx === 'net' ? netSt === 'on' && G.s.t === my && !needAck() : set.mode === 'two' || G.s.t === 0);
 };
-const who = t => mode() === 'two' ? [L.light, L.dark][t] : t === viewer() ? L.you : cx === 'local' ? L.comp : L.other;
+const who = t => cx === 'rep' ? recName(rep.x, t) : mode() === 'two' ? [L.light, L.dark][t] : t === viewer() ? L.you : cx === 'local' ? L.comp : L.other;
 const legal = () => !['ox', 'move'].includes(G.s.ph) ? [] : cx !== 'tut' ? E.moves(G.s, G.s.d)
   : step().want === 'move' ? E.moves(G.s, G.s.d).filter(m => step().only === undefined || m.i === step().only) : [];
 
 /* ---------- one step of the game ---------- */
 function commit(s, ev) {
-  G = { s, n: G.n + 1, h: [{ n: G.n + 1, ev }, ...G.h].slice(0, 30) };
+  G = { s, n: G.n + 1, h: [{ n: G.n + 1, ev }, ...G.h].slice(0, 30), r: G.r && [...G.r, Rec.item(ev)] }; hear([ev]); keep();
   sel = null;
   if (cx === 'net' && link) link.send(pack(G));
   save(); render(true); schedule();
 }
 const pack = g => ({ n: g.n, s: g.s, h: g.h.slice(0, 10) });
-function fresh(g, n = 0, o = set.opts[g]) { const first = rnd(2); return { s: E.start(g, first, o), n: n + 1, h: [{ n: n + 1, ev: { k: 'start', t: first } }] }; }
+function fresh(g, n = 0, o = set.opts[g]) { const first = rnd(2); return { s: E.start(g, first, o), n: n + 1, h: [{ n: n + 1, ev: { k: 'start', t: first } }], r: [Rec.item({ k: 'start', t: first })] }; }
 function newGame(g = G.s.g, o = g === G.s.g ? G.s.o : set.opts[g]) { // the same game again keeps its assumptions
   G = fresh(g, G.n, o); sel = null;
   if (cx === 'local') set.g = g;
@@ -209,7 +212,7 @@ const doPass = () => commit(E.pass(G.s), { k: 'pass', t: G.s.t });
 function doMove(m) { const [n, ev] = E.play(G.s, m); if (cx === 'tut') lbusy = true; commit(n, ev); if (cx === 'tut') tutDone(); }
 function schedule() {
   clearTimeout(timer);
-  if (cx === 'tut' || !G) return;
+  if (cx === 'tut' || cx === 'rep' || !G) return;
   const s = G.s, auto = cx === 'local' && set.mode === 'ai' && s.t === 1;
   if (s.ph === 'over' || !(auto || canAct())) return;
   if (s.ph === 'move' && !legal().length) { timer = setTimeout(doPass, 1500); return; }
@@ -269,7 +272,7 @@ function render(moved) {
   if (!G || $('v-game').hidden) return;
   const s = G.s, g = s.g, tut = cx === 'tut', st = tut ? step() : null, play = $('play'), v = narrow(g, play.clientWidth || innerWidth), key = g + v + E.rules(s).n;
   if (key !== drawn) { vert = v; drawn = key; drawBoard(); }
-  play.className = `play ${g}${v ? ' v' : ''}${tut ? ' tut' : ''}`;
+  play.className = `play ${g}${v ? ' v' : ''}${tut ? ' tut' : ''}${cx === 'rep' ? ' rep' : ''}`;
   const act = canAct(), ms = act ? legal() : [], end = E.rules(s).end, seen = [0, 0];
   $('board').setAttribute('aria-label', L.a_board);
   document.querySelectorAll('.pc').forEach(el => {
@@ -287,6 +290,9 @@ function render(moved) {
     const side = s.t === viewer() ? 0 : 1, [x, y] = P(...(to === end ? homeSpot(g, side, s.p[s.t].filter(p => p === end).length) : house(g, side, to))), cap = show.some(m => m.to === to && m.cap >= 0);
     return `<g class="tgt" data-to="${to}" role="button" tabindex="0" aria-label="${esc(to === end ? L.a_home : L.a_to(to))}" transform="translate(${x} ${y})"><circle r="${cap ? 43 : 30}" fill="${cap ? '#c23f26' : '#ffe07a'}" fill-opacity="${cap ? .35 : .3}" stroke="${cap ? '#ff6a4a' : '#ffe07a'}" stroke-width="5" stroke-dasharray="${cap ? '' : '9 7'}"/></g>`;
   }).join('');
+  const opt = kb && !tut && act ? options() : []; // once the keyboard is in use, the pieces show the number that moves them
+  $('keys').innerHTML = opt.length < 2 ? '' : opt.map((m, i) => { const many = opt.filter(o => o.i === m.i).length > 1, side = s.t === viewer() ? 0 : 1, q = many ? m.to : m.from;
+    const [x, y] = P(...(q === 0 ? handSpot(g, side, m.i) : house(g, side, q))); return `<g transform="translate(${x - 25} ${y - 25})"><circle r="15" fill="#ffe07a" stroke="#1c1714" stroke-width="2.5"/><text class="fs" y="7">${i + 1}</text></g>`; }).join('');
   let d = '';
   const tint = (p, c) => { const [x, y] = P(...house(g, 0, p)); d += `<rect x="${x - 44}" y="${y - 44}" width="88" height="88" fill="${c}" fill-opacity=".55"/>`; };
   if (st && st.own) st.own.forEach(p => tint(p, '#4f86ff'));
@@ -308,6 +314,7 @@ function render(moved) {
     if (st.glow) { const [x, y] = P(...(g === 'ur' ? [-12, 342] : [430, 238])), [w, h] = P(...(g === 'ur' ? [824, 84] : [790, 96])); d += `<rect class="glow" x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="#ffe07a" stroke-width="8"/>`; }
   }
   $('path').innerHTML = d;
+  if (cx === 'rep') drawTrace();
   const gh = $('ghost'); if (gh && !(tut && st.walk)) gh.style.display = 'none';
 
   $('coach').hidden = !tut;
@@ -315,11 +322,12 @@ function render(moved) {
     const x = st.x[LANGS.indexOf(set.lang)], n = LESSON[lg].length;
     const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
     put('cstep', L.t_step(lk + 1, n)); $('cbar').style.width = (lk + 1) / n * 100 + '%'; put('ctext', x[0]); put('cdone', ldone && x[1] || '');
-  } else $('status').textContent = statusText();
+  } else if (cx === 'rep') drawRep(); else $('status').textContent = statusText();
   $('dice').innerHTML = diceHTML();
   if (moved && ['roll', 'ox'].includes(G.h[0].ev.k)) { $('dice').classList.remove('go2'); void $('dice').offsetWidth; $('dice').classList.add('go2'); }
   const btn = [];
-  if (tut) {
+  if (cx === 'rep') btn.push(...repButtons());
+  else if (tut) {
     if (st.want === 'end') btn.push(['toplay', L.t_play], ['other', lg === 'ur' ? L.t_other : L.t_other2, 'second']);
     else if (act && st.want === 'roll') btn.push(['roll', L.roll]);
     else if (act && st.want === 'ox') btn.push(['ox', L.rollox]);
@@ -328,20 +336,21 @@ function render(moved) {
     else btn.push(['', st.want === 'watch' ? L.s_other(who(1)) : '…', 'hint', 1]);
     if (lk) btn.push(['back', L.t_back, 'second']);
   }
-  else if (s.ph === 'over') { if (cx !== 'net' || netSt === 'on') btn.push(['again', L.play_again]); }
+  else if (s.ph === 'over') { if (cx !== 'net' || netSt === 'on') btn.push(['again', L.play_again]); if (G.r) btn.push(['see', L.r_see, 'second']); }
   else if (act && s.ph === 'roll') btn.push(['roll', L.roll]);
   else if (act && s.ph === 'ox') { btn.push(['ox', L.rollox]); if (!ms.length) btn.push(['pass', L.skip, 'second']); }
-  const html = btn.length ? btn.map(b => `<button data-a="${b[0]}" class="${b[2] || ''}"${b[3] ? ' disabled' : ''}>${esc(b[1])}</button>`).join('') : `<button disabled>${esc(L.roll)}</button>`;
-  if ($('go').dataset.k !== html) { const f = $('go').contains(document.activeElement); $('go').innerHTML = html; $('go').dataset.k = html; if (f) { const b = $('go').querySelector('button:not(:disabled)'); if (b) b.focus({ preventScroll: true }); } }
+  const html = btn.length ? btn.map(b => `<button data-a="${b[0]}" class="${b[2] || ''}"${b[3] ? ' disabled' : ''}${b[4] ? ` aria-label="${esc(b[1])}" title="${esc(b[1])}"` : ''}>${b[4] || esc(b[1])}</button>`).join('') : `<button disabled>${esc(L.roll)}</button>`;
+  if ($('go').dataset.k !== html) { const f = $('go').contains(document.activeElement) && (document.activeElement.dataset.a || '-'); $('go').innerHTML = html; $('go').dataset.k = html; if (f) { const b = $('go').querySelector(`button[data-a="${f}"]:not(:disabled)`) || $('go').querySelector('button:not(:disabled)'); if (b) b.focus({ preventScroll: true }); } }
   $('purse').hidden = g !== 'bm' || E.rules(s).o.stake === 'none';
   if (g === 'bm') { const a = viewer(); $('purse').innerHTML = [[who(a), s.c[a]], [L.pool, s.pool], [who(1 - a), s.c[1 - a]]].map(([k, n]) => `<div><b>${n}</b>${esc(k)}</div>`).join(''); }
   $('log').innerHTML = G.h.map(h => `<li>${say(h)}</li>`).join('');
   const pressed = (q, f) => document.querySelectorAll(q).forEach(b => b.setAttribute('aria-pressed', f(b.dataset)));
   pressed('#sets button', d => d.g === g); pressed('#modes button', d => d.m === set.mode); pressed('#lvls button', d => +d.v === set.lvl);
-  $('sets').hidden = cx === 'net' && (!isHost || s.ph !== 'over');
+  $('sets').hidden = cx === 'rep' || cx === 'net' && (!isHost || s.ph !== 'over');
   $('modes').hidden = cx !== 'local'; $('lvls').hidden = mode() !== 'ai'; $('net').hidden = cx !== 'net';
   $('anew').hidden = cx === 'net' && netSt !== 'on'; $('anew').textContent = sure ? L.sure : L.anew;
-  $('route').checked = set.route; $('obtn').textContent = L.o_btn + L.col + sumText(g, s.o); $('obtn').classList.toggle('odd', E.diff(g, s.o).length > 0);
+  $('rsheet').hidden = cx !== 'rep'; $('rbtn').hidden = cx === 'net' && !(G.r && G.r.length > 1);
+  $('route').checked = set.route; $('sound').checked = set.sound; $('obtn').textContent = L.o_btn + L.col + sumText(g, s.o); $('obtn').classList.toggle('odd', E.diff(g, s.o).length > 0);
 }
 
 /* ---------- views: game, lobby, lesson, tablet ---------- */
@@ -349,8 +358,9 @@ const PARTS = ['photos', 'front', 'back', 'questions', 'sources'];
 function show(v) {
   const turn = v !== view; view = v;
   const room = inRoom();
-  if (v === 'play') enter('local'); else if (v === 'lobby' && room) enter('net'); else if (v === 'tutorial') enter('tut');
-  $('v-game').hidden = v === 'tablet' || v === 'lobby' && !room;
+  if (v === 'play') enter('local'); else if (v === 'lobby' && room) enter('net'); else if (v === 'tutorial') enter('tut'); else if (v === 'records' && rep) { enter('rep'); seek(rep.k); }
+  $('v-game').hidden = v === 'tablet' || v === 'lobby' && !room || v === 'records' && !rep;
+  $('v-records').hidden = v !== 'records' || !!rep; if (!$('v-records').hidden) drawList();
   $('v-lobby').hidden = v !== 'lobby' || room; $('v-rules').hidden = v !== 'tutorial'; $('v-tablet').hidden = v !== 'tablet';
   document.querySelectorAll('#views a').forEach(a => { if (a.dataset.w === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v === 'play' && !G) G = set.games[set.mode + set.g] || fresh(set.g);
@@ -363,13 +373,16 @@ function follow() { // the address decides the view
   const h = location.hash.slice(1), inv = /^join-([a-z0-9]{4})$/.exec(h);
   if (inv) { history.replaceState(null, '', '#lobby'); show('lobby'); $('jcode').value = inv[1].toUpperCase(); joinRoom(inv[1], ''); return; }
   if (PARTS.includes(h)) { if (view !== 'tablet') { show('tablet'); $(h).scrollIntoView(); } return; }
-  const v = { start: 'play', lobby: 'lobby', tutorial: 'tutorial', tablet: 'tablet' }[h]; if (v && v !== view) show(v);
+  const gm = /^game-([\w-]+)(?:~([^~]*)~([^~]*))?$/.exec(h); if (gm) { openText('#' + h); return; }
+  const v = { start: 'play', lobby: 'lobby', tutorial: 'tutorial', records: 'records', tablet: 'tablet' }[h]; if (v && v !== view) show(v);
 }
-$('views').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(a.dataset.w); try { location.hash = a.getAttribute('href'); } catch (x) { /* the view has changed anyway */ } });
+$('views').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.w === 'records' && view === 'records') rep = null; show(a.dataset.w); try { location.hash = a.getAttribute('href'); } catch (x) { /* the view has changed anyway */ } });
 addEventListener('hashchange', follow);
 
 /* ---------- lobby ---------- */
 let lob = null, lobSt = 'off', rooms = [], here = 1, lobTok = 0, gpick = 'ur', jerr = '';
+/* Where an invitation should lead: the page's public address if it has one, because a copy inside another site, on disk or in the Windows program has none of its own */
+const home = () => { const c = document.querySelector('link[rel=canonical]'); return c ? c.href : location.href.split('#')[0]; };
 const inRoom = () => ['wait', 'on', 'left'].includes(netSt) || isHost && netSt === 'try';
 async function openLobby() {
   if (lobSt !== 'off' || !Net.possible()) return;
@@ -438,7 +451,10 @@ function netData(m) {
   if (m.n === g.n && (isHost || JSON.stringify(m.s) === JSON.stringify(g.s))) return; // the host's version wins a tie
   const old = g.n;
   if (!isHost) { const k = E.key(m.s); if (k !== seen) { const odd = E.diff(m.s.g, m.s.o).length > 0; rchg = seen !== ''; if (!odd && !seenOdd) ack = k; seen = k; seenOdd = odd; } }
-  setNetG({ s: m.s, n: m.n, h: (other ? m.h : [...m.h.filter(h => h.n > old), ...(m.h.some(h => h.ev.k === 'start' && h.n >= old) ? m.h.filter(h => h.n === old) : g.h)]).slice(0, 30) }, true);
+  if (cx === 'net' && !other) hear(m.h.filter(h => h.n > old).map(h => h.ev).reverse());
+  const evs = m.h.filter(h => h.n > old).map(h => h.ev).reverse(), st = evs.map(e => e.k).lastIndexOf('start');
+  const r = st >= 0 ? evs.slice(st).map(Rec.item) : other ? fromLog(m.h) : g.r && (evs.length === m.n - old ? [...g.r, ...evs.map(Rec.item)] : !evs.length && JSON.stringify(m.s) === JSON.stringify(g.s) ? g.r : null);
+  setNetG({ s: m.s, n: m.n, r, h: (other ? m.h : [...m.h.filter(h => h.n > old), ...(m.h.some(h => h.ev.k === 'start' && h.n >= old) ? m.h.filter(h => h.n === old) : g.h)]).slice(0, 30) }, true); keep(netG());
 }
 function hangUp() { netTok++; if (link) link.close(); link = null; netSt = 'off'; code = ''; isHost = false; locked = false; kept.net = null; seen = ack = ''; seenOdd = rchg = false; }
 async function connect(make) { // status and data may arrive before the call itself returns
@@ -462,9 +478,55 @@ $('rooms').addEventListener('click', e => { const b = e.target.closest('button')
 $('net').addEventListener('click', e => {
   const n = e.target.dataset.n;
   if (n === 'quit') { enter('local'); if (!G) G = set.games[set.mode + set.g] || fresh(set.g); hangUp(); show('lobby'); }
-  if (n === 'link') copy(location.href.split('#')[0] + '#join-' + code, e.target);
+  if (n === 'link') copy(home() + '#join-' + code, e.target);
   if (n === 'ack') { ack = seen; drawNet(); render(); schedule(); }
   if (n === 'opts') openOpts(netG().s.g, isHost ? 'host' : 'view');
+});
+
+/* ---------- sound: a few knocks and plucks made on the spot, no recordings ---------- */
+let au = null;
+const RATIO = [1, 9 / 8, 5 / 4, 3 / 2, 2]; // plucked notes above 294 Hz
+function knock(t, f, v, len = .07) { // wood or stone: a short burst of noise through a narrow filter
+  const n = Math.ceil(au.sampleRate * len), b = au.createBuffer(1, n, au.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 7);
+  const s = au.createBufferSource(), q = au.createBiquadFilter(), g = au.createGain();
+  s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 3.5; g.gain.value = v * 2.5; s.connect(q).connect(g).connect(au.destination); s.start(t);
+}
+function pluck(t, r, v = .12) {
+  const o = au.createOscillator(), g = au.createGain(); o.type = 'triangle'; o.frequency.value = 294 * r;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + .9); o.connect(g).connect(au.destination); o.start(t); o.stop(t + 1);
+}
+function hear(evs) {
+  if (!set.sound || document.hidden) return;
+  try {
+    if (!au) au = new (window.AudioContext || window.webkitAudioContext)();
+    if (au.state === 'suspended') au.resume(); // browsers keep it silent until the first click
+    let t = au.currentTime + .02;
+    for (const e of evs) {
+      if (e.k === 'roll') { const n = Array.isArray(e.f) && e.f.length || 1; for (let i = 0; i < n; i++) { knock(t + i * .045 + Math.random() * .02, 1500 + Math.random() * 1400, .5); knock(t + .13 + i * .03, 900 + Math.random() * 700, .25); } t += .3; }
+      if (e.k === 'ox') { knock(t, 520, .9, .1); if (e.yes) pluck(t + .08, RATIO[3], .07); t += .25; }
+      if (e.k === 'mv') {
+        knock(t, 430, 1, .09);
+        if (e.cap >= 0) { knock(t + .1, 240, 3, .16); knock(t + .2, 180, 2.2, .16); }
+        if (e.again || e.gain) { pluck(t + .08, RATIO[2]); pluck(t + .18, RATIO[3]); }
+        if (e.sweep !== undefined || G.s.ph === 'over') RATIO.forEach((r, i) => pluck(t + .15 + i * .13, r));
+        t += .3;
+      }
+    }
+  } catch (x) { /* no sound here */ }
+}
+
+/* ---------- keyboard: space does the obvious thing, digits choose among the possible moves ---------- */
+let kb = false;
+const options = () => legal().slice().sort((a, b) => a.from - b.from || a.i - b.i || a.to - b.to);
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || $('v-game').hidden || document.querySelector('dialog[open]') || e.target.closest('input,textarea,select,summary')) return;
+  if (cx === 'rep') { const a = { ArrowLeft: 'prev', ArrowRight: 'next', Home: 'first', End: 'last', ' ': 'play' }[e.key]; if (a && !(e.key === ' ' && e.target.closest('button,a'))) { e.preventDefault(); repDo(a); } return; }
+  const space = e.key === ' ', d = /^[1-9]$/.test(e.key) ? +e.key : 0;
+  if (!space && !d || space && e.target.closest('button,a,[role=button]')) return; // these answer the space bar themselves
+  e.preventDefault(); if (!kb) { kb = true; render(); }
+  const b = $('go').querySelector('button:not(:disabled):not(.second)'), o = canAct() ? options() : [];
+  if (d) { if (o[d - 1]) doMove(o[d - 1]); } else if (b && ['roll', 'next', 'again'].includes(b.dataset.a)) b.click(); else if (o.length === 1) doMove(o[0]); else if (b && !o.length) b.click();
 });
 
 /* ---------- events on the board ---------- */
@@ -482,7 +544,9 @@ $('board').addEventListener('click', hit);
 $('board').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(e); } });
 $('go').addEventListener('click', e => {
   const a = e.target.dataset.a;
+  if (cx === 'rep') return repDo(a);
   if (a === 'again') return newGame();
+  if (a === 'see') return seeNow();
   if (a === 'next') return setStep(lg, lk + 1);
   if (a === 'back') return setStep(lg, lk - 1);
   if (a === 'other') { setStep(lg === 'ur' ? 'bm' : 'ur', 0); drawRules(); return; }
@@ -499,6 +563,8 @@ $('sets').addEventListener('click', e => {
 });
 $('modes').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || m === set.mode) return; set.mode = m; load(); });
 $('lvls').addEventListener('click', e => { if (e.target.dataset.v) { set.lvl = +e.target.dataset.v; save(); render(); } });
+$('sound').addEventListener('change', e => { set.sound = e.target.checked; save(); hear([{ k: 'mv' }]); });
+$('rbtn').addEventListener('click', () => seeNow());
 $('route').addEventListener('change', e => { set.route = e.target.checked; save(); render(); });
 $('anew').addEventListener('click', () => { if (G.s.ph === 'over' || sure || G.h.length < 4) { clearTimeout(sure); sure = 0; newGame(); } else { sure = setTimeout(() => { sure = 0; render(); }, 3000); render(); } });
 async function copy(text, btn) {
@@ -506,6 +572,111 @@ async function copy(text, btn) {
   try { await navigator.clipboard.writeText(text); } catch (e) { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } a.remove(); }
   if (ok) { const o = btn.textContent; btn.textContent = L.n_copied; setTimeout(() => { btn.textContent = o; }, 1600); }
 }
+
+/* ---------- game records: kept when a game ends, replayed on the same board, written out and read in ---------- */
+let rep = null, repT = 0; // the record on show: { x, frames, words, k: the frame, on: playing, mine: its place in the list }
+const RKEY = KEY + '-records', MAXREC = 200;
+let recs = [];
+try { recs = JSON.parse(localStorage.getItem(RKEY) || '[]').filter(q => q && typeof q.c === 'string' && Array.isArray(q.n) && q.n.length === 2 && q.n.every(n => typeof n === 'string')).slice(0, MAXREC); } catch (e) { recs = []; }
+const storeRecs = () => { try { localStorage.setItem(RKEY, JSON.stringify(recs)); } catch (e) { /* fine */ } };
+const recName = (x, t) => x.names[t] || (x.kind === 4 ? [L.r_host, L.r_guest] : x.kind ? [L.r_player, L.comp + (set.lang === 'zh' ? `（${L['l' + x.kind]}）` : ` (${L['l' + x.kind]})`)] : [L.light, L.dark])[t];
+const today = () => { const d = new Date(); return Rec.dayOf(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+const recOf = (g, net = cx === 'net') => { // null if the events do not add up to the position on the board
+  try { const x = { g: g.s.g, o: g.s.o, r: g.r, kind: net ? 4 : set.mode === 'ai' ? set.lvl : 0, day: today(), names: ['', ''] }, f = Rec.run(x).frames, e = f[f.length - 1].s;
+    return JSON.stringify([e.p, e.t, e.ph, e.c]) === JSON.stringify([g.s.p, g.s.t, g.s.ph, g.s.c]) ? Rec.whole(x) : null; } catch (e) { return null; }
+};
+function keep(g = G) { // called after every step
+  if (!g || g.s.ph !== 'over' || !g.r || cx === 'tut' || cx === 'rep') return;
+  const x = recOf(g, g !== G || cx === 'net'); if (!x) return;
+  const c = Rec.code(x); if (recs.some(q => q.c === c)) return;
+  recs.unshift({ c, n: ['', ''] }); recs.length = Math.min(recs.length, MAXREC); storeRecs();
+}
+function openRec(x, mine = -1, k = 0) { rep = { x, ...Rec.run(x), k, on: false, mine, sheet: '' }; if (view === 'records') { $('v-records').hidden = true; } show('records'); scrollTo(0, 0); }
+function seeNow() { // the record of the game on the board, finished or not
+  const x = recOf(G); if (!x) { $('status').textContent = L.r_gap; return; }
+  const c = Rec.code(x), i = recs.findIndex(q => q.c === c); if (i >= 0) x.names = recs[i].n.slice();
+  openRec(x, i, G.s.ph === 'over' ? 0 : x.r.length - 1);
+  try { history.pushState(null, '', '#records'); } catch (e) { /* fine */ }
+}
+function openText(t) { // a pasted text, a file or a link
+  let x, m = /#game-([\w-]+)(?:~([^~\s]*)~([^~\s]*))?/.exec(t); $('rerr').hidden = true;
+  try {
+    if (m) { x = Rec.decode(m[1]); x.names = [m[2], m[3]].map(n => { try { return decodeURIComponent(n || '').slice(0, 40); } catch (e) { return ''; } }); } else x = Rec.read(t);
+    openRec(x);
+  } catch (e) { rep = null; show('records'); $('rerr').textContent = (L.r_err[e.why] || L.r_err.form)(e, [L.light, L.dark][e.t]); $('rerr').hidden = false; }
+}
+/* the replay */
+function seek(k) { // put the board as it stood at frame k
+  rep.k = Math.max(0, Math.min(k, rep.frames.length - 1));
+  G = { s: rep.frames[rep.k].s, n: rep.k + 1, h: rep.frames.slice(Math.max(0, rep.k - 29), rep.k + 1).map((f, i, a) => ({ n: rep.k + 2 - a.length + i, ev: f.ev })).reverse(), r: null };
+}
+function repGo(k, sound) { seek(k); if (sound) hear([rep.frames[rep.k].ev]); render(sound); }
+function repDo(a) {
+  const { words, frames, k } = rep, end = frames.length - 1; clearTimeout(repT);
+  if (a === 'play') { rep.on = !rep.on; if (rep.on && k === end) repGo(0); else render(); if (rep.on) repT = setTimeout(tickRep, 350); return; }
+  rep.on = false;
+  if (a === 'first') repGo(0); if (a === 'last') repGo(end);
+  if (a === 'next') { const w = words.find(w => w.b > k); if (w) repGo(w.b, true); }
+  if (a === 'prev') { const w = words.filter(w => w.b < k).pop(); repGo(w ? w.b : 0); }
+}
+function tickRep() { // throw by throw, with time to look at each
+  if (cx !== 'rep' || !rep.on) return;
+  repGo(rep.k + 1, true); if (rep.k >= rep.frames.length - 1) { rep.on = false; render(); return; }
+  const e = rep.frames[rep.k].ev; repT = setTimeout(tickRep, e.k === 'pass' ? 450 : e.k === 'mv' ? 900 + (e.cap >= 0 ? 400 : 0) : 750);
+}
+const ICON = { first: 'M4 4h3v16H4zM20 4v16L8 12z', prev: 'M17 4v16L6 12z', play: 'M6 3v18l14-9z', pause: 'M5 4h5v16H5zM14 4h5v16h-5z', next: 'M7 4v16l11-8z', last: 'M17 4h3v16h-3zM4 4v16l12-8z' };
+const repButtons = () => ['first', 'prev', 'play', 'next', 'last'].map(a => { const p = a === 'play' && rep.on ? 'pause' : a, at = rep.k, end = rep.frames.length - 1;
+  return [a, L['r_' + p], a === 'play' ? '' : 'second', (a === 'first' || a === 'prev') && !at || (a === 'next' || a === 'last') && at === end, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p]}"/></svg>`]; });
+function drawRep() {
+  const { x, frames, words, k } = rep, f = frames[k], s = f.s, wi = words.findIndex(w => w.a <= k && k <= w.b), note = x.notes && x.notes[k];
+  $('status').innerHTML = say(f) + (s.ph === 'over' ? `<em>${esc(L.s_lose(who(s.w)))}</em>` : '') + (note ? `<em>${esc(note)}</em>` : '');
+  const key = set.lang + words.length + x.names.join('~');
+  if (rep.sheet !== key) {
+    rep.sheet = key; $('sheet').scrollTop = 0;
+    $('sheet').innerHTML = Rec.rows(words).map((r, i) => `<div><b>${i + 1}</b>${r.map(c => `<span>${c.map(w => `<button data-k="${words.indexOf(w)}"${x.notes && x.notes[w.b] ? ' class="nt"' : ''}>${esc(w.txt)}</button>`).join('')}</span>`).join('')}</div>`).join('');
+    [0, 1].forEach(t => { const el = $('rn' + t); el.placeholder = recName({ ...x, names: ['', ''] }, t); el.setAttribute('aria-label', L.r_name + L.col + [L.light, L.dark][t]); if (document.activeElement !== el) el.value = x.names[t]; });
+  }
+  const old = $('sheet').querySelector('[aria-current]'), now = wi < 0 ? null : $('sheet').querySelector(`[data-k="${wi}"]`);
+  if (old !== now) { if (old) old.removeAttribute('aria-current'); if (now) now.setAttribute('aria-current', 'step'); }
+  if (now) { const box = $('sheet'), y = now.closest('div').offsetTop; if (y < box.scrollTop + 4 || y > box.scrollTop + box.clientHeight - 60) box.scrollTop = y - box.clientHeight / 2; } else $('sheet').scrollTop = 0;
+  const d = x.day ? new Date(Rec.ymd(x.day).join('-') + 'T12:00').toLocaleDateString(set.lang === 'zh' ? 'zh-CN' : set.lang, { dateStyle: 'medium' }) : '', ch = changes(x.g, x.o);
+  $('rinfo').textContent = [d, L.r_at(wi + 1, words.length), ch.length ? L.o_btn + L.col + ch.join(' · ') : ''].filter(Boolean).join(' · ');
+  $('rlink').hidden = Net.inClaude() || rep.x.r.length > 4000;
+}
+function drawTrace() { // where the last piece came from, and the numbers of all houses
+  const f = rep.frames[rep.k], s = f.s, g = s.g, end = E.rules(s).end; let d = '';
+  if (f.ev.k === 'mv') { const side = f.ev.t, at = p => P(...(p === 0 ? handSpot(g, side, f.ev.i) : house(g, side, p))), [x, y] = at(f.ev.from);
+    d += `<circle cx="${x}" cy="${y}" r="38" fill="none" stroke="#ffe07a" stroke-width="5" stroke-dasharray="9 7"/>`; if (f.ev.to < end) { const [a, b] = at(f.ev.to); d += `<circle cx="${a}" cy="${b}" r="43" fill="none" stroke="#ffe07a" stroke-width="6"/>`; } }
+  for (const t of [0, 1]) for (let p = 1; p < end; p++) { const c = house(g, t, p); if (t && E.rules(s).sq[0].includes(E.rules(s).sq[1][p])) continue; const [x, y] = P(...c); d += `<text class="hn" x="${x + 31}" y="${y + 40}">${p}</text>`; }
+  $('path').innerHTML += d;
+}
+/* the list */
+function drawList() {
+  $('recl').innerHTML = recs.map((q, i) => { let x, e; try { x = Rec.decode(q.c); x.names = q.n; const f = Rec.run(x).frames; e = f[f.length - 1].s; } catch (err) { return ''; }
+    const d = new Date(Rec.ymd(x.day).join('-') + 'T12:00').toLocaleDateString(set.lang === 'zh' ? 'zh-CN' : set.lang, { dateStyle: 'medium' }), n = E.diff(x.g, x.o).length;
+    return `<li><div><b>${esc(recName(x, 0))} ${Rec.result(e).join(' : ')} ${esc(recName(x, 1))}</b><small>${esc([d, x.g === 'ur' ? L.tab_ur : L.tab_bm, L.r_kind[x.kind], n ? L.o_btn + L.col + L.o_n(n) : ''].filter(Boolean).join(' · '))}</small></div><button data-r="${i}">${esc(L.r_replay)}</button><button data-x="${i}">${esc(L.r_del)}</button></li>`; }).join('') || `<li class="none">${esc(L.r_none)}</li>`;
+}
+$('recl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.r) { const q = recs[+b.dataset.r], x = Rec.decode(q.c); x.names = q.n.slice(); openRec(x, +b.dataset.r); return; }
+  if (b.dataset.sure) { recs.splice(+b.dataset.x, 1); storeRecs(); drawList(); return; }
+  b.dataset.sure = 1; b.textContent = L.r_sure; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = L.r_del; } }, 3000);
+});
+$('fopenrec').addEventListener('submit', e => { e.preventDefault(); openText($('rpaste').value); if (rep) $('rpaste').value = ''; });
+$('rpick').addEventListener('click', () => $('rinput').click());
+$('rinput').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openText(f.size < 5e5 ? await f.text() : ''); });
+$('v-records').addEventListener('dragover', e => e.preventDefault());
+$('v-records').addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openText(f.size < 5e5 ? await f.text() : ''); });
+$('sheet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clearTimeout(repT); rep.on = false; repGo(rep.words[+b.dataset.k].b, true); } });
+for (const t of [0, 1]) $('rn' + t).addEventListener('input', e => { if (!rep) return; rep.x.names[t] = e.target.value.trim().replace(/~/g, '-'); rep.sheet = set.lang + rep.words.length + rep.x.names.join('~'); if (recs[rep.mine]) { recs[rep.mine].n = rep.x.names.slice(); storeRecs(); } render(); });
+const recText = () => { const c = document.querySelector('link[rel=canonical]'); return Rec.write(rep.x, c ? c.href : ''); };
+$('rfile').addEventListener('click', () => {
+  const a = document.createElement('a'), s = rep.frames[rep.frames.length - 1].s; a.href = URL.createObjectURL(new Blob([recText()], { type: 'text/plain;charset=utf-8' }));
+  a.download = ['royal-game-of-ur', ...(rep.x.day ? [Rec.ymd(rep.x.day).join('-')] : []), Rec.result(s).join('-')].join('_') + '.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+});
+$('rtext').addEventListener('click', e => copy(recText(), e.currentTarget));
+$('rlink').addEventListener('click', e => { const n = rep.x.names.map(encodeURIComponent); copy(home() + '#game-' + Rec.code(rep.x) + (n[0] || n[1] ? '~' + n.join('~') : ''), e.currentTarget); });
+$('rlist').addEventListener('click', () => { rep = null; show('records'); try { history.replaceState(null, '', '#records'); } catch (e) { /* fine */ } });
 
 /* ---------- the assumptions: what is chosen, and the panel for choosing ---------- */
 const changes = (g, o) => { const n = E.norm(g, o); return E.diff(g, n).map(k => L.opt[g][k][0] + L.col + L.opt[g][k][2 + E.OPTS[g][k].indexOf(n[k])][0]); };
@@ -555,6 +726,7 @@ function drawText() {
   document.querySelectorAll('[data-i]').forEach(e => { e.textContent = L[e.dataset.i]; });
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === set.lang));
   drawRules();
+  $('rkey').innerHTML = L.r_key.map(k => `<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('');
   $('facts').innerHTML = L.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('');
   $('obv').innerHTML = OBV.map(o => `<li><b>${o[0]} · ${esc(o[3][li])}</b><div class="tl" lang="akk"><span>${esc(o[1])}</span><br><i>${esc(o[2])}</i></div>${esc(o[4][li])}</li>`).join('');
   $('rev').innerHTML = REV.map(s => `<article id="l-${s.id}"><h4>${esc(s.h[li])}</h4><ol class="tl" lang="akk">${s.tl.map((t, i) => `<li data-n="${s.from + i}">${mark(t)}</li>`).join('')}</ol><p class="tr">${glue(s.tr[li])}</p><p class="note">${mark(s.n[li])}</p></article>`).join('');
@@ -563,7 +735,7 @@ function drawText() {
   $('pic1').querySelector('img').alt = L.cap_obv; $('pic2').querySelector('img').alt = L.cap_rev;
 }
 function drawRules() { $('rulelist').innerHTML = L['r_' + lg].map(r => `<li><span class="tag"><svg viewBox="0 0 20 20" aria-hidden="true">${TAG[r[0]]}</svg>${esc(L.src[r[0]])}</span><p>${esc(r[1])}</p></li>`).join(''); }
-$('langs').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; set.lang = l; L = T[l]; save(); drawText(); $('rooms').dataset.k = ''; drawLobby(); drawNet(); render(); });
+$('langs').addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; set.lang = l; L = T[l]; save(); drawText(); $('rooms').dataset.k = ''; if (rep) rep.sheet = ''; drawLobby(); drawNet(); if (!$('v-records').hidden) drawList(); render(); });
 $('copyq').addEventListener('click', e => copy(T.en.q.map((q, i) => `${i + 1}. ${q[0]}. ${q[1]} ${q[2]}`).join('\n\n'), e.currentTarget));
 for (const id of ['pic1', 'pic2']) $(id).addEventListener('click', () => { $('big').querySelector('img').src = $(id).querySelector('img').src; $('big').showModal(); });
 
