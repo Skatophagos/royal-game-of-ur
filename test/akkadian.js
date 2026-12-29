@@ -1,6 +1,6 @@
 // records in cuneiform: every game that test/records.js would play, written in signs and read back
 const E = require('../src/engine.js'), Rec = require('../src/record.js'), Akk = require('../src/akkad.js');
-let seed = 7, bad = 0, games = 0; const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; }, J = JSON.stringify;
+let seed = 7, bad = 0, games = 0; const rnd = n => { let t = seed = seed + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) % n; }, J = JSON.stringify;
 const no = (...a) => { if (++bad < 12) console.log('!!', ...a); };
 for (let n = 0; n < 60; n++) if (Akk.un(Akk.num(n)) !== n) no('numeral', n);
 const seen = new Set();

@@ -12,7 +12,7 @@ fs.writeFileSync('src/hymn.js', `/* The hymn h.6 from Ugarit: text, readings and
    https://github.com/Skatophagos/Hurrian-6 (src/h6/engine.js, commit ${commit}). Do not edit here. */
 const Hymn = (() => {
 ${s.trim()}
-return { DICH, CYCLE, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, TEMPER, LINE_NUMS, realize, freqs, freqAt, helm, tuningName };
+return { DICH, CYCLE, READINGS, PRESETS, PRESET_ORDER, PUB, DEFAULT_CFG, TEMPER, LINE_NUMS, realize, freqs, freqAt, helm, tuningName };
 })();
 if (typeof module !== 'undefined') module.exports = Hymn;
 `);

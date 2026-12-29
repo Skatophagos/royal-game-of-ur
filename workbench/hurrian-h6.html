@@ -95,11 +95,15 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--rule);border
 .bench-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .tun-name{font-size:28px;font-style:italic;line-height:1.1;margin-top:2px}
 .tun-meta{font-size:13.5px;color:var(--ink2);margin-top:4px}
-#lyre{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:4px}
+#lyre{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:4px;will-change:transform}
 .hint{font-size:13px;color:var(--ink3);margin:2px 0 8px;text-align:center}
 .bench-info{font-size:14px;min-height:2.8em;border-top:1px solid var(--rule);padding-top:8px;color:var(--ink2)}
 .bench-info b{color:var(--ink);font-weight:700}
 .bench-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.micro{border:1px solid var(--rule);border-radius:9px;margin-top:12px;padding:0 12px}.micro summary{cursor:pointer;padding:9px 0;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--ink2)}
+.micro label{display:grid;grid-template-columns:38px 30px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;min-height:30px}.micro label span{font-family:var(--f-mono);font-size:12px;color:var(--ink2)}.micro input{width:100%;accent-color:var(--carn)}.micro output{font-family:var(--f-mono);font-size:12px;text-align:right}
+.micro select{width:100%;margin:8px 0 0;min-height:32px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:3px 6px}.micro .hint{margin:8px 0 10px}
+.r-acc{font-size:10px;fill:var(--carn);font-family:var(--f-mono)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--panel);border-radius:7px;padding:7px 12px;cursor:pointer;font-size:15px;line-height:1.2;transition:border-color .15s,background .15s}
@@ -217,7 +221,7 @@ details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);f
 .zoom{display:flex;gap:4px}
 .roll-body{display:grid;grid-template-columns:62px minmax(0,1fr)}
 #rollLabels{display:block;border-right:1px solid var(--rule);background:var(--panel)}
-.roll-scroll{overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
+.roll-scroll{position:relative;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
 #roll{display:block}
 .r-band-a{fill:var(--panel)} .r-band-b{fill:var(--sunk);opacity:.55}
 .r-band-sel{fill:var(--lapis-wash)}
@@ -236,7 +240,7 @@ details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);f
 .r-rest{fill:url(#hatch)}
 .r-mark{stroke:var(--carn);stroke-dasharray:3 3;stroke-width:1.2}
 .r-mark-t{font-family:var(--f-text);font-style:italic;font-size:11.5px;fill:var(--carn)}
-.r-ph{stroke:var(--carn);stroke-width:2}
+#ph{position:absolute;left:-1px;top:0;width:2px;background:var(--carn);visibility:hidden;will-change:transform;pointer-events:none}
 .r-slab{font-family:var(--f-mono);font-size:11px;fill:var(--ink2)}
 .r-snote{font-family:var(--f-text);font-size:11.5px;fill:var(--ink3)}
 
@@ -371,7 +375,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .ly-yoke{stroke:var(--wood2);stroke-width:11;stroke-linecap:round}
 .ly-bridge{fill:var(--shell);stroke:var(--wood2)}
 .ly-in-a{fill:var(--lapis)} .ly-in-b{fill:var(--shell)} .ly-in-c{fill:var(--carn)} .ly-in-d{fill:var(--gold)}
-.ly-str{stroke:var(--gut);stroke-width:1.6;fill:none;transition:stroke .2s}
+.ly-str{stroke:var(--gut);stroke-width:1.6;fill:none}
 .ly-str.hot{stroke:var(--lapis);stroke-width:2.2}
 .ly-hit{stroke:transparent;stroke-width:22;cursor:pointer}
 .ly-peg{fill:var(--shell);stroke:var(--wood);stroke-width:1.5}
@@ -601,6 +605,7 @@ html[lang^="zh"] .kicker,html[lang^="zh"] .tab,html[lang^="zh"] details.hyp summ
     <p class="hint">Keys <kbd>1</kbd>–<kbd>9</kbd> pluck · drag across the strings to strum</p>
     <div class="bench-info" id="benchInfo">String 1 is the “front” string in Nabnītu XXXII. Pluck any string to see its name and pitch.</div>
     <div class="bench-foot" id="benchFoot"></div>
+    <details class="micro" id="micro"><summary id="microSum">Microtuning</summary><div id="microGrid"></div><select id="microSet" aria-label="Fill in a microtuning"></select><p class="hint">Cents added to each string; 22.64¢ is a comma. The notes of the reading stay the same.</p></details>
   </aside>
 
   <main>
@@ -648,7 +653,7 @@ html[lang^="zh"] .kicker,html[lang^="zh"] .tab,html[lang^="zh"] details.hyp summ
           <span class="cap" id="rollCap"></span>
           <div class="zoom"><button class="btn small" id="zoomOut" type="button" aria-label="Zoom out">−</button><button class="btn small" id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
         </div>
-        <div class="roll-body"><svg id="rollLabels" aria-hidden="true"></svg><div class="roll-scroll" id="rollScroll"><svg id="roll" role="img" aria-label="String roll of the current realization"></svg></div></div>
+        <div class="roll-body"><svg id="rollLabels" aria-hidden="true"></svg><div class="roll-scroll" id="rollScroll"><svg id="roll" role="img" aria-label="String roll of the current realization"></svg><div id="ph"></div></div></div>
       </div>
       <div class="fit" id="fit"></div>
     </section>
@@ -793,7 +798,7 @@ html[lang^="zh"] .kicker,html[lang^="zh"] .tab,html[lang^="zh"] details.hyp summ
       </div>
       <div class="cards" style="margin-top:0">
         <div class="card"><h3>What is exact</h3><p>String pairs and their order follow CBS 10996. The seven tunings are generated from the UET VII 74 cycle in Pythagorean intonation (tone 9:8, limma 256:243; each adjustment moves one string by an apotome, 2187:2048). Interval names, cents and the clear/unclear status are computed, not looked up. Strings 8 and 9 follow 1 and 2 at the octave, as the double instructions “1 and 8”, “2 and 9” in the tuning text imply. The Hagel preset swaps in the just tuning of his MIDI files, the variant of Hagel 2005, Table 3 with c a pure fifth above f (pure <i>embūbum</i>); c pure to g (pure <i>kitmum</i>) or tempered between is under Fine tuning.</p></div>
-        <div class="card"><h3>What is entered, what is generated</h3><p>Five readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5) and Dumbrill 2014. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Duchesne-Guillemin’s rhythm is simplified, and Krispijn’s rests and Dumbrill’s maqām inflections are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 dyad for dyad and, on Laroche’s text, eleven of his sixteen fragment files exactly; his files stay on his site. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
+        <div class="card"><h3>What is entered, what is generated</h3><p>Five readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5), and Dumbrill 2014 onwards, the maqamised version as printed in Gibson 2026 (illus. 17), with its inflections in commas. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Duchesne-Guillemin’s rhythm is simplified, and Krispijn’s rests are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 dyad for dyad and, on Laroche’s text, eleven of his sixteen fragment files exactly; his files stay on his site. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
         <div class="card"><h3>Readings of the signs</h3><p>Notation and lyrics are aligned after Casey Goranson’s comparison of Laroche, Kilmer, Duchesne-Guillemin, Dietrich &amp; Loretz, Thiel and Krispijn; the Kilmer and Duchesne-Guillemin columns were then checked against Kilmer 1974 (Fig. 4) and Duchesne-Guillemin 1984, and Dumbrill’s column is his own 2005 reconstruction. Gibson 2026 is entered as D&amp;L with his photographic queries: the 4s in ll. 8–10 may be 5s, l. 7 <i>irbute</i> is 1[+x], and the last numeral is damaged. Cuneiform is set in Noto Sans Cuneiform, a standard sign repertoire rather than the Ugarit ductus.</p></div>
       </div>
       <h3>Bibliography</h3>
@@ -837,6 +842,7 @@ html[lang^="zh"] .kicker,html[lang^="zh"] .tab,html[lang^="zh"] details.hyp summ
     <p class="hint">按键 <kbd>1</kbd>–<kbd>9</kbd> 拨弦 · 在弦上拖动可扫弦</p>
     <div class="bench-info" id="benchInfo">在 Nabnītu XXXII 中，弦 1 是“前弦”。拨任意一根弦，可以看到它的名字和音高。</div>
     <div class="bench-foot" id="benchFoot"></div>
+    <details class="micro" id="micro"><summary id="microSum">微调</summary><div id="microGrid"></div><select id="microSet" aria-label="填入一种微调"></select><p class="hint">每根弦各加多少音分；22.64¢ 为一个音差（comma）。读法的音本身不变。</p></details>
   </aside>
 
   <main>
@@ -884,7 +890,7 @@ html[lang^="zh"] .kicker,html[lang^="zh"] .tab,html[lang^="zh"] details.hyp summ
           <span class="cap" id="rollCap"></span>
           <div class="zoom"><button class="btn small" id="zoomOut" type="button" aria-label="缩小">−</button><button class="btn small" id="zoomIn" type="button" aria-label="放大">+</button></div>
         </div>
-        <div class="roll-body"><svg id="rollLabels" aria-hidden="true"></svg><div class="roll-scroll" id="rollScroll"><svg id="roll" role="img" aria-label="当前演绎的弦轴图"></svg></div></div>
+        <div class="roll-body"><svg id="rollLabels" aria-hidden="true"></svg><div class="roll-scroll" id="rollScroll"><svg id="roll" role="img" aria-label="当前演绎的弦轴图"></svg><div id="ph"></div></div></div>
       </div>
       <div class="fit" id="fit"></div>
     </section>
@@ -1029,7 +1035,7 @@ html[lang^="zh"] .kicker,html[lang^="zh"] .tab,html[lang^="zh"] details.hyp summ
       </div>
       <div class="cards" style="margin-top:0">
         <div class="card"><h3>精确的部分</h3><p>弦对及其顺序依 CBS 10996。七种调律由 UET VII 74 的循环生成，采用毕达哥拉斯律（全音 9:8，小半音 256:243；每次调整把一根弦移动一个大半音 2187:2048）。音程名、音分值和“清楚/不清楚”的状态都是计算出来的，不是查表。弦 8、9 与弦 1、2 相差一个八度，这是调弦文献中“1 和 8”“2 和 9”同时调整的指令所暗示的。Hagel 预设换用他 MIDI 文件所用的纯律，即 Hagel 2005 表 3 中 c 与 f 成纯五度的那一种（纯 <i>embūbum</i>）；c 与 g 成纯律（纯 <i>kitmum</i>）或取两者之间的方案见“细调”。</p></div>
-        <div class="card"><h3>照谱录入的与按规则生成的</h3><p>有五种读法是照已发表的五线谱逐音录入的：Wulstan 1971、Kilmer 1974（图 7–8，包括她对各行顺序的重排）、Vitale 1982（表 XIV）、Dumbrill 2005（图版 5）和 Dumbrill 2014。其余的按学者的规则生成（所用版本、琴弦方向、术语怎么发声、数字表示什么）；Duchesne-Guillemin 的节奏作了简化，Krispijn 的休止和 Dumbrill 的 maqām 音高变化没有再现。Hagel 预设的规则已对照他的 MIDI 文件核对过：与他的 h.6 逐个二音和弦完全一致；用 Laroche 的文本，他十六个残片文件中有十一个完全吻合；他的文件本身仍留在他的网站上。改动任何一项设置，照谱录入的读法都会切换为按规则推算的近似版本。音高框架凡 Gibson 2026 有说明的都照用；其余用引擎默认值，可以移调。</p></div>
+        <div class="card"><h3>照谱录入的与按规则生成的</h3><p>有五种读法是照已发表的五线谱逐音录入的：Wulstan 1971、Kilmer 1974（图 7–8，包括她对各行顺序的重排）、Vitale 1982（表 XIV）、Dumbrill 2005（图版 5），以及 Dumbrill 2014 年起的 maqamised 版（据 Gibson 2026 图 17，连同以音差标出的音高变化）。其余的按学者的规则生成（所用版本、琴弦方向、术语怎么发声、数字表示什么）；Duchesne-Guillemin 的节奏作了简化，Krispijn 的休止没有再现。Hagel 预设的规则已对照他的 MIDI 文件核对过：与他的 h.6 逐个二音和弦完全一致；用 Laroche 的文本，他十六个残片文件中有十一个完全吻合；他的文件本身仍留在他的网站上。改动任何一项设置，照谱录入的读法都会切换为按规则推算的近似版本。音高框架凡 Gibson 2026 有说明的都照用；其余用引擎默认值，可以移调。</p></div>
         <div class="card"><h3>符号的释读</h3><p>记谱和歌词的对齐依 Casey Goranson 对 Laroche、Kilmer、Duchesne-Guillemin、Dietrich &amp; Loretz、Thiel、Krispijn 的比较表；其中 Kilmer 和 Duchesne-Guillemin 两栏又对照 Kilmer 1974（图 4）和 Duchesne-Guillemin 1984 核对过，Dumbrill 一栏是他本人 2005 年的重构。Gibson 2026 按 D&amp;L 录入，并加上他据照片提出的疑问：第 8–10 行的 4 可能是 5，第 7 行 <i>irbute</i> 为 1[+x]，最后一个数字受损。楔形文字用 Noto Sans Cuneiform 排印，是标准字形，而非乌加里特的笔迹。</p></div>
       </div>
       <h3>参考文献</h3>
@@ -1115,6 +1121,9 @@ const TEMPER = {
   hagelE: { name: 'Hagel 2005, pure embūbu (c = 3:2 above f; his MIDI files)', steps: [JI(10/9), JI(10/9), JI(27/25), JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] },
   hagelM: { name: 'Hagel 2005, c between the two', steps: [JI(10/9), (JI(9/8) + JI(10/9)) / 2, (JI(16/15) + JI(27/25)) / 2, JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] }
 };
+/* microtuning: cents added to strings 1–7 (8 and 9 follow 1 and 2), kept as text "0,0,-68,0,0,0,0" */
+const COMMA = 1200 / 53; // the comma of Dumbrill's maqām accidentals, 22.64 cents
+const microOf = cfg => { const a = String(cfg.micro || '').split(',').map(x => Math.max(-120, Math.min(120, Math.round(Number(x) || 0)))); return Array.from({ length: 7 }, (_, i) => a[i] || 0); };
 function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nīd qablim (10, 11 = virtual octaves of 3, 4)
   const sgn = cfg.dir === 'desc' ? -1 : 1;
   const T = TEMPER[cfg.temper || 'pyth'] || TEMPER.pyth;
@@ -1123,6 +1132,7 @@ function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nī
   const alt = alterations(k), tight = cfg.dir === 'desc' ? 1 : -1;
   const out = [null];
   for (let i = 1; i <= 9; i++) out[i] = base[i] + tight * alt[i] * C_A;
+  if (cfg.micro) microOf(cfg).forEach((c, i) => { out[i + 1] += c; if (i < 2) out[i + 8] += c; }); // the listener's own microtuning
   out[10] = out[3] + sgn * 1200; out[11] = out[4] + sgn * 1200;
   return out;
 }
@@ -1130,7 +1140,7 @@ function noteOf(cfg, k, i) {
   const sgn = cfg.dir === 'desc' ? -1 : 1, f = parseFrame(cfg.frame);
   const D1 = f.o * 7 + f.L, Di = D1 + sgn * (i - 1);
   const nat = D => Math.floor(D / 7) * 1200 + NAT[mod(D, 7)];
-  const c = centsOf(Object.assign({}, cfg, { temper: 'pyth' }), k)[i];
+  const c = centsOf(Object.assign({}, cfg, { temper: 'pyth', micro: '' }), k)[i];
   const acc = Math.round((c - (nat(Di) - nat(D1))) / C_A);
   return { L: mod(Di, 7), o: Math.floor(Di / 7), acc };
 }
@@ -1230,13 +1240,21 @@ const READINGS = {
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 2, 'kitme']]
   ] },
-  Du14: { name: 'Dumbrill 2014', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
+  Du14: { name: 'Dumbrill 2014 (ARAM 26)', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
     [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'kablite'], [SH, 1, 'šaḫri'], [TI, 3, 'titimišarte'], ['@', null, 'uštamari']],
     [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
     [[E, 1, 'umbube'], [SS, 1, 'šaššate'], [R, 2, 'irbute'], [N, 1, 'nadqabli'], [TQ, 1, 'titar qabli'], [TI, 4, 'titimišarte']],
     [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'nadqabli'], [SH, 2, 'šaḫri']],
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 1, 'qablite'], [K, 2, 'kitme'], [Q, 2, 'qablite'], [K, 1, 'kitme']]
+  ] },
+  Du17: { name: 'Dumbrill 2014 onwards, maqamised (Gibson 2026, illus. 17)', short: 'Dumbrill maqamised', year: 2017, note: 'The terms and numerals printed over the staves in Gibson 2026, illus. 17. Against the score in ARAM 26 (2014): l. 5 ends with uštamari alone, played a b c with a pause; l. 7 has šaššate 2 irbute 3 … titimišarte 2; l. 10 reads kitme 2, qablite 3, kitme 1, qablite 4, kitme 4. In ll. 7 and 10 some held notes do not have the length of the numeral above them (šaššate 2 lasts three beats, titimišarte 2 four, kitme 4 two); they are played as the staff has them.', lines: [
+    [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'qablite'], [SH, 1, 'šaḫri'], ['@', null, 'uštamari']],
+    [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
+    [[E, 1, 'umbube'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [N, 1, 'natqabli'], [TQ, 1, 'titarqabli'], [TI, 2, 'titimisarte']],
+    [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'natqabli'], [SH, 2, 'šaḫri']],
+    [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
+    [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 4, 'kitme']]
   ] },
   T: { name: 'Thiel 1977', short: 'Thiel', year: 1977, note: 'Follows D&L; divides uš-ta-ma a-ri.', lines: variant(DL_LINES, { '0.5': { 2: 'uš-ta-ma a-ri' } }) },
   Kr: { name: 'Krispijn 2002', short: 'Krispijn', year: 2002, note: 'Follows D&L with Hurrian -e/-le endings.', lines: variant(DL_LINES, {
@@ -1248,7 +1266,7 @@ const READINGS = {
   Gi: { name: 'Gibson 2026', short: 'Gibson', year: 2026, note: 'D&L, rechecked on photographs: 4 may be 5 in ll. 8–10; l. 7 irbute 1[+x]; the last numeral is damaged.', lines: DL_LINES }
 };
 READINGS.Wu = { name: 'Wulstan 1971 (on Laroche)', short: 'Wulstan', year: 1971, note: 'Laroche 1968 as Wulstan transcribes it: he supplies [šaššate] for “X-X-te” in l. 6 and gives a note to tup-pu-nu in l. 7. The unread term in l. 5 gets no note.', lines: variant(READINGS.L.lines, { '1.3': [SS, 2, '[ša-aš-ša-te]'] }) };
-{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
+{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'Du17', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
 const LINE_NUMS = [5, 6, 7, 8, 9, 10];
 
 function parseNum(raw) { // → {v, d, alt}
@@ -1285,8 +1303,8 @@ const PRESETS = {
               blurb: 'Not a rendition: Koitabashi gives none (1996: 19–20; 1998: 378–79). After the Hebrew accents (teʿamim), each term names a melodic formula that starts on its first string and ends on its second, and the numeral counts how often the formula is repeated; he adds that one formula may go to each word. He does not say what lies between the first and last notes, so the page fills the formula by step (qablite 5–2 = g′ f′ e′ d′). Ascending scale, since he follows Kilmer, Crocker and Brown in taking nīd qabli for Lydian; the durations are the page’s.' },
   dumbrill: { name: 'Dumbrill', year: '1998/2005', cfg: { reading: 'Du', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill' },
               blurb: 'Descending “enneatonic” e″–d′. Primaries are falling five-note runs from the first string (qablite = a′ g′ f′ e′ d′; kitme reaches a c′ below the lyre), secondaries rising three-note runs; run notes are quavers, and the numeral holds the last note for two quavers per unit. uštamari is a falling scale from d″. Played from Plate 5 of the 2005 edition (the book first appeared in 1998), which differs from his own Fig. 5 in ll. 7 and 10.' },
-  dumbrill14: { name: 'Dumbrill', year: '2014', cfg: { reading: 'Du14', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
-              blurb: 'ARAM 26 (2014). The same rules, but every line now comes to 36 quavers: l. 5 ends titimišarte 3 and uštamari is no longer played, l. 7 and l. 10 are re-read. The printed version is diatonic; the maqām colouring (bayātī, ḥijāz) came from the musicians at his 2011 Damascus presentation and 2012 recording, and is not in the score.' },
+  dumbrill14: { name: 'Dumbrill', year: '2014 onwards, maqamised', cfg: { reading: 'Du17', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
+              blurb: 'The maqamised version: after playing his reading to maqām musicians in 2011, Dumbrill wrote their inflections into the score, in commas of 22.64 cents. The author of this page has seen it in a printed volume of 2014; Gibson dates its publication to 2017 and the work on it to 2005–2024. Entered note for note from Gibson 2026, illus. 17. The same string is bent differently from line to line (f stands plain, 1 comma, a semitone or 5 commas sharp), so no single tuning of the lyre gives this version. Its key does not explain the bare ♯ and ♭; they are played as 100 cents.' },
   monzo:    { name: 'Monzo', year: '2000', cfg: { reading: 'DL', dir: 'asc', frame: 'G2', mode: 'dyad', num: 'hold', use89: false, unit: 1 },
               blurb: 'Unpublished web reading. Dyads in bass clef (kablite = A + d), each held for the numeral’s number of crotchets.' },
   krispijn: { name: 'Krispijn', year: '2002', cfg: { reading: 'Kr', dir: 'desc', frame: 'E5', mode: 'dyad', num: 'repeat', use89: false, unit: 1 },
@@ -1297,7 +1315,7 @@ const PRESETS = {
               blurb: 'Tablature only: string numbers joined by ±, together or in turn; numerals left uninterpreted. Playback auditions each pair three ways (a, b, a + b).' }
 };
 const PRESET_ORDER = ['wulstan', 'kilmer', 'dg', 'vitale', 'cerny', 'west', 'koitabashi', 'hagel', 'dumbrill', 'monzo', 'krispijn', 'dumbrill14', 'gibson'];
-const DEFAULT_CFG = { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', path: 'direct', num: 'repeat', use89: false, double: false, tenAs: 0, finalHold: 0, skipUnread: false, lineGap: 0, tenRest: false, vitale: false, unit: 1, plusx: 1, four5: 4, final: 'r', temper: 'pyth', qual: 'octave', singles: false, pub: null, embDur: 0, ustRest: 0 };
+const DEFAULT_CFG = { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', path: 'direct', num: 'repeat', use89: false, double: false, tenAs: 0, finalHold: 0, skipUnread: false, lineGap: 0, tenRest: false, vitale: false, unit: 1, plusx: 1, four5: 4, final: 'r', temper: 'pyth', micro: '', qual: 'octave', singles: false, pub: null, embDur: 0, ustRest: 0 };
 
 /* ---------- realization ---------- */
 function DICHclsOf(a, b) { const d = Math.min(Math.abs(a - b), 7 - Math.abs(a - b)); return d === 3 ? 'p' : d === 2 ? 's' : 'n'; }
@@ -1438,13 +1456,13 @@ const PUB = {
     ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
     ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:4', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2']
   ] },
-  dumbrill14: { src: 'Dumbrill 2014, “Author’s interpretation of H6” (36/8 per line)', lines: [
-    ['a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'd4:.5 e4:.5 f4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'f4:.5 g4:.5 a4:1', 'a4:.5 b4:.5 c5:3', ''],
-    ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:3', 'e4:.5 f4:.5 g4:2'],
-    ['c5:.5 b4:.5 a4:.5 g4:.5 f4:1', 'e4:.5 f4:.5 g4:1', 'd4:.5 e4:.5 f4:2', 'b4:.5 a4:.5 g4:.5 f4:.5 e4:1', 'b4:.5 c5:.5 d5:1', 'a4:.5 b4:.5 c5:4'],
-    ['g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4:4', 'd4:.5 e4:.5 f4:1', 'b4:.5 a4:.5 g4:.5 f4:.5 e4:1', 'f4:.5 g4:.5 a4:2'],
-    ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
-    ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:1', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:2', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1']
+  dumbrill14: { src: 'Dumbrill 2014 onwards, “Oriental-style interpretation and maqamized modification”, in Gibson 2026, illus. 17', lines: [
+    ['a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'd4:.5 e4b3:.5 f4#:1', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'f4#:.5 g4:.5 a4:1', 'a4:.5 b4b3:.5 c5:4'],
+    ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4b1:1', 'f4#:.5 g4:.5 a4:2', 'e4b3:.5 f4#:.5 g4:2', 'd4:.5 e4b3:.5 f4#:3', 'e4b3:.5 f4#:.5 g4:2'],
+    ['c5:.5 b4#1:.5 a4b4:.5 g4:.5 f4#1:1', 'e4#2:.5 f4#1:.5 g4:3', 'd4:.5 e4:.5 f4#1:2', 'b4:.5 a4b:.5 g4:.5 f4#1:.5 e4#1:1', 'b4:.5 c5#1:.5 d5#1:2', 'a4#1:.5 b4#1:.5 c5#1:4'],
+    ['g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4#5:4', 'd4:.5 e4:.5 f4:1', 'b4:.5 a4b:.5 g4:.5 f4:.5 e4:1', 'f4:.5 g4#5:.5 a4:2'],
+    ['e4:.5 f4:.5 g4#5:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4:.5 g4#:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4#1:.5 g4#5:2', 'd4:.5 e4#1:.5 f4#1:4'],
+    ['g4#1:.5 f4#5:.5 e4b4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'g4#1:.5 f4#5:.5 e4b2:.5 d4#1:.5 c4#1:1', 'a4#1:.5 g4#1:.5 f4#:.5 e4b3:.5 d4:3', 'g4:.5 f4#:.5 e4b3:.5 d4:.5 c4:2']
   ] },
   /* Kilmer 1974, Figs 7–8: one dyad per syllable, the notation lines re-ordered under the four lyric lines */
   kilmer: { src: 'Kilmer 1974, Figs 7–8 (dyads, one per syllable)', order: [
@@ -1455,6 +1473,8 @@ const PUB = {
     { li: 0, slots: [4], count: 5, lab: 'closing · WE-WA-ḪA-NU-KU' }, { li: 0, slots: [4], count: 5, lab: 'closing · WE-WA-ḪA-NU-KU' }
   ] }
 };
+/* a note of a published score may carry an accidental: f4# e4b as usual (a semitone), f4#5 e4b3 = so many commas */
+function inflect(p) { const m = /^([a-g]\d)([#b])(\d?)$/.exec(p); return m ? { p: m[1], c: (m[2] === '#' ? 1 : -1) * (m[3] ? m[3] * COMMA : 100), acc: (m[2] === '#' ? '♯' : '♭') + m[3] } : { p, c: 0, acc: '' }; }
 function pitchD(p) { const m = /^([a-g])(\d)$/.exec(p); return m ? Number(m[2]) * 7 + 'cdefgab'.indexOf(m[1]) : null; }
 function stringOfPitch(cfg, p) { const f = parseFrame(cfg.frame), D1 = f.o * 7 + f.L, D = pitchD(p); return cfg.dir === 'desc' ? 1 + (D1 - D) : 1 + (D - D1); }
 function realizePub(cfg, pub) {
@@ -1466,7 +1486,7 @@ function realizePub(cfg, pub) {
       if (tok[0] === '!') { marks.push({ t, label: tok.slice(1).replace(/_/g, ' '), kind: 'voice' }); continue; }
       const [ps, ds] = tok.split(':'), d = ds.includes('/') ? ds.split('/').reduce((a, b) => a / b) : Number(ds);
       if (ps === 'r') ev.push({ t, d, s: [], kind: 'rest', u: u.idx });
-      else { const ss = ps.split('+').map(p => stringOfPitch(cfg, p)); ev.push({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }); }
+      else { const q = ps.split('+').map(inflect), ss = q.map(x => stringOfPitch(cfg, x.p)); ev.push(Object.assign({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }, q.some(x => x.c) ? { c: q.map(x => x.c), acc: q.map(x => x.acc) } : {})); }
       t += d;
     }
   };
@@ -1514,7 +1534,7 @@ const COLOPHON = [
   ['Krispijn 2002', '[an-nu]-ú za-am-ma-rum ša ni-id-kib-li za-l[u]-z[i …] šu ᴵam-mu-ra-bi']
 ];
 
-if (typeof module !== 'undefined') module.exports = { PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
+if (typeof module !== 'undefined') module.exports = { microOf, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
 
 </script>
 <script type="text/plain" id="J-appx">
@@ -2215,7 +2235,7 @@ const AU = {
     if (!S.sound) return null;
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-    const ctx = this.ctx = new C();
+    let ctx; try { ctx = new C({ latencyHint: 0.1, sampleRate: 32000 }); } catch (e) { ctx = new C(); } this.ctx = ctx; // nothing here lies above 7 kHz, and a lower rate saves a third of the work
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25; comp.connect(ctx.destination);
     const master = ctx.createGain(); master.gain.value = 0.62;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55;
@@ -2232,7 +2252,7 @@ const AU = {
     return b;
   },
   ks(freq) {
-    const ctx = this.ctx, sr = ctx.sampleRate, N = Math.max(4, Math.round(sr / freq - 0.5));
+    const ctx = this.ctx, sr = 48000, N = Math.max(4, Math.round(sr / freq - 0.5)); // the string itself is made at this rate everywhere, so that it sounds the same everywhere
     const hit = this.cache.get(N); if (hit) return hit;
     const f0 = sr / (N + 0.5);
     const T60 = Math.max(1.0, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * 0.55));
@@ -2261,7 +2281,8 @@ const AU = {
     src.connect(g); node.connect(this.out);
     src.start(when); this.live.add(src); src.onended = () => this.live.delete(src);
   },
-  stopAll() { for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
+  more: 0,
+  stopAll() { clearTimeout(this.more); for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
 };
 const now = () => (AU.ctx ? AU.ctx.currentTime : 0);
 
@@ -2374,11 +2395,11 @@ function bindLyre(svg) {
 }
 
 /* ---------------- animation loop ---------------- */
-let raf = 0;
+let raf = 0, drawn = 0;
 function kick() { if (!raf) raf = requestAnimationFrame(loop); }
 function loop() {
   raf = 0; let busy = false;
-  const t = performance.now();
+  const t = performance.now(); if (t - drawn < 30) { kick(); return; } drawn = t; // thirty pictures a second are enough, and leave more time for the sound
   if (pendingVis.length) {
     busy = true;
     pendingVis = pendingVis.filter(p => { if (t >= p.at) { VIB.set(p.s, { t0: t, amp: p.amp }); return false; } return true; });
@@ -2387,7 +2408,7 @@ function loop() {
     busy = true;
     const age = (t - v.t0) / 1000, x = LY.xs[s], yt = yokeY(x) + 7, mid = (yt + LY.bridge) / 2;
     const el = $('#lyS' + s);
-    if (age > 1.5) { VIB.delete(s); el.setAttribute('d', `M${x} ${yt} L${x} ${LY.bridge}`); el.classList.remove('hot'); continue; }
+    if (age > 1) { VIB.delete(s); el.setAttribute('d', `M${x} ${yt} L${x} ${LY.bridge}`); el.classList.remove('hot'); continue; }
     const off = v.amp * 7 * Math.exp(-age * 3.1) * Math.sin(age * 2 * Math.PI * (11 + s * 0.7));
     el.setAttribute('d', `M${x} ${yt} Q${x + off} ${mid} ${x} ${LY.bridge}`);
     el.classList.toggle('hot', age < 0.35);
@@ -2410,8 +2431,24 @@ function renderBench() {
   const unc = unclearOf(S.k), occ = occurrences({ reading: 'DL' })[unc];
   $('#benchFoot').innerHTML = `<span class="chip carn">unclear: ${esc(DICH[unc].akk)} ${DICH[unc].pair.join('·')}</span><span class="chip">${occ ? `used ${occ.n}× in h.6` : 'never used in h.6'}</span>${S.k !== 0 ? `<button class="btn small" id="benchReset" type="button">Back to nīd qablim</button>` : `<span class="chip gold">the colophon’s tuning</span>`}`;
   const rb = $('#benchReset'); if (rb) rb.onclick = () => setK(0, { strum: true });
-  updateLyreLabels();
+  updateLyreLabels(); renderMicro();
 }
+/* microtuning: a slider for each of the seven strings; 8 and 9 go with 1 and 2. The notes of the reading stay as they are. */
+const MICRO_SETS = [['', 'fill in …'], ['0,0,0,0,0,0,0', 'none'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised, l. 5: e and b 3 commas flat, f sharp'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised, l. 9: g 5 commas sharp']];
+const cTxt = c => `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}¢`;
+function renderMicro() {
+  const m = microOf(S.cfg), any = m.some(x => x);
+  $('#microSum').textContent = any ? `Microtuning: ${m.map((c, i) => c ? `${i + 1} ${cTxt(c)}` : '').filter(Boolean).join(', ')}` : 'Microtuning';
+  $('#microGrid').innerHTML = m.map((c, i) => `<label><span>${i + 1}${i < 2 ? ' · ' + (i + 8) : ''}</span><b>${esc(noteName(S.cfg, S.k, i + 1))}</b><input type="range" min="-120" max="120" step="1" value="${c}" data-i="${i}" aria-label="String ${i + 1}, cents"><output>${cTxt(c)}</output></label>`).join('');
+  $('#microSet').innerHTML = MICRO_SETS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+}
+function setMicro(a, live) { // keeps the notes, a published score included
+  S.cfg.micro = a.some(x => x) ? a.join(',') : ''; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg); recompute();
+  if (live) return; renderBench(); renderScore();
+}
+$('#microGrid').addEventListener('input', ev => { const i = +ev.target.dataset.i, a = microOf(S.cfg); let v = +ev.target.value; if (Math.abs(v) < 4) v = 0; a[i] = v; ev.target.nextElementSibling.textContent = cTxt(v); setMicro(a, true); });
+$('#microGrid').addEventListener('change', ev => { const i = +ev.target.dataset.i; setMicro(microOf(S.cfg)); pluckString(i + 1); const e = $(`#microGrid [data-i="${i}"]`); if (e) e.focus(); });
+$('#microSet').onchange = () => { const v = $('#microSet').value; if (v) { stopPlayback(); setMicro(v.split(',').map(Number)); if (AU.ctx) [1, 2, 3, 4, 5, 6, 7].forEach((s, j) => { AU.pluck(curFreqs()[s], AU.ctx.currentTime + .05 + j * .16, .7, s); vibrateAt(s, AU.ctx.currentTime + .05 + j * .16, .7); }); } };
 function parseFrameUI(fr) { return { L: 'CDEFGAB'.indexOf(fr[0]), o: parseInt(fr.slice(1), 10) }; }
 $('#soundBtn').onclick = () => {
   S.sound = !S.sound; LS.set('sound', S.sound);
@@ -2518,6 +2555,8 @@ function summaryChips(cfg) {
   if (c.use89) out.push(`<span class="chip">strings 8–9</span>`);
   if (c.double) out.push(`<span class="chip">octave doubling</span>`);
   if (c.temper && c.temper !== 'pyth') out.push(`<span class="chip carn">just tuning (Hagel)</span>`);
+  if (c.pub && PUB[c.pub] && /[#b]\d/.test(JSON.stringify(PUB[c.pub].lines || ''))) out.push(`<span class="chip carn">notes bent by commas, as printed</span>`);
+  if (c.micro && microOf(c).some(x => x)) out.push(`<span class="chip carn">strings microtuned</span>`);
   if (c.tenRest) out.push(`<span class="chip">10 = pause</span>`);
   if (c.tenAs) out.push(`<span class="chip">10 = ${c.tenAs} units</span>`);
   if (c.vitale) out.push(`<span class="chip">duple frame</span>`);
@@ -2666,10 +2705,11 @@ function renderRoll() {
     const x = e.t * ppb + 1, w = Math.max(3, e.d * ppb - 2);
     const ys = e.s.filter(s => s >= lo && s <= hi).map(y);
     if (e.s.length > 1 && ys.length > 1) h += `<line class="r-stem" x1="${x + 1}" x2="${x + 1}" y1="${Math.min(...ys) + ROW / 2}" y2="${Math.max(...ys) + ROW / 2}"/>`;
-    ys.forEach(yy => { h += `<rect class="r-${e.kind}" x="${x}" y="${yy + 3}" width="${w}" height="${ROW - 6}" rx="2"/>`; });
+    e.s.forEach((s, j) => { if (s < lo || s > hi) return; const c = e.c ? e.c[j] : 0, yy = y(s) - c / 200 * ROW * .8; // an inflected note stands a little higher or lower
+      h += `<rect class="r-${e.kind}${c ? ' bent' : ''}" x="${x}" y="${yy + 3}" width="${w}" height="${ROW - 6}" rx="2"/>`; if (c) h += `<text class="r-acc" x="${x + 1}" y="${yy + (c > 0 ? 1 : ROW + 4)}" pointer-events="none">${e.acc[j]}</text>`; });
   }
   for (const m of R.marks) { const x = m.t * ppb; h += `<line class="r-mark" x1="${x}" x2="${x}" y1="${TOP - 4}" y2="${H}"/><text class="r-mark-t" x="${x + 4}" y="${H - 4}">${esc(m.label)}</text>`; }
-  h += `<line class="r-ph" id="ph" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>`;
+  const phe = $('#ph'); phe.style.height = H + 'px'; phe.style.visibility = 'hidden';
   const svg = $('#roll'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
   svg.querySelectorAll('rect[data-u]').forEach(r => r.onclick = () => { const i = +r.dataset.u; inspect(i); play({ unit: i }); });
   let lh = ''; order.forEach((s, i) => { const yy = TOP + i * ROW + ROW / 2 + 4; const v = s < 1 || s > 9; lh += `<text class="r-slab${v ? ' virt' : ''}" x="${s > 9 || s < 0 ? 3 : 8}" y="${yy}">${v ? '·' : s}</text><text class="r-snote${v ? ' virt' : ''}" x="24" y="${yy}">${esc(noteName(cfg, S.k, s))}</text>`; });
@@ -2720,12 +2760,19 @@ const VEL = { dyad: 0.55, note: 0.78, emb: 0.55, drone: 0.32, aud: 0.65 };
 function schedule(evs, t0, cfg, k) {
   const ctx = AU.ensure(); const spb = 60 / S.bpm; const start = (ctx ? ctx.currentTime : 0) + 0.12; const fr = freqs(cfg, k, 0);
   if (!ctx) return { start, spb, ctx };
+  const notes = [];
   for (const e of evs) {
     if (e.kind === 'rest') continue;
     const when = start + (e.t - t0) * spb;
-    e.s.forEach((s, j) => { const w = when + j * 0.013; let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); AU.pluck(f, w, VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), Math.max(1, Math.min(s, 9))); vibrateAt(s, w, e.kind === 'drone' ? 0.4 : 0.75); });
+    e.s.forEach((s, j) => { let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); if (e.c) f *= Math.pow(2, e.c[j] / 1200); notes.push({ f, w: when + j * 0.013, v: VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), s, q: e.kind === 'drone' ? 0.4 : 0.75 }); });
   }
-  return { start, spb, ctx };
+  notes.sort((a, b) => a.w - b.w); let i = 0; clearTimeout(AU.more);
+  const feed = () => { // the strings are handed over shortly before they sound: a whole piece at once would keep hundreds of idle nodes busy
+    const till = ctx.currentTime + (document.hidden ? 3 : 1.2);
+    for (; i < notes.length && notes[i].w <= till; i++) { const n = notes[i]; AU.pluck(n.f, n.w, n.v, Math.max(1, Math.min(n.s, 9))); vibrateAt(n.s, n.w, n.q); }
+    if (i < notes.length) AU.more = setTimeout(feed, 200);
+  };
+  feed(); return { start, spb, ctx };
 }
 function play(range) {
   stopPlayback();
@@ -2736,7 +2783,7 @@ function play(range) {
   const { start, spb, ctx } = schedule(evs, t0, S.cfg, S.k);
   if (!ctx) { $('#benchInfo').textContent = S.sound ? 'This browser has no Web Audio; the roll still shows the realisation.' : 'Sound is off. Turn it on above the lyre.'; return; }
   S.playing = { kind: 'score', start, spb, t0, t1, unitOnly: range && (range.unit != null || range.line != null) };
-  $('#ph') && $('#ph').setAttribute('visibility', 'visible');
+  $('#ph').style.visibility = 'visible';
   updatePlayBtn(); kick();
 }
 function stopPlayback() {
@@ -2745,7 +2792,7 @@ function stopPlayback() {
   if (cycleTimer.length) { cycleTimer.forEach(clearTimeout); cycleTimer = []; }
   if (cycling) { cycling = false; $('#cycleBtn').textContent = 'Play the whole cycle'; }
   document.querySelectorAll('.tile.now').forEach(t => t.classList.remove('now'));
-  const ph = $('#ph'); if (ph) ph.setAttribute('visibility', 'hidden');
+  $('#ph').style.visibility = 'hidden';
   document.querySelectorAll('.mph').forEach(l => l.setAttribute('visibility', 'hidden'));
   if (was) updatePlayBtn();
 }
@@ -2756,7 +2803,7 @@ function tickPlayback() {
   if (beat > P.t1 + 0.6) { stopPlayback(); return; }
   if (P.kind === 'score') {
     const ph = $('#ph');
-    if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.setAttribute('x1', x); ph.setAttribute('x2', x); ph.setAttribute('visibility', 'visible'); const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
+    if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.style.transform = `translateX(${x}px)`; ph.style.visibility = 'visible'; const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
     const ev = S.real.events; let lo2 = 0, hi2 = ev.length - 1, hit = -1; while (lo2 <= hi2) { const m = (lo2 + hi2) >> 1; if (ev[m].t <= beat) { hit = m; lo2 = m + 1; } else hi2 = m - 1; }
     const id = hit >= 0 && beat < ev[hit].t + ev[hit].d + 1e-9 ? ev[hit].u : -1;
     if (P.cur !== id) { P.cur = id; document.querySelectorAll('.tile').forEach(t => t.classList.toggle('now', +t.dataset.u === id)); }
@@ -3107,7 +3154,7 @@ function renderNotModelled() {
     <div class="card"><h3>Hagel: one realisation and an article</h3><p>Hagel made one realisation of the Hurrian pieces: the MIDI files of h.6 and sixteen fragments on his site <a href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener">Music of the Ancient Near East</a>, each marked “Copyright Stefan Hagel 1998” on a page dated 2006. They are dyads in a just tuning, the two highest strings doubled an octave below, with the numerals as durations, h.6 on the D&amp;L text and the fragments on Laroche’s; “by no means intended to represent a reconstruction”, only “an idea of the ‘harmonic’ progression”, since the vocal note “cannot unambiguously be deduced”. The 2005 article says outright that its purpose “is not to put forth another hypothetical rendition” and gives the theory instead: <i>nīd qablim</i> as Dorian read downward; a just tuning on two pure triads (e–g–b, d–f–a) bridged by a pure <i>titur qablītim</i>, with c pure to g, pure to f (as in the files) or tempered between; repetition or duration for the numerals, with 10 a reciting note or a fermata (the files hold it for seven units), the distribution of the numbers counting against duration; and, for the fragments, <i>ašḫuwe</i> as f raised to f♯, which the files do not use. The Hagel preset plays the files; the article’s alternatives are settings: Fine tuning, The numeral counts, and the qualifier option in Appendix B.</p></div>
     <div class="card"><h3>Koitabashi 1996/1998: formulas and counts</h3><p>Koitabashi lists six problems (what the terms denote, what the numerals count, <i>uštamari</i>, whether the repeated syllables are refrains, the two pairs of small wedges on the double ruling, and how the words fit the notes) and answers four. The wedges are not peculiar to h.6: Laroche (1968: 462 n. 3) describes a double oblique wedge marking the double ruling at its start, and sometimes along it, also on h.3, h.10, h.20, h.23 and h.28. Each term is a melodic formula known by its first and final note, as the Hebrew accents call up stock formulas; the numeral is the number of repetitions; one formula may go to each word; the repeated syllables are a reading aid, like the custos (<i>guidon</i>) of chant. The Koitabashi preset takes the first two answers and fills each formula by step, which he does not specify.</p></div>
     <div class="card"><h3>Not modelled here</h3><p><b>Güterbock 1970</b> identified the terms and tested both counts against the syllables without result. <b>Thiel 1977–78</b> studied text and structure without a transcription. <b>Halperin 1992</b> and <b>Rahn 2011</b> analyse tuning and the whole corpus rather than proposing a single score.</p></div>
-    <div class="card"><h3>Versions beyond the score</h3><p>Kilmer’s performing version (<i>Sounds from Silence</i>, 1976) and Krispijn’s three verses depend on fitting the text. Dumbrill’s maqām version, first sung at the Damascus Opera House in 2011 and recorded at Byblos in 2012, came from musicians who “felt the need to emphasize certain pitches” and spoke of <i>bayātī</i> and <i>ḥijāz</i> (Dumbrill 2014, 334). His printed 2014 score, entered here, is plain diatonic; the inflections belong to the performance, and nothing in the notation or the tuning texts specifies them.</p></div>
+    <div class="card"><h3>Versions beyond the score</h3><p>Kilmer’s performing version (<i>Sounds from Silence</i>, 1976) and Krispijn’s three verses depend on fitting the text. Dumbrill’s maqām version, first sung at the Damascus Opera House in 2011 and recorded at Byblos in 2012, came from musicians who “felt the need to emphasize certain pitches” and spoke of <i>bayātī</i> and <i>ḥijāz</i> (Dumbrill 2014, 334). The score in <i>ARAM</i> is plain diatonic. He then wrote the inflections into the score as well, in commas. The author of this page has seen that version in a printed volume of 2014, and Gibson 2026, from whose illus. 17 it is entered here, dates its publication to 2017. Nothing in the notation or the tuning texts specifies them.</p></div>
     <div class="card"><h3>Critiques</h3><p><b>Bayer 2014</b>: each proponent “brought to the task his own current theory-of-Mesopotamian-music”, and the problem is not solved. <b>Gibson 2026</b> argues that staff notation itself closes the question, and proposes string-number tablature as the neutral layer: here, the tiles.</p></div>`;
 }
 
@@ -3172,7 +3219,7 @@ const BIB = {
     'Rahn, J. 2011. “The Hurrian Pieces, ca. 1350 BCE: Part One.” <i>AAWM</i> 1: 93–151.',
     'Bayer, B. 2014. “The Mesopotamian Theory of Music and the Ugarit Notation: A Reexamination.” In <i>Music in Antiquity</i>, 15–91.',
     'Campbell, D. 2016. “Observations on the Lyrical Structure of Hurrian Songs.” <i>Res Antiquae</i> 13: 59–80.',
-    'Gibson, D. L. 2026. “Rethinking Ancient Music Interpretation through Hurrian Hymn H6: A Tablaturization.” <i>Early Music</i>, advance article. <a href="https://academic.oup.com/em/advance-article/doi/10.1093/em/caaf042/8442961" target="_blank" rel="noopener">doi:10.1093/em/caaf042</a>.'
+    'Gibson, D. L. 2026. “Rethinking Ancient Music Interpretation through Hurrian Hymn H6: A Tablaturization.” <i>Early Music</i> 53/3: 284–314. Illus. 17 (p. 303) prints Dumbrill’s maqām version. <a href="https://academic.oup.com/em/advance-article/doi/10.1093/em/caaf042/8442961" target="_blank" rel="noopener">doi:10.1093/em/caaf042</a>.'
   ]
 };
 function renderSources() {
@@ -3556,6 +3603,9 @@ const TEMPER = {
   hagelE: { name: 'Hagel 2005, pure embūbu (c = 3:2 above f; his MIDI files)', steps: [JI(10/9), JI(10/9), JI(27/25), JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] },
   hagelM: { name: 'Hagel 2005, c between the two', steps: [JI(10/9), (JI(9/8) + JI(10/9)) / 2, (JI(16/15) + JI(27/25)) / 2, JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] }
 };
+/* microtuning: cents added to strings 1–7 (8 and 9 follow 1 and 2), kept as text "0,0,-68,0,0,0,0" */
+const COMMA = 1200 / 53; // the comma of Dumbrill's maqām accidentals, 22.64 cents
+const microOf = cfg => { const a = String(cfg.micro || '').split(',').map(x => Math.max(-120, Math.min(120, Math.round(Number(x) || 0)))); return Array.from({ length: 7 }, (_, i) => a[i] || 0); };
 function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nīd qablim (10, 11 = virtual octaves of 3, 4)
   const sgn = cfg.dir === 'desc' ? -1 : 1;
   const T = TEMPER[cfg.temper || 'pyth'] || TEMPER.pyth;
@@ -3564,6 +3614,7 @@ function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nī
   const alt = alterations(k), tight = cfg.dir === 'desc' ? 1 : -1;
   const out = [null];
   for (let i = 1; i <= 9; i++) out[i] = base[i] + tight * alt[i] * C_A;
+  if (cfg.micro) microOf(cfg).forEach((c, i) => { out[i + 1] += c; if (i < 2) out[i + 8] += c; }); // the listener's own microtuning
   out[10] = out[3] + sgn * 1200; out[11] = out[4] + sgn * 1200;
   return out;
 }
@@ -3571,7 +3622,7 @@ function noteOf(cfg, k, i) {
   const sgn = cfg.dir === 'desc' ? -1 : 1, f = parseFrame(cfg.frame);
   const D1 = f.o * 7 + f.L, Di = D1 + sgn * (i - 1);
   const nat = D => Math.floor(D / 7) * 1200 + NAT[mod(D, 7)];
-  const c = centsOf(Object.assign({}, cfg, { temper: 'pyth' }), k)[i];
+  const c = centsOf(Object.assign({}, cfg, { temper: 'pyth', micro: '' }), k)[i];
   const acc = Math.round((c - (nat(Di) - nat(D1))) / C_A);
   return { L: mod(Di, 7), o: Math.floor(Di / 7), acc };
 }
@@ -3671,13 +3722,21 @@ const READINGS = {
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 2, 'kitme']]
   ] },
-  Du14: { name: 'Dumbrill 2014', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
+  Du14: { name: 'Dumbrill 2014 (ARAM 26)', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
     [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'kablite'], [SH, 1, 'šaḫri'], [TI, 3, 'titimišarte'], ['@', null, 'uštamari']],
     [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
     [[E, 1, 'umbube'], [SS, 1, 'šaššate'], [R, 2, 'irbute'], [N, 1, 'nadqabli'], [TQ, 1, 'titar qabli'], [TI, 4, 'titimišarte']],
     [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'nadqabli'], [SH, 2, 'šaḫri']],
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 1, 'qablite'], [K, 2, 'kitme'], [Q, 2, 'qablite'], [K, 1, 'kitme']]
+  ] },
+  Du17: { name: 'Dumbrill 2014 onwards, maqamised (Gibson 2026, illus. 17)', short: 'Dumbrill maqamised', year: 2017, note: 'The terms and numerals printed over the staves in Gibson 2026, illus. 17. Against the score in ARAM 26 (2014): l. 5 ends with uštamari alone, played a b c with a pause; l. 7 has šaššate 2 irbute 3 … titimišarte 2; l. 10 reads kitme 2, qablite 3, kitme 1, qablite 4, kitme 4. In ll. 7 and 10 some held notes do not have the length of the numeral above them (šaššate 2 lasts three beats, titimišarte 2 four, kitme 4 two); they are played as the staff has them.', lines: [
+    [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'qablite'], [SH, 1, 'šaḫri'], ['@', null, 'uštamari']],
+    [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
+    [[E, 1, 'umbube'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [N, 1, 'natqabli'], [TQ, 1, 'titarqabli'], [TI, 2, 'titimisarte']],
+    [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'natqabli'], [SH, 2, 'šaḫri']],
+    [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
+    [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 4, 'kitme']]
   ] },
   T: { name: 'Thiel 1977', short: 'Thiel', year: 1977, note: 'Follows D&L; divides uš-ta-ma a-ri.', lines: variant(DL_LINES, { '0.5': { 2: 'uš-ta-ma a-ri' } }) },
   Kr: { name: 'Krispijn 2002', short: 'Krispijn', year: 2002, note: 'Follows D&L with Hurrian -e/-le endings.', lines: variant(DL_LINES, {
@@ -3689,7 +3748,7 @@ const READINGS = {
   Gi: { name: 'Gibson 2026', short: 'Gibson', year: 2026, note: 'D&L, rechecked on photographs: 4 may be 5 in ll. 8–10; l. 7 irbute 1[+x]; the last numeral is damaged.', lines: DL_LINES }
 };
 READINGS.Wu = { name: 'Wulstan 1971 (on Laroche)', short: 'Wulstan', year: 1971, note: 'Laroche 1968 as Wulstan transcribes it: he supplies [šaššate] for “X-X-te” in l. 6 and gives a note to tup-pu-nu in l. 7. The unread term in l. 5 gets no note.', lines: variant(READINGS.L.lines, { '1.3': [SS, 2, '[ša-aš-ša-te]'] }) };
-{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
+{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'Du17', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
 const LINE_NUMS = [5, 6, 7, 8, 9, 10];
 
 function parseNum(raw) { // → {v, d, alt}
@@ -3726,8 +3785,8 @@ const PRESETS = {
               blurb: 'Not a rendition: Koitabashi gives none (1996: 19–20; 1998: 378–79). After the Hebrew accents (teʿamim), each term names a melodic formula that starts on its first string and ends on its second, and the numeral counts how often the formula is repeated; he adds that one formula may go to each word. He does not say what lies between the first and last notes, so the page fills the formula by step (qablite 5–2 = g′ f′ e′ d′). Ascending scale, since he follows Kilmer, Crocker and Brown in taking nīd qabli for Lydian; the durations are the page’s.' },
   dumbrill: { name: 'Dumbrill', year: '1998/2005', cfg: { reading: 'Du', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill' },
               blurb: 'Descending “enneatonic” e″–d′. Primaries are falling five-note runs from the first string (qablite = a′ g′ f′ e′ d′; kitme reaches a c′ below the lyre), secondaries rising three-note runs; run notes are quavers, and the numeral holds the last note for two quavers per unit. uštamari is a falling scale from d″. Played from Plate 5 of the 2005 edition (the book first appeared in 1998), which differs from his own Fig. 5 in ll. 7 and 10.' },
-  dumbrill14: { name: 'Dumbrill', year: '2014', cfg: { reading: 'Du14', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
-              blurb: 'ARAM 26 (2014). The same rules, but every line now comes to 36 quavers: l. 5 ends titimišarte 3 and uštamari is no longer played, l. 7 and l. 10 are re-read. The printed version is diatonic; the maqām colouring (bayātī, ḥijāz) came from the musicians at his 2011 Damascus presentation and 2012 recording, and is not in the score.' },
+  dumbrill14: { name: 'Dumbrill', year: '2014 onwards, maqamised', cfg: { reading: 'Du17', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
+              blurb: 'The maqamised version: after playing his reading to maqām musicians in 2011, Dumbrill wrote their inflections into the score, in commas of 22.64 cents. The author of this page has seen it in a printed volume of 2014; Gibson dates its publication to 2017 and the work on it to 2005–2024. Entered note for note from Gibson 2026, illus. 17. The same string is bent differently from line to line (f stands plain, 1 comma, a semitone or 5 commas sharp), so no single tuning of the lyre gives this version. Its key does not explain the bare ♯ and ♭; they are played as 100 cents.' },
   monzo:    { name: 'Monzo', year: '2000', cfg: { reading: 'DL', dir: 'asc', frame: 'G2', mode: 'dyad', num: 'hold', use89: false, unit: 1 },
               blurb: 'Unpublished web reading. Dyads in bass clef (kablite = A + d), each held for the numeral’s number of crotchets.' },
   krispijn: { name: 'Krispijn', year: '2002', cfg: { reading: 'Kr', dir: 'desc', frame: 'E5', mode: 'dyad', num: 'repeat', use89: false, unit: 1 },
@@ -3738,7 +3797,7 @@ const PRESETS = {
               blurb: 'Tablature only: string numbers joined by ±, together or in turn; numerals left uninterpreted. Playback auditions each pair three ways (a, b, a + b).' }
 };
 const PRESET_ORDER = ['wulstan', 'kilmer', 'dg', 'vitale', 'cerny', 'west', 'koitabashi', 'hagel', 'dumbrill', 'monzo', 'krispijn', 'dumbrill14', 'gibson'];
-const DEFAULT_CFG = { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', path: 'direct', num: 'repeat', use89: false, double: false, tenAs: 0, finalHold: 0, skipUnread: false, lineGap: 0, tenRest: false, vitale: false, unit: 1, plusx: 1, four5: 4, final: 'r', temper: 'pyth', qual: 'octave', singles: false, pub: null, embDur: 0, ustRest: 0 };
+const DEFAULT_CFG = { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', path: 'direct', num: 'repeat', use89: false, double: false, tenAs: 0, finalHold: 0, skipUnread: false, lineGap: 0, tenRest: false, vitale: false, unit: 1, plusx: 1, four5: 4, final: 'r', temper: 'pyth', micro: '', qual: 'octave', singles: false, pub: null, embDur: 0, ustRest: 0 };
 
 /* ---------- realization ---------- */
 function DICHclsOf(a, b) { const d = Math.min(Math.abs(a - b), 7 - Math.abs(a - b)); return d === 3 ? 'p' : d === 2 ? 's' : 'n'; }
@@ -3879,13 +3938,13 @@ const PUB = {
     ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
     ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:4', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2']
   ] },
-  dumbrill14: { src: 'Dumbrill 2014, “Author’s interpretation of H6” (36/8 per line)', lines: [
-    ['a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'd4:.5 e4:.5 f4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'f4:.5 g4:.5 a4:1', 'a4:.5 b4:.5 c5:3', ''],
-    ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:3', 'e4:.5 f4:.5 g4:2'],
-    ['c5:.5 b4:.5 a4:.5 g4:.5 f4:1', 'e4:.5 f4:.5 g4:1', 'd4:.5 e4:.5 f4:2', 'b4:.5 a4:.5 g4:.5 f4:.5 e4:1', 'b4:.5 c5:.5 d5:1', 'a4:.5 b4:.5 c5:4'],
-    ['g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4:4', 'd4:.5 e4:.5 f4:1', 'b4:.5 a4:.5 g4:.5 f4:.5 e4:1', 'f4:.5 g4:.5 a4:2'],
-    ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
-    ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:1', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:2', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1']
+  dumbrill14: { src: 'Dumbrill 2014 onwards, “Oriental-style interpretation and maqamized modification”, in Gibson 2026, illus. 17', lines: [
+    ['a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'd4:.5 e4b3:.5 f4#:1', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'f4#:.5 g4:.5 a4:1', 'a4:.5 b4b3:.5 c5:4'],
+    ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4b1:1', 'f4#:.5 g4:.5 a4:2', 'e4b3:.5 f4#:.5 g4:2', 'd4:.5 e4b3:.5 f4#:3', 'e4b3:.5 f4#:.5 g4:2'],
+    ['c5:.5 b4#1:.5 a4b4:.5 g4:.5 f4#1:1', 'e4#2:.5 f4#1:.5 g4:3', 'd4:.5 e4:.5 f4#1:2', 'b4:.5 a4b:.5 g4:.5 f4#1:.5 e4#1:1', 'b4:.5 c5#1:.5 d5#1:2', 'a4#1:.5 b4#1:.5 c5#1:4'],
+    ['g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4#5:4', 'd4:.5 e4:.5 f4:1', 'b4:.5 a4b:.5 g4:.5 f4:.5 e4:1', 'f4:.5 g4#5:.5 a4:2'],
+    ['e4:.5 f4:.5 g4#5:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4:.5 g4#:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4#1:.5 g4#5:2', 'd4:.5 e4#1:.5 f4#1:4'],
+    ['g4#1:.5 f4#5:.5 e4b4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'g4#1:.5 f4#5:.5 e4b2:.5 d4#1:.5 c4#1:1', 'a4#1:.5 g4#1:.5 f4#:.5 e4b3:.5 d4:3', 'g4:.5 f4#:.5 e4b3:.5 d4:.5 c4:2']
   ] },
   /* Kilmer 1974, Figs 7–8: one dyad per syllable, the notation lines re-ordered under the four lyric lines */
   kilmer: { src: 'Kilmer 1974, Figs 7–8 (dyads, one per syllable)', order: [
@@ -3896,6 +3955,8 @@ const PUB = {
     { li: 0, slots: [4], count: 5, lab: 'closing · WE-WA-ḪA-NU-KU' }, { li: 0, slots: [4], count: 5, lab: 'closing · WE-WA-ḪA-NU-KU' }
   ] }
 };
+/* a note of a published score may carry an accidental: f4# e4b as usual (a semitone), f4#5 e4b3 = so many commas */
+function inflect(p) { const m = /^([a-g]\d)([#b])(\d?)$/.exec(p); return m ? { p: m[1], c: (m[2] === '#' ? 1 : -1) * (m[3] ? m[3] * COMMA : 100), acc: (m[2] === '#' ? '♯' : '♭') + m[3] } : { p, c: 0, acc: '' }; }
 function pitchD(p) { const m = /^([a-g])(\d)$/.exec(p); return m ? Number(m[2]) * 7 + 'cdefgab'.indexOf(m[1]) : null; }
 function stringOfPitch(cfg, p) { const f = parseFrame(cfg.frame), D1 = f.o * 7 + f.L, D = pitchD(p); return cfg.dir === 'desc' ? 1 + (D1 - D) : 1 + (D - D1); }
 function realizePub(cfg, pub) {
@@ -3907,7 +3968,7 @@ function realizePub(cfg, pub) {
       if (tok[0] === '!') { marks.push({ t, label: tok.slice(1).replace(/_/g, ' '), kind: 'voice' }); continue; }
       const [ps, ds] = tok.split(':'), d = ds.includes('/') ? ds.split('/').reduce((a, b) => a / b) : Number(ds);
       if (ps === 'r') ev.push({ t, d, s: [], kind: 'rest', u: u.idx });
-      else { const ss = ps.split('+').map(p => stringOfPitch(cfg, p)); ev.push({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }); }
+      else { const q = ps.split('+').map(inflect), ss = q.map(x => stringOfPitch(cfg, x.p)); ev.push(Object.assign({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }, q.some(x => x.c) ? { c: q.map(x => x.c), acc: q.map(x => x.acc) } : {})); }
       t += d;
     }
   };
@@ -3955,7 +4016,7 @@ const COLOPHON = [
   ['Krispijn 2002', '[an-nu]-ú za-am-ma-rum ša ni-id-kib-li za-l[u]-z[i …] šu ᴵam-mu-ra-bi']
 ];
 
-if (typeof module !== 'undefined') module.exports = { PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
+if (typeof module !== 'undefined') module.exports = { microOf, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
 
 </script>
 <script type="text/plain" id="J-zh-data">
@@ -3984,7 +4045,8 @@ const RD = {
   Ki: [null, 'RA 68，图 4。在 D&L 后来读作 ša-aḫ-ri 1 i-šar-te 的地方，她读 ˹ša/ši?-ni?˺（“重复”）。'],
   DG: [null, 'Laroche 1968，加上她的改读 em-bu-be（替代 tup-pu-nu）、第 5 行补出的 [ešgi]（= isqum，弦 1·3）、第 6 行补出的 [šaššate]，以及第 7 行两个残缺数字补作 [1]（见她 1984 年小册子图 9）。'],
   Du: ['Dumbrill 1998/2005（图版 5）', '他本人演绎所用的数字（1998 年著作 2005 年版的图版 5）。他的图 5 在第 7 行印作 šaššate 2 … titimišarte 2，第 10 行以 kitme 4 qablite 4 结束；图版则奏 šaššate 1 … titimišarte 4，并止于 kitme 2。uštamari 为一条下行音阶。'],
-  Du14: [null, 'ARAM 26（2014），“Author’s interpretation of H6”：每行 36 个八分音符。第 5 行以 titimišarte 3 结束，uštamari 只标出引子结束；第 10 行只有五个术语。'],
+  Du14: ['Dumbrill 2014（ARAM 26）', 'ARAM 26（2014），“Author’s interpretation of H6”：每行 36 个八分音符。第 5 行以 titimišarte 3 结束，uštamari 只标出引子结束；第 10 行只有五个术语。'],
+  Du17: ['Dumbrill 2014 年起，maqamised 版（Gibson 2026，图 17）', 'Gibson 2026 图 17 谱表上方印的术语和数字。与 ARAM 26（2014）的谱相比：第 5 行只以 uštamari 结束，奏 a b c，末音有延长号；第 7 行为 šaššate 2 irbute 3 … titimišarte 2；第 10 行为 kitme 2、qablite 3、kitme 1、qablite 4、kitme 4。第 7、10 行有几个长音与上方的数字不符（šaššate 2 奏三拍，titimišarte 2 奏四拍，kitme 4 奏两拍），这里照谱面演奏。'],
   T: [null, '从 D&L；把 uštamari 分作 uš-ta-ma a-ri。'],
   Kr: [null, '从 D&L，采用胡里语的 -e/-le 词尾。'],
   Gi: [null, 'D&L，并据照片复核：第 8–10 行的 4 或为 5；第 7 行 irbute 为 1[+x]；最后一个数字受损。']
@@ -4011,7 +4073,7 @@ window.intervalOf = function (cfg, k, a, b) { const r = _iv(cfg, k, a, b); if (I
 set(PUB.wulstan, 'src', 'Wulstan 1971 的 h.6 转谱（八分音符；Laroche 文本）');
 set(PUB.vitale, 'src', 'Vitale 1982，表 XIV（第 5、10 行为 2/4 拍，其余为 3/4 拍）');
 set(PUB.dumbrill, 'src', 'Dumbrill 2005，图版 5（其 1998 年著作的第二版）');
-set(PUB.dumbrill14, 'src', 'Dumbrill 2014，“Author’s interpretation of H6”（每行 36/8）');
+set(PUB.dumbrill14, 'src', 'Dumbrill 2014 年起，“Oriental-style interpretation and maqamized modification”，见 Gibson 2026，图 17');
 set(PUB.kilmer, 'src', 'Kilmer 1974，图 7–8（二音和弦，一个音节一个）');
 PUB.vitale.lines[0][4] = PUB.vitale.lines[0][4].replace('!voice_enters', '!人声进入');
 PUB.wulstan.lines[0][4] = PUB.wulstan.lines[0][4].replace('!10_?', '!10_？');
@@ -4029,7 +4091,7 @@ const BL = {
   monzo: '未正式发表的网络读法。低音谱号上的二音和弦（kablite = A + d），每个按数字延长若干个四分音符。',
   krispijn: '降序音阶上的二音和弦重复，uštamari 取 Kümmel 的解释“不唱”。他倾向于认为人声唱的是每个和弦的上方音（Hagel 2005，注 14）。Gibson 说他的音高框架是降序的 A 多利亚；可自行移调。',
   hagel: 'Hagel 自己的演绎：他网站 Music of the Ancient Near East（奥地利科学院）上的 MIDI 文件，每个文件都标有“Copyright Stefan Hagel 1998”，所在网页标注 2006 年。他说这些“by no means intended to represent a reconstruction”（绝非意在代表一种重构），但“can, perhaps, give an idea of the ‘harmonic’ progression”（或许能让人对“和声”进行有点概念）。h.6 他用 D&L 的文本：降序音阶，每对弦作为二音和弦同时发声，弦 1、2 总在低八度由弦 8、9 重叠，数字是时值。读作 10 的那个符号延长七个单位（h.8 上也是如此），uštamari 不发声，最后一个 qablite 延长六个单位。引擎生成的版本与他的 h.6 文件逐个二音和弦完全一致；残片他依据 Laroche 的文本（见附录 B）。2005 年的文章提供的是理论，而不是第二个版本：建立在两个纯律三和弦上的纯律调弦，他的文件用的是其中 c 与 f 成纯五度的那一种（其余几种见“细调”）；数字是重复还是时值，10 是吟诵音还是延长记号，并认为数字的分布不利于时值说；以及 ašḫuwe 表示把 f 升为 f♯，而他的文件并没有这样处理（附录 B 中可选）。',
-  dumbrill14: 'ARAM 26（2014）。规则相同，但现在每行都是 36 个八分音符：第 5 行以 titimišarte 3 结束，uštamari 不再演奏，第 7、10 行重新读过。印出来的谱是全音阶的；maqām 的色彩（bayātī、ḥijāz）来自他 2011 年大马士革首演和 2012 年录音时的乐手，谱面上并没有。',
+  dumbrill14: 'maqamised（maqām 化）的版本：Dumbrill 2011 年把自己的读法奏给 maqām 乐手听，后来把他们的音高变化以 22.64 音分的音差（comma）写进谱里；本页作者在 2014 年的印本里见过这一版；Gibson 说发表于 2017 年，图注则作 2005–2024。这里照 Gibson 2026 图 17 逐音录入。同一根弦在各行里弯得不一样（f 有时是本位，有时升 1 个音差、一个半音或 5 个音差），所以没有哪一种调弦能单独奏出这一版。谱上的凡例没有解释不带数字的 ♯ 和 ♭，这里按 100 音分处理。',
   koitabashi: '不是演奏版本：Koitabashi 没有给出演奏版本（1996：19–20；1998：378–79）。依照希伯来圣经的诵读重音符号（teʿamim）类推，每个术语指一个旋律型，从它的第一根弦开始，到第二根弦结束；数字表示这个旋律型重复几次；他还提出，或许每个词配一个旋律型。起音与终音之间是什么，他没有说，所以本页用级进把旋律型填满（qablite 5–2 = g′ f′ e′ d′）。用升序音阶，因为他依从 Kilmer、Crocker 与 Brown，把 nīd qabli 当作吕底亚；时值是本页设定的。',
   gibson: '只给弦号谱：弦号以 ± 相连，同时或先后弹；数字不作解释。播放时每对弦试听三种方式（a、b、a + b）。'
 };
@@ -4177,7 +4239,7 @@ const AU = {
     if (!S.sound) return null;
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-    const ctx = this.ctx = new C();
+    let ctx; try { ctx = new C({ latencyHint: 0.1, sampleRate: 32000 }); } catch (e) { ctx = new C(); } this.ctx = ctx; // nothing here lies above 7 kHz, and a lower rate saves a third of the work
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25; comp.connect(ctx.destination);
     const master = ctx.createGain(); master.gain.value = 0.62;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55;
@@ -4194,7 +4256,7 @@ const AU = {
     return b;
   },
   ks(freq) {
-    const ctx = this.ctx, sr = ctx.sampleRate, N = Math.max(4, Math.round(sr / freq - 0.5));
+    const ctx = this.ctx, sr = 48000, N = Math.max(4, Math.round(sr / freq - 0.5)); // the string itself is made at this rate everywhere, so that it sounds the same everywhere
     const hit = this.cache.get(N); if (hit) return hit;
     const f0 = sr / (N + 0.5);
     const T60 = Math.max(1.0, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * 0.55));
@@ -4223,7 +4285,8 @@ const AU = {
     src.connect(g); node.connect(this.out);
     src.start(when); this.live.add(src); src.onended = () => this.live.delete(src);
   },
-  stopAll() { for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
+  more: 0,
+  stopAll() { clearTimeout(this.more); for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
 };
 const now = () => (AU.ctx ? AU.ctx.currentTime : 0);
 
@@ -4336,11 +4399,11 @@ function bindLyre(svg) {
 }
 
 /* ---------------- animation loop ---------------- */
-let raf = 0;
+let raf = 0, drawn = 0;
 function kick() { if (!raf) raf = requestAnimationFrame(loop); }
 function loop() {
   raf = 0; let busy = false;
-  const t = performance.now();
+  const t = performance.now(); if (t - drawn < 30) { kick(); return; } drawn = t; // thirty pictures a second are enough, and leave more time for the sound
   if (pendingVis.length) {
     busy = true;
     pendingVis = pendingVis.filter(p => { if (t >= p.at) { VIB.set(p.s, { t0: t, amp: p.amp }); return false; } return true; });
@@ -4349,7 +4412,7 @@ function loop() {
     busy = true;
     const age = (t - v.t0) / 1000, x = LY.xs[s], yt = yokeY(x) + 7, mid = (yt + LY.bridge) / 2;
     const el = $('#lyS' + s);
-    if (age > 1.5) { VIB.delete(s); el.setAttribute('d', `M${x} ${yt} L${x} ${LY.bridge}`); el.classList.remove('hot'); continue; }
+    if (age > 1) { VIB.delete(s); el.setAttribute('d', `M${x} ${yt} L${x} ${LY.bridge}`); el.classList.remove('hot'); continue; }
     const off = v.amp * 7 * Math.exp(-age * 3.1) * Math.sin(age * 2 * Math.PI * (11 + s * 0.7));
     el.setAttribute('d', `M${x} ${yt} Q${x + off} ${mid} ${x} ${LY.bridge}`);
     el.classList.toggle('hot', age < 0.35);
@@ -4372,8 +4435,24 @@ function renderBench() {
   const unc = unclearOf(S.k), occ = occurrences({ reading: 'DL' })[unc];
   $('#benchFoot').innerHTML = `<span class="chip carn">不清楚：${esc(DICH[unc].akk)} ${DICH[unc].pair.join('·')}</span><span class="chip">${occ ? `h.6 中用了 ${occ.n} 次` : 'h.6 中从未使用'}</span>${S.k !== 0 ? `<button class="btn small" id="benchReset" type="button">回到 nīd qablim</button>` : `<span class="chip gold">题记所说的调律</span>`}`;
   const rb = $('#benchReset'); if (rb) rb.onclick = () => setK(0, { strum: true });
-  updateLyreLabels();
+  updateLyreLabels(); renderMicro();
 }
+/* microtuning: a slider for each of the seven strings; 8 and 9 go with 1 and 2. The notes of the reading stay as they are. */
+const MICRO_SETS = [['', '填入……'], ['0,0,0,0,0,0,0', '不微调'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised 第 5 行：e、b 降 3 个音差，f 升'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised 第 9 行：g 升 5 个音差']];
+const cTxt = c => `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}¢`;
+function renderMicro() {
+  const m = microOf(S.cfg), any = m.some(x => x);
+  $('#microSum').textContent = any ? `微调：${m.map((c, i) => c ? `${i + 1} ${cTxt(c)}` : '').filter(Boolean).join('，')}` : '微调';
+  $('#microGrid').innerHTML = m.map((c, i) => `<label><span>${i + 1}${i < 2 ? ' · ' + (i + 8) : ''}</span><b>${esc(noteName(S.cfg, S.k, i + 1))}</b><input type="range" min="-120" max="120" step="1" value="${c}" data-i="${i}" aria-label="弦 ${i + 1}，音分"><output>${cTxt(c)}</output></label>`).join('');
+  $('#microSet').innerHTML = MICRO_SETS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+}
+function setMicro(a, live) { // keeps the notes, a published score included
+  S.cfg.micro = a.some(x => x) ? a.join(',') : ''; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg); recompute();
+  if (live) return; renderBench(); renderScore();
+}
+$('#microGrid').addEventListener('input', ev => { const i = +ev.target.dataset.i, a = microOf(S.cfg); let v = +ev.target.value; if (Math.abs(v) < 4) v = 0; a[i] = v; ev.target.nextElementSibling.textContent = cTxt(v); setMicro(a, true); });
+$('#microGrid').addEventListener('change', ev => { const i = +ev.target.dataset.i; setMicro(microOf(S.cfg)); pluckString(i + 1); const e = $(`#microGrid [data-i="${i}"]`); if (e) e.focus(); });
+$('#microSet').onchange = () => { const v = $('#microSet').value; if (v) { stopPlayback(); setMicro(v.split(',').map(Number)); if (AU.ctx) [1, 2, 3, 4, 5, 6, 7].forEach((s, j) => { AU.pluck(curFreqs()[s], AU.ctx.currentTime + .05 + j * .16, .7, s); vibrateAt(s, AU.ctx.currentTime + .05 + j * .16, .7); }); } };
 function parseFrameUI(fr) { return { L: 'CDEFGAB'.indexOf(fr[0]), o: parseInt(fr.slice(1), 10) }; }
 $('#soundBtn').onclick = () => {
   S.sound = !S.sound; LS.set('sound', S.sound);
@@ -4480,6 +4559,8 @@ function summaryChips(cfg) {
   if (c.use89) out.push(`<span class="chip">弦 8–9</span>`);
   if (c.double) out.push(`<span class="chip">八度重叠</span>`);
   if (c.temper && c.temper !== 'pyth') out.push(`<span class="chip carn">纯律（Hagel）</span>`);
+  if (c.pub && PUB[c.pub] && /[#b]\d/.test(JSON.stringify(PUB[c.pub].lines || ''))) out.push(`<span class="chip carn">照谱面以音差弯音</span>`);
+  if (c.micro && microOf(c).some(x => x)) out.push(`<span class="chip carn">弦已微调</span>`);
   if (c.tenRest) out.push(`<span class="chip">10 = 停顿</span>`);
   if (c.tenAs) out.push(`<span class="chip">10 = ${c.tenAs} 个单位</span>`);
   if (c.vitale) out.push(`<span class="chip">二拍子框架</span>`);
@@ -4628,10 +4709,11 @@ function renderRoll() {
     const x = e.t * ppb + 1, w = Math.max(3, e.d * ppb - 2);
     const ys = e.s.filter(s => s >= lo && s <= hi).map(y);
     if (e.s.length > 1 && ys.length > 1) h += `<line class="r-stem" x1="${x + 1}" x2="${x + 1}" y1="${Math.min(...ys) + ROW / 2}" y2="${Math.max(...ys) + ROW / 2}"/>`;
-    ys.forEach(yy => { h += `<rect class="r-${e.kind}" x="${x}" y="${yy + 3}" width="${w}" height="${ROW - 6}" rx="2"/>`; });
+    e.s.forEach((s, j) => { if (s < lo || s > hi) return; const c = e.c ? e.c[j] : 0, yy = y(s) - c / 200 * ROW * .8; // an inflected note stands a little higher or lower
+      h += `<rect class="r-${e.kind}${c ? ' bent' : ''}" x="${x}" y="${yy + 3}" width="${w}" height="${ROW - 6}" rx="2"/>`; if (c) h += `<text class="r-acc" x="${x + 1}" y="${yy + (c > 0 ? 1 : ROW + 4)}" pointer-events="none">${e.acc[j]}</text>`; });
   }
   for (const m of R.marks) { const x = m.t * ppb; h += `<line class="r-mark" x1="${x}" x2="${x}" y1="${TOP - 4}" y2="${H}"/><text class="r-mark-t" x="${x + 4}" y="${H - 4}">${esc(m.label)}</text>`; }
-  h += `<line class="r-ph" id="ph" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>`;
+  const phe = $('#ph'); phe.style.height = H + 'px'; phe.style.visibility = 'hidden';
   const svg = $('#roll'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
   svg.querySelectorAll('rect[data-u]').forEach(r => r.onclick = () => { const i = +r.dataset.u; inspect(i); play({ unit: i }); });
   let lh = ''; order.forEach((s, i) => { const yy = TOP + i * ROW + ROW / 2 + 4; const v = s < 1 || s > 9; lh += `<text class="r-slab${v ? ' virt' : ''}" x="${s > 9 || s < 0 ? 3 : 8}" y="${yy}">${v ? '·' : s}</text><text class="r-snote${v ? ' virt' : ''}" x="24" y="${yy}">${esc(noteName(cfg, S.k, s))}</text>`; });
@@ -4682,12 +4764,19 @@ const VEL = { dyad: 0.55, note: 0.78, emb: 0.55, drone: 0.32, aud: 0.65 };
 function schedule(evs, t0, cfg, k) {
   const ctx = AU.ensure(); const spb = 60 / S.bpm; const start = (ctx ? ctx.currentTime : 0) + 0.12; const fr = freqs(cfg, k, 0);
   if (!ctx) return { start, spb, ctx };
+  const notes = [];
   for (const e of evs) {
     if (e.kind === 'rest') continue;
     const when = start + (e.t - t0) * spb;
-    e.s.forEach((s, j) => { const w = when + j * 0.013; let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); AU.pluck(f, w, VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), Math.max(1, Math.min(s, 9))); vibrateAt(s, w, e.kind === 'drone' ? 0.4 : 0.75); });
+    e.s.forEach((s, j) => { let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); if (e.c) f *= Math.pow(2, e.c[j] / 1200); notes.push({ f, w: when + j * 0.013, v: VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), s, q: e.kind === 'drone' ? 0.4 : 0.75 }); });
   }
-  return { start, spb, ctx };
+  notes.sort((a, b) => a.w - b.w); let i = 0; clearTimeout(AU.more);
+  const feed = () => { // the strings are handed over shortly before they sound: a whole piece at once would keep hundreds of idle nodes busy
+    const till = ctx.currentTime + (document.hidden ? 3 : 1.2);
+    for (; i < notes.length && notes[i].w <= till; i++) { const n = notes[i]; AU.pluck(n.f, n.w, n.v, Math.max(1, Math.min(n.s, 9))); vibrateAt(n.s, n.w, n.q); }
+    if (i < notes.length) AU.more = setTimeout(feed, 200);
+  };
+  feed(); return { start, spb, ctx };
 }
 function play(range) {
   stopPlayback();
@@ -4698,7 +4787,7 @@ function play(range) {
   const { start, spb, ctx } = schedule(evs, t0, S.cfg, S.k);
   if (!ctx) { $('#benchInfo').textContent = S.sound ? '这个浏览器不支持 Web Audio；弦轴图仍会显示演绎结果。' : '声音已关闭，可在里拉琴上方打开。'; return; }
   S.playing = { kind: 'score', start, spb, t0, t1, unitOnly: range && (range.unit != null || range.line != null) };
-  $('#ph') && $('#ph').setAttribute('visibility', 'visible');
+  $('#ph').style.visibility = 'visible';
   updatePlayBtn(); kick();
 }
 function stopPlayback() {
@@ -4707,7 +4796,7 @@ function stopPlayback() {
   if (cycleTimer.length) { cycleTimer.forEach(clearTimeout); cycleTimer = []; }
   if (cycling) { cycling = false; $('#cycleBtn').textContent = '播放整个循环'; }
   document.querySelectorAll('.tile.now').forEach(t => t.classList.remove('now'));
-  const ph = $('#ph'); if (ph) ph.setAttribute('visibility', 'hidden');
+  $('#ph').style.visibility = 'hidden';
   document.querySelectorAll('.mph').forEach(l => l.setAttribute('visibility', 'hidden'));
   if (was) updatePlayBtn();
 }
@@ -4718,7 +4807,7 @@ function tickPlayback() {
   if (beat > P.t1 + 0.6) { stopPlayback(); return; }
   if (P.kind === 'score') {
     const ph = $('#ph');
-    if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.setAttribute('x1', x); ph.setAttribute('x2', x); ph.setAttribute('visibility', 'visible'); const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
+    if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.style.transform = `translateX(${x}px)`; ph.style.visibility = 'visible'; const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
     const ev = S.real.events; let lo2 = 0, hi2 = ev.length - 1, hit = -1; while (lo2 <= hi2) { const m = (lo2 + hi2) >> 1; if (ev[m].t <= beat) { hit = m; lo2 = m + 1; } else hi2 = m - 1; }
     const id = hit >= 0 && beat < ev[hit].t + ev[hit].d + 1e-9 ? ev[hit].u : -1;
     if (P.cur !== id) { P.cur = id; document.querySelectorAll('.tile').forEach(t => t.classList.toggle('now', +t.dataset.u === id)); }
@@ -5069,7 +5158,7 @@ function renderNotModelled() {
     <div class="card"><h3>Hagel：一个演绎版本和一篇文章</h3><p>Hagel 只做过一个胡里歌曲的演绎版本：他网站 <a href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener">Music of the Ancient Near East</a> 上 h.6 和十六块残片的 MIDI 文件，每个文件都标有“Copyright Stefan Hagel 1998”，所在网页标注 2006 年。它们是纯律中的二音和弦，最高的两根弦在低八度重叠，数字作为时值；h.6 用 D&amp;L 的文本，残片用 Laroche 的文本。他说这些“by no means intended to represent a reconstruction”（绝非意在代表一种重构），只是“an idea of the ‘harmonic’ progression”（对“和声”进行的一点概念），因为人声的音“cannot unambiguously be deduced”（无法明确推出）。2005 年的文章明说其目的“is not to put forth another hypothetical rendition”（不是再提出一种假设性的演奏版本），给出的是理论：<i>nīd qablim</i> 往下读是多利亚；一种建立在两个纯律三和弦（e–g–b、d–f–a）上的纯律调弦，由一个纯律的 <i>titur qablītim</i> 相连，c 或与 g 成纯律，或与 f 成纯律（他的文件即如此），或取两者之间；数字是重复还是时值，10 是吟诵音还是延长记号（他的文件把它延长七个单位），并认为数字的分布不利于时值说；在残片中，<i>ašḫuwe</i> 表示把 f 升为 f♯，而他的文件没有这样处理。Hagel 预设演奏的是他的文件；文章提出的其他方案都放在设置里：“细调”“数字表示”，以及附录 B 中的修饰词选项。</p></div>
     <div class="card"><h3>Koitabashi 1996/1998：旋律型与次数</h3><p>Koitabashi（小板橋又久）列出六个难题（术语指什么、数字表示什么、<i>uštamari</i> 是什么意思、重复的音节是不是叠句、双线上那两对小楔形是什么、歌词怎样配到音上），并回答了其中四个。这些小楔形并非 h.6 独有：Laroche（1968：462 注 3）说，双线开头处（有时中途也有）标着一个双重的斜楔，h.3、h.10、h.20、h.23 和 h.28 上也都有。每个术语是一个旋律型，以它的起音和终音来标识，就像希伯来圣经的诵读重音符号（teʿamim）唤起固定的旋律型一样；数字是重复的次数；或许一个词配一个旋律型；重复的音节是帮助阅读的记号，类似圣咏记谱中的导音符（custos，<i>guidon</i>）。“Koitabashi”预设采用前两个回答，并以级进填满每个旋律型——这一点他并未说明。</p></div>
     <div class="card"><h3>本页未建模的</h3><p><b>Güterbock 1970</b> 辨认出这些术语，并用两种计数法去配音节，都没有结果。<b>Thiel 1977–78</b> 研究了文本和结构，但没有转谱。<b>Halperin 1992</b> 和 <b>Rahn 2011</b> 分析的是调律和全部材料，而不是提出某一份乐谱。</p></div>
-    <div class="card"><h3>乐谱之外的版本</h3><p>Kilmer 的演奏版（<i>Sounds from Silence</i>，1976）和 Krispijn 的三段歌词，都依赖于如何配词。Dumbrill 的 maqām 版本，2011 年在大马士革歌剧院首演，2012 年在比布鲁斯录音，出自那些“felt the need to emphasize certain pitches”（觉得需要强调某些音）、谈到 <i>bayātī</i> 和 <i>ḥijāz</i> 的乐手（Dumbrill 2014，334）。本页录入的是他 2014 年印出的乐谱，是纯粹的自然音阶；那些音高变化属于演出，记谱和调弦文献中都没有依据。</p></div>
+    <div class="card"><h3>乐谱之外的版本</h3><p>Kilmer 的演奏版（<i>Sounds from Silence</i>，1976）和 Krispijn 的三段歌词，都依赖于如何配词。Dumbrill 的 maqām 版本，2011 年在大马士革歌剧院首演，2012 年在比布鲁斯录音，出自那些“felt the need to emphasize certain pitches”（觉得需要强调某些音）、谈到 <i>bayātī</i> 和 <i>ḥijāz</i> 的乐手（Dumbrill 2014，334）。<i>ARAM</i> 上的乐谱是纯粹的自然音阶；后来他把这些音高变化也以音差写进了谱里。本页作者在 2014 年的印本里见过这一版，Gibson 2026 则说发表于 2017 年；这里据 Gibson 图 17 录入。记谱和调弦文献中都没有依据。</p></div>
     <div class="card"><h3>批评</h3><p><b>Bayer 2014</b>：每位提出者都“brought to the task his own current theory-of-Mesopotamian-music”（带着自己当时的美索不达米亚音乐理论来做这件事），问题并没有解决。<b>Gibson 2026</b> 认为五线谱本身就把问题提前定死了，主张用弦号谱作为中立的一层：也就是本页的方块。</p></div>`;
 }
 
@@ -5134,7 +5223,7 @@ const BIB = {
     'Rahn, J. 2011. “The Hurrian Pieces, ca. 1350 BCE: Part One.” <i>AAWM</i> 1: 93–151.',
     'Bayer, B. 2014. “The Mesopotamian Theory of Music and the Ugarit Notation: A Reexamination.” In <i>Music in Antiquity</i>, 15–91.',
     'Campbell, D. 2016. “Observations on the Lyrical Structure of Hurrian Songs.” <i>Res Antiquae</i> 13: 59–80.',
-    'Gibson, D. L. 2026. “Rethinking Ancient Music Interpretation through Hurrian Hymn H6: A Tablaturization.” <i>Early Music</i>, advance article. <a href="https://academic.oup.com/em/advance-article/doi/10.1093/em/caaf042/8442961" target="_blank" rel="noopener">doi:10.1093/em/caaf042</a>.'
+    'Gibson, D. L. 2026. “Rethinking Ancient Music Interpretation through Hurrian Hymn H6: A Tablaturization.” <i>Early Music</i> 53/3: 284–314. Illus. 17 (p. 303) prints Dumbrill’s maqām version. <a href="https://academic.oup.com/em/advance-article/doi/10.1093/em/caaf042/8442961" target="_blank" rel="noopener">doi:10.1093/em/caaf042</a>.'
   ]
 };
 function renderSources() {

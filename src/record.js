@@ -19,19 +19,19 @@ const Rec = (() => {
   /* ---------- items and frames ---------- */
   const item = ev => ev.k === 'start' ? 'LD'[ev.t] : ev.k === 'roll' ? (Array.isArray(ev.f) && ev.f.length === 2 ? ev.f.join('+') : String(ev.v))
     : ev.k === 'ox' ? '>' + (ev.v || 0) : ev.k === 'pass' ? '-' : ev.i + '.' + ev.to;
-  const good = r => Array.isArray(r) && r.length > 0 && r.length < 30000 && /^[LD]$/.test(r[0]) && r.every(q => typeof q === 'string' && q.length < 6);
+  const good = r => Array.isArray(r) && r.length > 0 && r.length < 60000 && /^[LD]$/.test(r[0]) && r.every(q => typeof q === 'string' && q.length < 6);
   /* everything that may come next */
   function options(s) {
     const o = E.rules(s).o;
     if (s.ph === 'over') return [];
     if (s.ph === 'roll') {
-      if (s.g === 'ur') return o.dice === '3' ? ['1', '2', '3', '4'] : ['0', '1', '2', '3', '4'];
+      if (s.g === 'ur') return o.dice === 'bell' ? ['0', '1', '4', '5'] : o.dice === '3' ? ['1', '2', '3', '4'] : ['0', '1', '2', '3', '4'];
       return o.dice === 'ox' ? ['1', '2', '3', '4'] : [1, 2, 3, 5].flatMap(a => [1, 2, 3, 5].map(b => a + '+' + b));
     }
     const m = E.moves(s, s.d).map(m => m.i + '.' + m.to);
     return [...m, ...(s.ph === 'ox' ? ['>' + E.OX[s.raw], '>' + (o.oxno === 'keep' ? s.raw : 0)] : []), ...(m.length ? [] : ['-'])];
   }
-  const DICE = { 4: [[0, 0, 0, 0], [0, 1, 0, 0], [1, 0, 1, 0], [1, 1, 0, 1], [1, 1, 1, 1]], 3: [, [0, 1, 0], [1, 0, 1], [1, 1, 1], [0, 0, 0]] }; // one way for each throw to lie
+  const DICE = { 4: [[0, 0, 0, 0], [0, 1, 0, 0], [1, 0, 1, 0], [1, 1, 0, 1], [1, 1, 1, 1]], 3: [, [0, 1, 0], [1, 0, 1], [1, 1, 1], [0, 0, 0]], bell: [[1, 0, 1], [0, 1, 0], , , [1, 1, 1], [0, 0, 0]] }; // one way for each throw to lie
   function step(s, q) {
     if (!options(s).includes(q)) fail('move', { item: q });
     const t = s.t;
@@ -116,7 +116,7 @@ const Rec = (() => {
       } catch (e) { fail(e.why || 'move', at); }
     }
     const d = /^(\d{4})[.\-/](\d\d?)[.\-/](\d\d?)$/.exec(tags.date || ''), n = [tags.light || '', tags.dark || ''].map(q => q.slice(0, 40)), cs = /^Computer, strength ([123])$/.exec(n[1]);
-    const kind = cs ? +cs[1] : n[0] === 'Host' || n[1] === 'Guest' ? 4 : 0, day = d ? dayOf(+d[1], +d[2], +d[3]) : 0, x = { g, o, r, kind, day: day > 0 && day < 36525 ? day : 0, names: ['', ''], notes };
+    const kind = cs ? +cs[1] : n[0] === 'Host' || n[1] === 'Guest' ? 4 : 0, day = d ? dayOf(+d[1], +d[2], +d[3]) : 0, x = { g, o, r, kind, day: day > 0 && day < NEW ? day : 0, names: ['', ''], notes };
     x.names = n.map((q, t) => q === player(x, t) ? '' : q);
     return x;
   }
@@ -124,11 +124,16 @@ const Rec = (() => {
   /* ---------- as a short code, for links and for the list in the browser ----------
      Each item is written as its place among the things that were possible at that moment. A forced move costs nothing,
      and a whole game fits into about a hundred characters. One function serves both ways: io(n, v) writes v, one of n
-     possibilities, or reads it. */
+     possibilities, or reads it. Links from version 1.2 stay valid: the lists of choices are written with the length they
+     had then, and only a game that uses a newer choice says so, by the last possible day, and then lists its choices anew. */
+  const THEN = { ur: { route: 2, dice: 2 }, bm: {} }, NEW = 36524;
   function walk(io, x) {
     const g = ['ur', 'bm'][io(2, x && +(x.g === 'bm'))], raw = {};
-    for (const k in E.OPTS[g]) raw[k] = E.OPTS[g][k][io(E.OPTS[g][k].length, x && E.OPTS[g][k].indexOf(x.o[k]))];
-    const kind = io(5, x && x.kind), day = io(36525, x && x.day), dark = io(2, x && +(x.r[0] === 'D')), n = io(65536, x && x.r.length - 1), o = E.norm(g, raw), r = [dark ? 'D' : 'L'];
+    const L = E.OPTS[g], len = k => THEN[g][k] || L[k].length, at = k => L[k].indexOf(x.o[k]), later = x && Object.keys(L).some(k => at(k) >= len(k));
+    for (const k in L) raw[k] = L[k][io(len(k), x && (later ? 0 : at(k)))];
+    const kind = io(5, x && x.kind); let day = io(36525, x && (later ? NEW : x.day));
+    if (day === NEW) { for (const k in L) { raw[k] = L[k][io(16, x && at(k))]; if (raw[k] === undefined) fail('code'); } day = io(36525, x && x.day); }
+    const dark = io(2, x && +(x.r[0] === 'D')), n = io(65536, x && x.r.length - 1), o = E.norm(g, raw), r = [dark ? 'D' : 'L'];
     let s = E.start(g, dark, o);
     for (let j = 1; j <= n; j++) { const a = options(s); if (!a.length) fail('code'); const q = a[io(a.length, x && a.indexOf(x.r[j]))]; r.push(q); s = step(s, q).s; }
     return { g, o, r, kind, day, names: ['', ''] };

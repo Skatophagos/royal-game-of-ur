@@ -18,9 +18,22 @@ Deutsch und 中文 stehen am Ende dieser Datei.
 - **Three ways to play.** Against the computer (three strengths), two people at one screen, or online in rooms with a pairing code and an optional password.
 - **A lesson for beginners.** Each game is taught by playing a short one, one action at a time.
 - **Game records.** Every finished game is written down and can be replayed, saved as text, passed on as a link and read back in. The [notation](#the-notation) is new and made for these two games. For fun, a record can also be written in cuneiform and drawn as a clay tablet.
-- **Background music.** The Hurrian hymn h.6 from Ugarit on a synthesised harp, after any of thirteen scholars' readings: once, repeated, or all readings in turn, with tempo and a human touch to set. The whole [workbench for the hymn](https://github.com/Skatophagos/Hurrian-6) opens inside the panel. Or your own audio files, which stay in the browser.
+- **Background music.** The Hurrian hymn h.6 from Ugarit on a synthesised harp, after any of thirteen published readings, one of them (Dumbrill 2014 onwards, maqamised) with its notes bent by commas: once, repeated, or all readings in turn, with tempo and a human touch to set. The whole [workbench for the hymn](https://github.com/Skatophagos/Hurrian-6) opens inside the panel. Or your own audio files, which stay in the browser.
 - **The tablet.** Photographs, transliteration, a new translation into three languages, notes on where the editions differ, and eight open questions.
-- **Assumptions you can change.** The tablet covers how the pieces enter and what the rosettes bring. It is silent on the route, captures and winning. Fourteen such points can be switched, each labelled with who proposed it, and played through. Online, both players see what a room has changed before the first move, and the guest has to agree.
+- **Assumptions you can change.** The tablet covers how the pieces enter and what the rosettes bring. It is silent on the route, captures and winning. Fourteen such points can be switched, each labelled with who proposed it, and played through. The board from Ur has six [routes](#routes) to choose from. Online, both players see what a room has changed before the first move, and the guest has to agree.
+
+### Routes
+
+| Route | Squares | Proposed by |
+|---|---|---|
+| `bell` (default) | 14 | Bell 1979; Finkel 2007 |
+| `masters` | 16 | Masters, *Online Guide to Traditional Games* |
+| `skiriuk` | 23 | Skiriuk (route only) |
+| `botermans` | 20 | Botermans et al. 1987, after Bell 1969 and Grunfeld; from Soubeyrand's drawing |
+| `murray` | 27, home along one's own edge | Murray 1952: 20–21, as Masters reports it |
+| `murray2` | 27, home along the opponent's edge | Murray 1952: 20–21, as in the RoyalUr library |
+
+Murray's book was not at hand, and the later accounts disagree about his last four squares, so both versions are offered. If you can look at the page, please open an issue. On the last four routes pieces come back along the middle row, turned over. These routes, and the dice worth 0, 1, 4 and 5, need version 1.3.0 on both sides of an online game.
 
 ## Using it
 
@@ -62,7 +75,7 @@ A record is a plain text file: a few lines about the game, then the turns, Light
 
 | Written | Meaning |
 |---|---|
-| `3:4-7` | throw 3, from house 4 to house 7, counted along that side's own route |
+| `3:4-7` | throw 3, from house 4 to house 7, counted along that side's own route. On a route that passes a square twice the square has two numbers, so the notation says which way a piece is going |
 | `2:0-2` | 0 is the hand: a piece enters |
 | `2:2-4*` | the star is a rosette; on the Ur board the extra throw follows in the same cell |
 | `3:4x7` | an opposing piece is knocked off |

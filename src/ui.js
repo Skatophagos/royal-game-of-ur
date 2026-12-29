@@ -49,8 +49,14 @@ function house(g, side, p) { // centre of a house, side 0 = nearest the viewer
   const q = E.rules(G.s).path[p - 1]; // the route depends on the assumptions in play
   return q ? [q[0] * 100 + 50, (side ? 2 - q[1] : q[1]) * 100 + 50] : [0, 0];
 }
-function handSpot(g, side, i) { return g === 'ur' ? [32 + i * 74, side ? -84 : 384] : [474 + i * 92, side ? 14 : 286]; }
-function homeSpot(g, side, k) { return g === 'ur' ? [770 - k * 30, side ? -84 : 384] : [1172 - k * 46, side ? 14 : 286]; }
+/* beside the board: on the left the pieces that wait, close together, and well away from them those that are home */
+function handSpot(g, side, i) { // the seven pieces are all alike and move up; the birds keep their places
+  if (g === 'bm') return [474 + i * 76, side ? 14 : 286];
+  const k = G.s.p[side ? 1 - viewer() : viewer()].filter((p, j) => !p && j < i).length; return [32 + k * 42, side ? -84 : 384];
+}
+function homeSpot(g, side, k) { return g === 'ur' ? [770 - k * 30, side ? -84 : 384] : [1172 - k * 40, side ? 14 : 286]; }
+const trays = (g, side) => g === 'ur' ? [[-12, side ? -126 : 342, 342, 84], [544, side ? -126 : 342, 268, 84]] : [[430, side ? -34 : 238, 396, 96], [966, side ? -34 : 238, 254, 96]];
+const lit = (g, side, cls) => trays(g, side).map(q => { const [x, y] = P(q[0], q[1]), [w, h] = P(q[2], q[3]); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="#ffe07a" ${cls}/>`; }).join('');
 
 /* ---------- drawing the boards ---------- */
 const pts = a => a.map(([x, y]) => P(x, y).join(',')).join(' ');
@@ -86,8 +92,8 @@ function drawBoard() {
   const shells = ['#eed9ad', '#e6cb98', '#f2e1ba', '#e0c48e', '#ead3a4'];
   let o = `<defs><pattern id="laz" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#1c3c9b"/><path d="M0 0H26M0 13H26M0 0V26M13 0V26" stroke="#0f2260" stroke-width="1.6"/><rect x="2" y="2" width="10" height="10" fill="#2a50b8"/><rect x="15" y="15" width="10" height="10" fill="#17318a"/></pattern>
     <linearGradient id="wood" x2="1" y2="1"><stop stop-color="#5c3320"/><stop offset="1" stop-color="#3d2014"/></linearGradient></defs>`;
-  const tray = (x, y, w, h) => { const [a, b] = P(x, y), [c, d] = P(w, h); return `<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="14" fill="#112863"/>`; };
-  if (ur) o += tray(-12, -126, 824, 84) + tray(-12, 342, 824, 84); else o += tray(430, -34, 790, 96) + tray(430, 238, 790, 96);
+  for (const side of [1, 0]) trays(g, side).forEach(([x, y, w, h], home) => { const [a, b] = P(x, y), [c, d] = P(w, h), [i, j] = P(...homeSpot(g, side, 0));
+    o += `<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="14" fill="${home ? '#0c1c47' : '#17337c'}"${home ? ' stroke="#c99b52" stroke-width="2.5" stroke-dasharray="7 6"' : ''}/>` + (home ? `<path d="M${i - 17} ${j + 1}l12 12l23-26" fill="none" stroke="#c99b52" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>` : ''); });
   const frame = ur ? [[-28, -28], [428, -28], [428, 72], [572, 72], [572, -28], [828, -28], [828, 328], [572, 328], [572, 228], [428, 228], [428, 328], [-28, 328]]
     : [[-28, -28], [428, -28], [428, 72], [1228, 72], [1228, 228], [428, 228], [428, 328], [-28, 328]];
   o += `<polygon points="${pts(frame.map(([x, y]) => [x + 5, y + 7]))}" fill="#081538"/><polygon points="${pts(frame)}" fill="${ur ? '#1c1714' : 'url(#wood)'}" stroke="${ur ? '#c99b52' : '#8a5a3a'}" stroke-width="4" stroke-linejoin="round"/>`;
@@ -112,12 +118,12 @@ function drawBoard() {
   o += '<g id="path"></g><g id="trail" pointer-events="none"></g><g id="tgts"></g><g id="pcs"></g><g id="keys" pointer-events="none"></g><g id="ghost" class="gh" style="display:none"><circle r="34" fill="#fbf1da" fill-opacity=".9" stroke="#ffe07a" stroke-width="7"/></g>';
   svg.innerHTML = o;
   const pcs = $('pcs');
-  for (const t of [1, 0]) for (let i = 0; i < E.rules(G.s).n; i++) {
+  for (const t of [1, 0]) for (let i = E.rules(G.s).n - 1; i >= 0; i--) { // the first piece lies on top, as it is the one that enters
     const el = document.createElementNS(NS, 'g'), lt = t === 0;
     el.setAttribute('class', 'pc'); el.dataset.t = t; el.dataset.k = i;
     el.innerHTML = `<circle r="46" fill="transparent"/><circle cy="4" cx="2" r="35" fill="#000" opacity=".38"/><circle class="ring" r="41" fill="none" stroke="#ffe07a" stroke-width="6"/>
       <circle r="34" fill="${lt ? '#fbf1da' : '#23262f'}" stroke="${lt ? '#8d6f3a' : '#0a0b0e'}" stroke-width="2.5"/><circle r="28" fill="none" stroke="${lt ? '#cbb27c' : '#5b6172'}" stroke-width="1.8"/>` +
-      (ur ? five(12, 5.2, lt ? BLUE : '#f3e2bb') : bird(E.BIRDS[i].id, lt ? '#2a2018' : '#f3e2bb', 47) + `<g class="need"><circle cx="25" cy="25" r="14.5" fill="${RED}" stroke="#fff" stroke-width="2"/><text x="25" y="31.5" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Alegreya Sans,system-ui,sans-serif">${E.BIRDS[i].thr}</text></g>`);
+      (ur ? `<g class="face">${five(12, 5.2, lt ? BLUE : '#f3e2bb')}</g><g class="rev"><circle r="28" fill="${lt ? '#e9cf97' : '#454b5c'}"/><circle r="13" fill="none" stroke="${lt ? BLUE : '#f3e2bb'}" stroke-width="6"/></g>` : bird(E.BIRDS[i].id, lt ? '#2a2018' : '#f3e2bb', 47) + `<g class="need"><circle cx="25" cy="25" r="14.5" fill="${RED}" stroke="#fff" stroke-width="2"/><text x="25" y="31.5" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Alegreya Sans,system-ui,sans-serif">${E.BIRDS[i].thr}</text></g>`);
     pcs.append(el);
   }
 }
@@ -259,7 +265,7 @@ const BONE = 'M22 12C32 3 39 15 50 15C61 15 68 3 78 12C90 22 85 35 77 42C70 48 7
 function diceHTML() {
   const i = G.h.findIndex(h => h.ev.k === 'roll'), roll = i >= 0 ? G.h[i].ev : null, ox = G.h.slice(0, Math.max(i, 0)).find(h => h.ev.k === 'ox');
   if (G.s.g === 'ur') {
-    const nd = +E.rules(G.s).o.dice, f = roll && Array.isArray(roll.f) && roll.f.length === nd ? roll.f : Array(nd).fill(0);
+    const nd = E.rules(G.s).o.dice === '4' ? 4 : 3, f = roll && Array.isArray(roll.f) && roll.f.length === nd ? roll.f : Array(nd).fill(0);
     return f.map((k, j) => `<svg viewBox="0 0 100 92" aria-hidden="true" style="opacity:${roll ? 1 : .45}"><path d="M50 4L96 86H4Z" fill="#23262f" stroke="#0a0b0e" stroke-width="3" stroke-linejoin="round"/><path d="M50 4L${58 - j % 2 * 14} 60L4 86ZM50 4L${58 - j % 2 * 14} 60L96 86Z" fill="#fff" fill-opacity="${j % 2 ? .1 : .16}" stroke="#5b6172" stroke-width="2"/>${k ? '<path d="M50 4L62 26Q50 33 38 26Z" fill="#fbf1da"/>' : '<path d="M4 86L16 65Q26 72 28 86Z" fill="#fbf1da"/><path d="M96 86L84 65Q74 72 72 86Z" fill="#fbf1da"/>'}</svg>`).join('') + (roll ? `<b style="font-size:32px;margin-left:6px">${roll.v}</b>` : '');
   }
   const bone = (h, txt, cap, dim) => `<figure style="opacity:${dim ? .45 : 1}"><svg viewBox="0 0 100 100" style="height:${h}px" aria-hidden="true"><path d="${BONE}" fill="#f0dfba" stroke="#8d6f3a" stroke-width="3"/><path d="M34 26Q50 34 66 26M34 74Q50 66 66 74" fill="none" stroke="#c4a86f" stroke-width="3"/><text x="50" y="${txt.length > 1 ? 58 : 62}" text-anchor="middle" font-size="${txt.length > 2 ? 24 : txt.length > 1 ? 28 : 36}" font-weight="800" fill="#2a2018" font-family="Alegreya Sans,PingFang SC,system-ui,sans-serif">${esc(txt)}</text></svg><figcaption>${esc(cap)}</figcaption></figure>`;
@@ -281,6 +287,7 @@ function render(moved) {
     el.style.transform = `translate(${x}px,${y}px)`;
     const can = t === s.t && ms.some(m => m.i === i);
     el.classList.toggle('can', can); el.classList.toggle('sel', can && sel === i);
+    el.classList.toggle('back', p >= E.rules(s).back && p < end); // turned over: it is on its way back along squares it has passed before
     const need = el.querySelector('.need'); if (need) need.style.display = p ? 'none' : '';
     if (can) { el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); }
     el.setAttribute('aria-label', who(t) + L.sep + L.a_piece(g === 'bm' ? L.birds[E.BIRDS[i].id] : '', p));
@@ -299,20 +306,21 @@ function render(moved) {
   if (st && st.own) st.own.forEach(p => tint(p, '#4f86ff'));
   if (st && st.both) for (let p = st.both[0]; p <= st.both[1]; p++) tint(p, '#e0401f');
   if (set.route || tut) { // small arrows in the gaps between houses
-    const a = [[450, 250]]; for (let p = 1; p < end; p++) a.push(house(g, 0, p)); a.push(g === 'ur' ? [550, 250] : [1250, 150]);
-    for (let i = 1; i < a.length; i++) { const [x1, y1] = P(...a[i - 1]), [x2, y2] = P(...a[i]);
+    const a = [], out = ([x, y]) => x < 100 ? [-50, y] : x < 400 ? [450, y] : x < 800 ? [550, y] : [1250, y], gap = (p, q) => String([p, q].sort((u, v) => u[0] - v[0] || u[1] - v[1])), used = {}; // out: the free end beside a first or last house
+    for (let p = 1; p < end; p++) a.push(house(g, 0, p)); a.unshift(out(a[0])); a.push(out(a[a.length - 1])); for (let i = 1; i < a.length; i++) { const k = gap(a[i - 1], a[i]); used[k] = (used[k] || 0) + 1; }
+    for (let i = 1; i < a.length; i++) { let u = a[i - 1], v = a[i]; if (used[gap(u, v)] > 1) { const n = Math.hypot(v[0] - u[0], v[1] - u[1]), sx = (u[1] - v[1]) / n * 24, sy = (v[0] - u[0]) / n * 24; u = [u[0] + sx, u[1] + sy]; v = [v[0] + sx, v[1] + sy]; } // two ways through one gap keep to their own side
+      const [x1, y1] = P(...u), [x2, y2] = P(...v);
       d += `<path transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI})" d="M-7-11L7 0L-7 11Z" fill="#fff" stroke="#0c1d4a" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>`; }
   }
   if (!tut && s.ph !== 'over') { // whose turn: that side's tray lights up
-    const far = s.t !== viewer(), [x, y] = P(...(g === 'ur' ? [-12, far ? -126 : 342] : [430, far ? -34 : 238])), [w, h] = P(...(g === 'ur' ? [824, 84] : [790, 96]));
-    d += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="#ffe07a" stroke-width="5" stroke-opacity=".8"/>`; }
+    d += lit(g, s.t !== viewer(), 'stroke-width="5" stroke-opacity=".8"'); }
   if (tut) {
     for (let p = 1; p < end; p++) { const [x, y] = P(...house(g, 0, p)); d += `<text class="hn" x="${x + 31}" y="${y + 40}">${p}</text>`; }
     const one = ms.length && ms.every(m => m.i === ms[0].i && m.to === ms[0].to) ? ms[0] : null; // count the squares of the move on offer
     if (one && (g === 'ur' || one.from)) for (let p = one.from + 1; p <= one.to; p++) {
       const [x, y] = P(...(p === end ? homeSpot(g, 0, s.p[0].filter(q => q === end).length) : house(g, 0, p)));
       d += `<g transform="translate(${x} ${y})"><circle r="17" fill="#ffe07a" stroke="#1c1714" stroke-width="2.5"/><text class="fs" y="7.5">${p - one.from}</text></g>`; }
-    if (st.glow) { const [x, y] = P(...(g === 'ur' ? [-12, 342] : [430, 238])), [w, h] = P(...(g === 'ur' ? [824, 84] : [790, 96])); d += `<rect class="glow" x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="#ffe07a" stroke-width="8"/>`; }
+    if (st.glow) d += lit(g, 0, 'class="glow" stroke-width="8"');
   }
   $('path').innerHTML = d;
   if (cx === 'rep') drawTrace();
@@ -677,7 +685,8 @@ function drawTrace() { // where the last piece came from, and the numbers of all
   const f = rep.frames[rep.k], s = f.s, g = s.g, end = E.rules(s).end; let d = '';
   if (f.ev.k === 'mv') { const side = f.ev.t, at = p => P(...(p === 0 ? handSpot(g, side, f.ev.i) : house(g, side, p))), [x, y] = at(f.ev.from);
     d += `<circle cx="${x}" cy="${y}" r="38" fill="none" stroke="#ffe07a" stroke-width="5" stroke-dasharray="9 7"/>`; if (f.ev.to < end) { const [a, b] = at(f.ev.to); d += `<circle cx="${a}" cy="${b}" r="43" fill="none" stroke="#ffe07a" stroke-width="6"/>`; } }
-  for (const t of [0, 1]) for (let p = 1; p < end; p++) { const c = house(g, t, p); if (t && E.rules(s).sq[0].includes(E.rules(s).sq[1][p])) continue; const [x, y] = P(...c); d += `<text class="hn" x="${x + 31}" y="${y + 40}">${p}</text>`; }
+  const sq = E.rules(s).sq; for (const t of [0, 1]) for (let p = 1; p < end; p++) { if (t && sq[0].includes(sq[1][p]) || sq[t].indexOf(sq[t][p]) < p) continue; // a square that is passed twice has two numbers
+    const [x, y] = P(...house(g, t, p)), q = sq[t].indexOf(sq[t][p], p + 1); d += q > 0 ? `<text class="hn" style="text-anchor:end" x="${x + 42}" y="${y + 40}">${p}·${q}</text>` : `<text class="hn" x="${x + 31}" y="${y + 40}">${p}</text>`; }
   $('path').innerHTML += d;
 }
 /* the list */
@@ -719,6 +728,11 @@ $('rlist').addEventListener('click', () => { rep = null; show('records'); try { 
 /* ---------- the assumptions: what is chosen, and the panel for choosing ---------- */
 const changes = (g, o) => { const n = E.norm(g, o); return E.diff(g, n).map(k => L.opt[g][k][0] + L.col + L.opt[g][k][2 + E.OPTS[g][k].indexOf(n[k])][0]); };
 const sumText = (g, o) => { const n = E.diff(g, o).length; return n ? L.o_n(n) : L.o_std; };
+function mini(r) { // a route in small, for the side that sits below
+  const f = E.ROUTES[r], c = [], sq = f.map(String), two = sq.some((q, i) => sq.indexOf(q) < i); for (let x = 0; x < 8; x++) for (let y = 0; y < 3; y++) if (y === 1 || x < 4 || x > 5) c.push(`<rect x="${x * 14 + .5}" y="${y * 14 + .5}" width="13" height="13" fill="${['0,0', '0,2', '3,1', '6,0', '6,2'].includes(x + ',' + y) ? '#c9553d' : '#d9c598'}"/>`);
+  const q = f.map(([x, y], i) => { let sx = 0, sy = 0; if (two) for (const [a, b] of [[f[i - 1], f[i]], [f[i], f[i + 1]]]) if (a && b) { sx = sx || (a[1] - b[1]) * 3.1; sy = sy || (b[0] - a[0]) * 3.1; } return [x * 14 + 7 + sx, y * 14 + 7 + sy]; }), [a, b] = q.slice(-2), t = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  return `<svg viewBox="0 0 112 42" aria-hidden="true">${c.join('')}<polyline points="${q.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="#12245c" stroke-width="2" stroke-linejoin="round"/><circle cx="${q[0][0]}" cy="${q[0][1]}" r="2.9" fill="#12245c"/><path transform="translate(${b}) rotate(${t})" d="M-3-4L5 0L-3 4Z" fill="#12245c"/></svg>`;
+}
 let od = null; // the panel's draft: { g, o, was, mode }, mode = local | host | lobby | view
 function openOpts(g, mode) {
   const o = E.norm(g, mode === 'lobby' ? set.opts[g] : (mode === 'local' ? G : netG()).s.o);
@@ -730,7 +744,7 @@ function drawOpts(focus) {
   $('olist').innerHTML = Object.keys(E.OPTS[g]).map(k => {
     const off = g === 'bm' && (o.dice === 'sum' && (k === 'oxno' || k === 'exit') || o.sw === 'before' && k === 'swpay'), why = off && k === 'exit' ? L.o_lock : X[k][1]; // some choices settle others
     return `<li class="${off ? 'off ' : ''}${o[k] !== E.OPTS[g][k][0] ? 'chg' : ''}"><fieldset${ro || off ? ' disabled' : ''}><legend>${esc(X[k][0])}</legend>${why ? `<p>${esc(why)}</p>` : ''}` +
-      E.OPTS[g][k].map((v, i) => `<label><input type="radio" name="o-${k}" value="${i}"${o[k] === v ? ' checked' : ''}><span>${esc(X[k][2 + i][0])}<small>${esc(X[k][2 + i][1])}</small></span></label>`).join('') + '</fieldset></li>';
+      E.OPTS[g][k].map((v, i) => `<label${k === 'route' ? ' class="rt"' : ''}><input type="radio" name="o-${k}" value="${i}"${o[k] === v ? ' checked' : ''}><span>${esc(X[k][2 + i][0])}<small>${esc(X[k][2 + i][1])}</small></span>${k === 'route' ? mini(v) : ''}</label>`).join('') + '</fieldset></li>';
   }).join('');
   const n = E.diff(g, o).length;
   $('onote').textContent = ro ? L.o_view : n && mode === 'local' && set.mode === 'ai' ? L.o_ai : '';

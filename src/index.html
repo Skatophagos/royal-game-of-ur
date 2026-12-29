@@ -29,7 +29,7 @@ button:disabled{opacity:.45;cursor:default}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 10px}
 .top .seg{flex:none}.top .seg button{flex:none;min-width:46px}
 .top h1{font-size:clamp(25px,4.4vw,40px);margin-right:auto}
-#mbtn{flex:none;width:48px;min-height:48px;padding:0;display:grid;place-items:center}#mbtn svg{width:24px;height:24px;fill:currentColor}#mbtn[aria-pressed=true]{background:var(--shell);color:var(--bitumen)}#mbtn[aria-pressed=true] svg{animation:hum 1.6s ease-in-out infinite alternate}@keyframes hum{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+#mbtn{flex:none;min-width:48px;min-height:48px;padding:0 14px 0 9px;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(#fff3d6,#f0d59c);color:#2a2018;border:2px solid #e0a93c;font-weight:800;font-size:17px}#mbtn svg{width:34px;height:34px;flex:none}#mbtn.new{animation:call 1.8s ease-in-out 6}@keyframes call{50%{box-shadow:0 0 0 7px rgba(255,205,90,.45)}}#mbtn[aria-pressed=true]{background:#ffc94d;border-color:#fff3d6}#mbtn[aria-pressed=true] svg{animation:hum 1.6s ease-in-out infinite alternate}@keyframes hum{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .seg{display:flex;background:var(--deep);border-radius:8px;padding:3px;gap:3px}
 .seg button{white-space:nowrap;background:none;padding:6px 12px;min-height:44px;flex:1;line-height:1.15}
 .seg button[aria-pressed=true]{background:var(--shell);color:var(--bitumen);font-weight:700}
@@ -88,9 +88,10 @@ button:disabled{opacity:.45;cursor:default}
 .v.ur.tut #go{flex-wrap:nowrap;gap:6px}.v.ur.tut #go button{flex:1 1 auto;min-height:46px;padding:6px 10px;font-size:16px}.v.ur.tut #go .hint{display:none}
 .play.v.ur:not(.tut) #board{max-height:min(60vh,560px)}
 .play.v.ur:not(.tut) .act{grid-template-columns:auto minmax(0,1fr);gap:8px 14px}.play.v.ur:not(.tut) :is(#status,#log){grid-column:1/-1}.v.ur:not(.tut) .dice{gap:5px}.v.ur .dice svg{height:38px}
-@media(max-width:430px){.sets small{display:none}.views{margin-bottom:8px;gap:2px}.views a{font-size:15px;padding:8px 1px}#ctext,#cdone{font-size:17px}.sets button{padding:6px 10px}.sets b{font-size:16px}.top{padding-block:10px 8px}.top h1{font-size:24px}.top{gap:8px}#mbtn{width:42px}.top .seg button{padding:6px 7px;min-width:40px}.purse b{font-size:20px}.v.bm .purse{gap:4px}.v.bm .go button{flex-basis:100%}}
+@media(max-width:430px){.sets small{display:none}.views{margin-bottom:8px;gap:2px}.views a{font-size:15px;padding:8px 1px}#ctext,#cdone{font-size:17px}.sets button{padding:6px 10px}.sets b{font-size:16px}.top{padding-block:10px 8px}.top h1{font-size:24px}.top{gap:8px}#mbtn{min-width:44px;padding:0}#mbtn span{display:none}#mbtn svg{width:32px;height:32px}.top .seg button{padding:6px 7px;min-width:40px}.purse b{font-size:20px}.v.bm .purse{gap:4px}.v.bm .go button{flex-basis:100%}}
 /* pieces */
 .pc{transition:transform .38s cubic-bezier(.3,.8,.4,1)}
+.pc .rev,.pc.back .face{display:none}.pc.back .rev{display:inline}
 .pc:not(.can){pointer-events:none}.pc.can{cursor:pointer}.pc .ring{opacity:0}.pc.can .ring{opacity:1}
 .pc.sel .ring{stroke:#fff;stroke-width:9}
 .pc:focus{outline:none}.pc:focus-visible .ring{opacity:1;stroke:#fff;stroke-width:10}
@@ -107,7 +108,7 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <header class="wrap top">
  <h1 data-i="title"></h1>
- <button id="mbtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 20 2v14.2a3.3 3.3 0 1 1-2-3V6.6l-7 1.6v10.3a3.3 3.3 0 1 1-2-3Z"/></svg></button>
+ <button id="mbtn" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 33C5 22 6 12 10 5M37 33C43 22 42 12 38 5" fill="none" stroke="#c98a1e" stroke-width="4.6" stroke-linecap="round"/><path d="M6 9.5L42 6.5" stroke="#8a3b1e" stroke-width="4.4" stroke-linecap="round"/><g fill="none" stroke-width="1.9"><path d="M15 9V36" stroke="#d2402a"/><path d="M19.5 8.6V36" stroke="#e08a12"/><path d="M24 8.2V36" stroke="#2f8f57"/><path d="M28.5 7.9V36" stroke="#1f62c9"/><path d="M33 7.5V36" stroke="#7a3fb0"/></g><rect x="8" y="30" width="32" height="14" rx="4" fill="#1f3f9c"/><path d="M12 37h24" stroke="#f1dfba" stroke-width="4" stroke-dasharray="3.4 2.6"/><path d="M8.5 31.5h31M8.5 42.5h31" stroke="#d2402a" stroke-width="1.8"/></svg><span></span></button>
  <div class="seg" id="langs" role="group" aria-label="Language"><button data-l="en" lang="en">EN</button><button data-l="de" lang="de">DE</button><button data-l="zh" lang="zh">中文</button></div>
 </header>
 <nav class="wrap views" id="views"><a href="#start" data-w="play" data-i="v_play"></a><a href="#lobby" data-w="lobby"><span data-i="v_lobby"></span><i id="dot" hidden></i></a><a href="#tutorial" data-w="tutorial" data-i="v_tut"></a><a href="#records" data-w="records" data-i="v_rec"></a><a href="#tablet" data-w="tablet" data-i="v_tablet"></a></nav>
@@ -282,6 +283,7 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
 #olist label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--deep);cursor:pointer;line-height:1.35;min-height:44px}
 #olist input{width:20px;height:20px;accent-color:var(--red);flex:none;margin:2px 0 0}
 #olist label:has(input:checked){box-shadow:inset 0 0 0 2px var(--shell)}
+#olist .rt>span{flex:1}#olist .rt svg{flex:none;width:152px;height:57px;align-self:center}@media(max-width:480px){#olist .rt{flex-wrap:wrap}#olist .rt>span{flex-basis:70%}#olist .rt svg{margin-left:30px}}
 #olist small{display:block;font-size:14px;color:var(--shell2)}
 #olist li.off{opacity:.55}#olist li.off label{cursor:default}
 #olist li.chg legend::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffb36a;margin-left:9px}

@@ -1,10 +1,10 @@
 // every combination of choices: games must end, pieces never share a square, counters are conserved
 const E=require('../src/engine.js');
-let seed=4242;const rnd=n=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return (seed>>>8)%n};
+let seed=4242;const rnd=n=>{let t=seed=seed+0x6D2B79F5|0;t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)%n};
 const combos=g=>{let a=[{}];for(const k in E.OPTS[g])a=a.flatMap(o=>E.OPTS[g][k].map(v=>({...o,[k]:v})));const seen=new Map();a.forEach(o=>{const n=E.norm(g,o);seen.set(JSON.stringify(n),n)});return [...seen.values()]};
 let bad=0,tot=0;const no=(...a)=>{bad++;if(bad<15)console.log('!!',...a)};const stats={};
 function game(g,o,lvl){let s=E.start(g,rnd(2),o),turns=0,idle=0;const R=E.rules(s);
- for(;s.ph!=='over';){if(++turns>60000){no('no end',g,JSON.stringify(o));return null}
+ for(;s.ph!=='over';){if(++turns>400000){no('no end',g,JSON.stringify(o));return null}
   if(s.ph==='roll'){const c=E.cast(s,rnd);s=E.rolled(s,c.v);continue}
   const seenC=new Set();for(const t of[0,1])s.p[t].forEach(p=>{if(p>0&&p<R.end){const c=R.sq[t][p];if(seenC.has(c))no('two on a square',g,JSON.stringify(o));seenC.add(c)}});
   if(g==='bm'&&s.c[0]+s.c[1]+s.pool!==50)no('counters',g);

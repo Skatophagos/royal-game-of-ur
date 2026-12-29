@@ -1,6 +1,6 @@
 // game records: every combination of assumptions, written as text and as a code and read back
 const E = require('../src/engine.js'), Rec = require('../src/record.js');
-let seed = 99, bad = 0, games = 0; const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+let seed = 99, bad = 0, games = 0; const rnd = n => { let t = seed = seed + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) % n; };
 const no = (...a) => { if (++bad < 12) console.log('!!', ...a); }, J = JSON.stringify;
 const combos = g => { let a = [{}]; for (const k in E.OPTS[g]) a = a.flatMap(o => E.OPTS[g][k].map(v => ({ ...o, [k]: v }))); return [...new Map(a.map(o => [J(E.norm(g, o)), E.norm(g, o)])).values()]; };
 /* a game as the page plays it, with the page's own events */

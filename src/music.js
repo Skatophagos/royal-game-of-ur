@@ -11,21 +11,25 @@ try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (H.PRESETS[o.preset]) st.preset = o.preset;
   if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); if (H.PRESETS[o.from]) st.from = o.from; }
   for (const [n, a, b] of [['k', -21, 21], ['bpm', 40, 160], ['human', 0, 100], ['vol', 0, 100]]) if (Number.isFinite(o[n])) st[n] = Math.max(a, Math.min(b, Math.round(o[n])));
-  if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; st.low = o.low !== false; st.on = o.on === true;
+  if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; st.low = o.low !== false; st.on = o.on === true; st.seen = o.seen === true;
   if (LOOPS.includes(o.loop)) st.loop = o.loop; else if (o.turn === true) st.loop = 'all'; if (LOOPS.includes(o.loopOwn)) st.loopOwn = o.loopOwn; // turn: the switch of the first version
 } catch (e) { /* storage may be blocked */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, line: undefined, cfg: st.preset === 'custom' ? st.cfg : undefined })); } catch (e) { /* fine */ } };
-function clean(c) { const r = { ...H.DEFAULT_CFG }; for (const k in r) if (k in c && (typeof c[k] === typeof r[k] || k === 'double' || k === 'pub')) r[k] = c[k]; r.pub = null; return r; }
+function clean(c) { const r = { ...H.DEFAULT_CFG }; for (const k in r) if (k in c && (typeof c[k] === typeof r[k] || k === 'double' || k === 'pub')) r[k] = c[k]; if (!H.PUB[r.pub]) r.pub = null; return r; } // pub: a published score, whose notes stay when only the strings are retuned
 
 /* ---------- two instruments ----------
    lyre: the plucked string of the workbench, short and bright, in a small room.
    harp: every partial worked out by itself, after measurements of single notes in two recordings of the hymn: the first
    partial rings for ten seconds, whatever lies above 700 Hz is gone in one or two; low strings have a weak fundamental;
    each partial swings in two planes that are not quite in tune and do not die at the same rate; finger and wood sound with
-   the stroke, the open strings answer softly, and the whole stands in a hall. No recording is used in the sound itself. */
-let ctx = null, out = null; const bus = {}, cache = new Map(), live = new Set(), held = new Map(), bench1 = new Set();
+   the stroke, the open strings answer softly, and the whole stands in a hall. No recording is used in the sound itself.
+   What costs time is the hall (one convolution, for harp and open strings together) and the making of a string. So the
+   sound runs at 32 kHz, as nothing here lies above 9 kHz; a string is made once for every quarter of a semitone and kept;
+   strings are made ahead, one at a time; and notes are handed over more than a second before they are due. */
+const SR = 32000, AHEAD = 1.2;
+let ctx = null, out = null, making = 0; const bus = {}, cache = new Map(), live = new Set(), held = new Map(), bench1 = new Set();
 function ensure() {
-  if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); out = ctx.createGain(); out.gain.value = loud(); out.connect(ctx.destination); }
+  if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C({ latencyHint: .1, sampleRate: SR }); } catch (e) { ctx = new C(); } out = ctx.createGain(); out.gain.value = loud(); out.connect(ctx.destination); }
   if (ctx.state === 'suspended') ctx.resume();
   room(st.tone); return ctx;
 }
@@ -36,20 +40,26 @@ function room(tone, c = ctx, to = out) { // body of the instrument and the space
   const comp = c.createDynamicsCompressor(); comp.threshold.value = harp ? -14 : -16; comp.knee.value = 12; comp.ratio.value = harp ? 2 : 3; comp.attack.value = harp ? .012 : .004; comp.release.value = .25; comp.connect(to);
   const inp = c.createGain(); inp.gain.value = harp ? .56 : .62; let n = inp;
   for (const x of harp ? [f('highpass', 45), f('peaking', 210, .9, 1.5), f('lowpass', 9000)] : [f('highpass', 55), f('peaking', 230, 1.1, 4), f('peaking', 1400, .9, 2.5), f('lowpass', 6800)]) n = n.connect(x);
-  n.connect(comp);
-  const sr = c.sampleRate, len = Math.floor(sr * (harp ? 3.4 : 1.8)), ir = c.createBuffer(2, len, sr);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let p = 0;
-    for (let i = 0; i < len; i++) { const x = i / len, r = Math.random() * 2 - 1; if (harp) { const k = .75 - .62 * Math.min(1, x * 2.2); p += k * (r - p); d[i] = p * Math.exp(-6.2 * x) * Math.min(1, i / (sr * .03)) * 1.6; } else d[i] = r * Math.pow(1 - x, 3.4) * Math.min(1, i / (sr * .012)); } } // a hall swallows the high tones first
-  const conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = harp ? .85 : .2; n.connect(conv).connect(wet).connect(comp);
-  return c === ctx ? bus[tone] = inp : inp;
+  n.connect(comp); inp.body = n; inp.comp = comp; if (c === ctx) bus[tone] = inp; if (!harp) space(inp, null, 0, c); return inp;
 }
-function loop(exc, len, rho, a) { // the delay line: what comes round again is a little weaker (rho) and a little duller (a)
-  const N = exc.length, y = new Float32Array(len); y.set(exc.subarray(0, Math.min(N, len))); let p = 0;
-  for (let i = N; i < len; i++) y[i] = p = rho * (1 - a) * y[i - N] + a * p;
-  return y;
+const halls = {}, power = (d, sr) => { let e = 0; for (const x of d) for (let i = 0; i < x.length; i++) e += x[i] * x[i]; return .00125 * 44100 / sr / Math.max(.000125, Math.sqrt(e / d.length / d[0].length)); }; // the scale a convolver would choose for itself
+function hall(harp, sr) { // two channels of dying noise
+  const id = harp + '.' + sr; if (halls[id]) return halls[id]; const len = Math.floor(sr * (harp ? 3.4 : 1.8)), r = [];
+  for (let ch = 0; ch < 2; ch++) { const d = new Float32Array(len); let p = 0;
+    for (let i = 0; i < len; i++) { const x = i / len, r = Math.random() * 2 - 1; if (harp) { const k = 1 - Math.pow(.25 + .62 * Math.min(1, x * 2.2), 48000 / sr); p += k * (r - p); d[i] = p * Math.exp(-6.2 * x) * Math.min(1, i / (sr * .03)); } else d[i] = r * Math.pow(1 - x, 3.4) * Math.min(1, i / (sr * .012)); } r.push(d); } // a hall swallows the high tones first
+  const g = power(r, sr) * (harp ? .85 : .2); for (const d of r) for (let i = 0; i < len; i++) d[i] *= g; return halls[id] = r;
 }
-function string(freq, take, tone, c = ctx) {
-  const sr = c.sampleRate, id = tone + Math.round(tone === 'harp' ? freq * 10 : sr / freq * 2) + '.' + take; if (c === ctx && cache.has(id)) return cache.get(id);
+function space(inp, fr, when, c = ctx) { // the hall, and in it the strings nobody touches (fr): they answer when a neighbour of the same pitch is played
+  const sr = c.sampleRate, d = hall(!!fr, sr).map(x => x.slice());
+  if (fr) { const len = Math.floor(sr * 3), h2 = [0, 1].map(() => { const d = new Float32Array(len); for (const f of fr) for (let h = 1; h < 4; h++) { const w = 2 * Math.PI * f * h / sr, q = Math.pow(10, -(9 + 9 * h) / 20 / sr), c = 2 * q * Math.cos(w), e = q * q, ph = Math.random() * 6.28; let x = Math.sin(ph) / h, y = Math.sin(ph - w) / h / q; for (let i = 0; i < len; i++) { d[i] += x; const n = c * x - e * y; y = x; x = n; } } return d; });
+    const g = power(h2, sr) * .1; for (let ch = 0; ch < 2; ch++) for (let i = 0; i < len; i++) d[ch][i] += h2[ch][i] * g; }
+  const b = c.createBuffer(2, d[0].length, sr), v = c.createConvolver(), gate = c.createGain(); d.forEach((x, ch) => b.copyToChannel(x, ch)); v.normalize = false; v.buffer = b;
+  if (inp.gate) { const old = inp.gate, end = inp.tail; clearTimeout(inp.more); if (inp.last) inp.last(); old.gain.setTargetAtTime(0, when, .03); gate.gain.value = 0; gate.gain.setTargetAtTime(1, when, .03); inp.last = () => { try { inp.body.disconnect(old); end.disconnect(); } catch (e) { /* gone already */ } inp.last = null; }; inp.more = setTimeout(() => inp.last && inp.last(), (when - c.currentTime + 4) * 1000); } // the old hall rings out
+  inp.body.connect(gate).connect(v).connect(inp.comp); inp.gate = gate; inp.tail = v;
+}
+const name = (freq, take, tone) => tone + Math.round(48 * Math.log2(freq / 440)) + '.' + take;
+function string(freq, take, tone) {
+  const id = name(freq, take, tone), sr = tone === 'harp' ? SR : 48000; if (cache.has(id)) { const r = cache.get(id); cache.delete(id); cache.set(id, r); return r; } freq = 440 * Math.pow(2, Math.round(48 * Math.log2(freq / 440)) / 48);
   let y, f0, N;
   if (tone === 'lyre') {
     N = Math.max(4, Math.round(sr / freq - .5)); f0 = sr / (N + .5); const T60 = Math.max(1, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * .55)), len = Math.floor(sr * Math.min(T60 * 1.05, 3.5)), rho = Math.pow(.001, 1 / (T60 * f0)), exc = new Float32Array(N), P = Math.max(1, Math.round(N * [.17, .14, .21][take])); y = new Float32Array(len);
@@ -66,25 +76,27 @@ function string(freq, take, tone, c = ctx) {
       mode(hz, amp * .68, loss * 1.3); mode(hz * (1 + (.0002 + Math.random() * .0004) * (Math.random() < .5 ? -1 : 1)), amp * .32, loss * .55);
     }
     for (const [hz, amp] of [[104, .04], [178, .10], [271, .08], [430, .06], [760, .03]]) mode(hz * (1 + (Math.random() - .5) * .04), amp, 110 + Math.random() * 40); // the wood
-    let p = 0, o = 0; const n = Math.floor(sr * .022); for (let i = 0; i < n; i++) { const x = Math.random() * 2 - 1; p += .45 * (x - p); o += .06 * (p - o); y[i] = y[i] * Math.min(1, (i + 4) / (sr * .0014)) + (p - o) * .72 * Math.min(1, i / 20) * Math.pow(1 - i / n, 3); } // the finger
+    const lp = k => 1 - Math.pow(1 - k, 48000 / sr), k1 = lp(.45), k2 = lp(.06); let p = 0, o = 0; const n = Math.floor(sr * .022); for (let i = 0; i < n; i++) { const x = (Math.random() * 2 - 1) * Math.sqrt(sr / 48000); p += k1 * (x - p); o += k2 * (p - o); y[i] = y[i] * Math.min(1, (i + 4) / (sr * .0014)) + (p - o) * .72 * Math.min(1, i / 20) * Math.pow(1 - i / n, 3); } // the finger
   }
   const len = y.length, m = Math.min(len, Math.floor(sr * .12)); let e = 0; for (let i = 0; i < m; i++) e += y[i] * y[i]; // equal strength, so that loudness comes from the playing alone
-  const g = .2 / Math.sqrt(e / m || 1), fade = Math.floor(sr * .08), buf = c.createBuffer(1, len, sr), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = y[i] * g * (i > len - fade ? (len - i) / fade : 1);
-  const r = { buf, f0 }; if (c === ctx) cache.set(id, r); return r;
+  const g = .2 / Math.sqrt(e / m || 1), fade = Math.floor(sr * .08), buf = new AudioBuffer({ length: len, sampleRate: sr }), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = y[i] * g * (i > len - fade ? (len - i) / fade : 1);
+  const r = { buf, f0 }; cache.set(id, r); if (cache.size > 54) cache.delete(cache.keys().next().value); return r;
+}
+function prepare(notes, i = 0) { // the strings a piece will need, one at a time and in good time
+  clearTimeout(making); const want = [], seen = new Set(); for (const n of notes) { const id = name(n.hz, n.take, st.tone); if (!seen.has(id)) { seen.add(id); want.push([n.hz, n.take]); } }
+  const go = () => { while (i < want.length && cache.has(name(...want[i], st.tone))) i++; if (i >= want.length || i >= 50) return; string(...want[i], st.tone); making = setTimeout(go, 45); }; making = setTimeout(go, 60);
 }
 function pluck(n, when, c = ctx, tone = st.tone, to = c === ctx ? bus[tone] : null, hold = held, set = live) {
-  const { buf, f0 } = string(n.hz, n.take, tone, c), src = c.createBufferSource(), g = c.createGain(); when = Math.max(when, c.currentTime); src.buffer = buf; src.playbackRate.value = n.hz / f0 * Math.pow(2, n.c / 1200); g.gain.value = n.v; if (n.to) { const p = src.playbackRate; p.setValueAtTime(n.hz / f0, when + .25); p.exponentialRampToValueAtTime(n.to / f0, when + .85); } // a string being tuned
+  const { buf, f0 } = string(n.hz, n.take, tone), src = c.createBufferSource(), g = c.createGain(); when = Math.max(when, c.currentTime); src.buffer = buf; src.playbackRate.value = n.hz / f0 * Math.pow(2, n.c / 1200); g.gain.value = n.v; if (n.to) { const p = src.playbackRate; p.setValueAtTime(n.hz / f0, when + .25); p.exponentialRampToValueAtTime(n.to / f0, when + .85); } // a string being tuned
   const b = c.createBiquadFilter(); b.type = 'lowpass'; b.Q.value = .3; b.frequency.value = 900 * Math.pow(7.5, n.b); let x = src.connect(g).connect(b);
   if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = (Math.max(1, Math.min(9, n.s)) - 5) * (tone === 'harp' ? .15 : .06); x = x.connect(p); }
-  x.connect(to); src.start(when); const was = hold.get(n.s); if (was) was.gain.setTargetAtTime(0, when, .02); hold.set(n.s, g); // touching a string again ends its old tone
-  if (c === ctx) { set.add(src); src.onended = () => { set.delete(src); if (held.get(n.s) === g) held.delete(n.s); }; }
+  x.connect(to); src.start(when); const was = hold.get(n.s); if (was) { was.g.gain.setTargetAtTime(0, when, .02); was.src.stop(when + .25); } hold.set(n.s, { g, src }); // touching a string again ends its old tone
+  if (c === ctx) { set.add(src); src.onended = () => { set.delete(src); const h = held.get(n.s); if (h && h.g === g) held.delete(n.s); }; }
 }
 function hush(set = live) { for (const s of set) try { s.stop(); } catch (e) { /* over already */ } set.clear(); held.clear(); }
-let halo = null, tuned = ''; // the strings that nobody touches: they answer when a neighbour of the same pitch is played
-function open(cfg, k) {
-  const fr = H.freqs(cfg, k, 0).slice(1, 10).map(f => f * octave(cfg, k)), id = fr.map(f => f.toFixed(1)).join(); if (id === tuned || !ctx) return; tuned = id; if (halo) { halo.gain.setTargetAtTime(0, ctx.currentTime, .1); halo = null; } if (st.tone !== 'harp') { tuned = ''; return; }
-  const sr = ctx.sampleRate, len = Math.floor(sr * 3), b = ctx.createBuffer(2, len, sr); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (const f of fr) for (let h = 1; h < 4; h++) { const w = 2 * Math.PI * f * h / sr, q = Math.pow(10, -(9 + 9 * h) / 20 / sr), c = 2 * q * Math.cos(w), e = q * q, ph = Math.random() * 6.28; let x = Math.sin(ph) / h, y = Math.sin(ph - w) / h / q; for (let i = 0; i < len; i++) { d[i] += x; const n = c * x - e * y; y = x; x = n; } } }
-  const v = ctx.createConvolver(); v.normalize = true; v.buffer = b; halo = ctx.createGain(); halo.gain.value = .1; room('harp').connect(v).connect(halo).connect(out);
+let tuned = '';
+function open(cfg, k, when = ctx ? ctx.currentTime : 0) { // the harp's open strings follow the tuning
+  if (!ctx || st.tone !== 'harp') return; const fr = H.freqs(cfg, k, 0).slice(1, 10).map(f => f * octave(cfg, k)), id = fr.map(f => f.toFixed(1)).join(); if (id === tuned) return; tuned = id; space(room('harp'), fr, when);
 }
 /* the scholars write up to e''; harp and lyre recordings lie about an octave lower */
 const octave = (cfg, k) => st.low && Math.min(...H.freqs(cfg, k, 0).slice(1, 10)) >= 130 ? .5 : 1;
@@ -117,7 +129,7 @@ function breaths(S, beatsPer, rnd) { // where to breathe: at the end of every li
 }
 function perform(S, human, rnd = Math.random, bpm = st.bpm, tune = st.k) {
   const a = human / 100, bell = () => (rnd() + rnd() + rnd() - 1.5) / .5, fr = H.freqs(S.cfg, tune, 0), oct = octave(S.cfg, tune), sec = bpm / 60; // sec: beats in a second
-  const hz = (e, s) => (e.sharp7 && s === 7 ? fr[4] * Math.pow(2, (S.cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200) : H.freqAt(fr, S.cfg, s)) * Math.pow(2, e.oct || 0) * oct, all = S.ev.flatMap(e => e.s.map(s => Math.log2(hz(e, s)))), mean = all.reduce((x, y) => x + y, 0) / (all.length || 1);
+  const hz = (e, s) => (e.c ? Math.pow(2, e.c[e.s.indexOf(s)] / 1200) : 1) * (e.sharp7 && s === 7 ? fr[4] * Math.pow(2, (S.cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200) : H.freqAt(fr, S.cfg, s)) * Math.pow(2, e.oct || 0) * oct, all = S.ev.flatMap(e => e.s.map(s => Math.log2(hz(e, s)))), mean = all.reduce((x, y) => x + y, 0) / (all.length || 1);
   const VEL = { dyad: .55, note: .78, emb: .55, drone: .32, aud: .65 }, cuts = a ? breaths(S, 4.6 * sec, rnd) : [], notes = [], map = [[0, 0]];
   const lines = S.segs.map((q, i) => { const id = n => S.ev.filter(e => e.t >= S.segs[n][0] - 1e-9 && e.t < S.segs[n][1] - 1e-9).map(e => e.s + ':' + e.d).join(), echo = i > 0 && id(i) === id(i - 1); return { db: a * (bell() * 1.3 - (echo ? 3 : 0)), pace: 1 + a * bell() * .04 }; }), lineAt = t => lines[Math.max(0, S.segs.findIndex(q => t < q[1] - 1e-9))] || { db: 0, pace: 1 };
   const group = new Map(); S.ev.forEach((e, i) => { if (e.kind === 'note' || e.kind === 'emb') { const g = group.get(e.u) || []; g.push(i); group.set(e.u, g); } }); // the notes of one term
@@ -142,7 +154,7 @@ function perform(S, human, rnd = Math.random, bpm = st.bpm, tune = st.k) {
   const total = time + (S.total - beat) * (1 + a * .3); map.push([total, S.total]); return { notes, total, map, cuts: cuts.length };
 }
 async function render(p, secs, o = {}) { // the same thing written into a buffer, for listening tests
-  const keep = { ...st }; Object.assign(st, o); const S = score(p), P = perform(S, st.human), q = 60 / st.bpm, c = new OfflineAudioContext(2, 44100 * secs, 44100), to = room(st.tone, c, c.destination), hold = new Map();
+  const keep = { ...st }; Object.assign(st, o); const S = score(p), P = perform(S, st.human), q = 60 / st.bpm, c = new OfflineAudioContext(2, SR * secs, SR), to = room(st.tone, c, c.destination), hold = new Map(); if (st.tone === 'harp') space(to, H.freqs(S.cfg, st.k, 0).slice(1, 10).map(f => f * octave(S.cfg, st.k)), 0, c);
   for (const n of P.notes) { const w = .1 + n.at * q + n.off; if (w < secs - .1) pluck(n, w, c, st.tone, to, hold); }
   Object.assign(st, keep); return c.startRendering();
 }
@@ -150,14 +162,14 @@ async function render(p, secs, o = {}) { // the same thing written into a buffer
 /* ---------- playing it, once or round and round ---------- */
 let S = null, P = null, idx = 0, base = 0, timer = 0, playing = false;
 const spb = () => 60 / st.bpm, GAP = 3; // beats of silence before the next round
-function round(when) { S = score(st.preset, st.line); P = perform(S, st.human); idx = 0; base = when; open(S.cfg, st.k); follow(); }
+function round(when) { S = score(st.preset, st.line); P = perform(S, st.human); idx = 0; base = when; open(S.cfg, st.k, when); prepare(P.notes); follow(); }
 function next() { // all in turn: the next scholar's reading, in the workbench too
   const i = TURN.indexOf(st.preset); st.preset = TURN[(i + 1) % TURN.length]; st.k = 0; st.line = 'all'; store();
   if (H6) { mine = null; H6.preset(st.preset); H6.S.line = 'all'; sig = signature(); }
 }
 function fill() { // notes are handed over shortly before they are due; a hidden page is woken less often
   if (!playing || st.src !== 'hymn' || !ctx) return;
-  const till = ctx.currentTime + (document.hidden ? 3 : .45);
+  const till = ctx.currentTime + (document.hidden ? 3 : AHEAD);
   for (let guard = 0; guard < 400; guard++) {
     if (idx >= P.notes.length) { const end = base + (P.total + GAP) * spb();
       if (st.loop === 'once') { if (ctx.currentTime > base + P.total * spb() + .4) finish(); break; } // the strings ring on
@@ -194,9 +206,9 @@ function hands(W) { // everything the workbench plays by itself, from a single s
   W.play = (evs, t0, cfg, k) => { // called where the workbench would hand over its notes one by one
     const q = 60 / W.S.bpm; if (!A.ensure()) return { start: 0, spb: q, ctx: null };
     const real = W.S.real, whole = real && evs === real.events, end = Math.max(...evs.map(e => e.t + e.d)) - t0, X = { cfg, ev: evs.map(e => ({ ...e, t: e.t - t0 })).sort((x, y) => x.t - y.t), segs: whole ? real.segs.map(z => [z.start, z.end]).filter(z => z[1] > z[0]) : [[0, end]], total: end }, Y = perform(X, st.human, Math.random, W.S.bpm, k);
-    for (const n of Y.notes.slice(0, 4)) string(n.hz, n.take, st.tone); // ready before the first stroke; the rest are made on the way
+    for (const n of Y.notes.slice(0, 4)) string(n.hz, n.take, st.tone); prepare(Y.notes); // ready before the first stroke; the rest are made on the way
     const start = ctx.currentTime + .12; let j = 0; clearTimeout(more);
-    const go = () => { for (const till = ctx.currentTime + (document.hidden ? 3 : .8); j < Y.notes.length; j++) { const n = Y.notes[j], w = start + n.at * q + n.off; if (w > till) break; pluck(n, w, ctx, st.tone, bus[st.tone], held, bench1); W.vib(n.s, (w - ctx.currentTime) * 1000, Math.min(1, .25 + n.v * .8)); } if (j < Y.notes.length) more = setTimeout(go, 200); }; go();
+    const go = () => { for (const till = ctx.currentTime + (document.hidden ? 3 : AHEAD); j < Y.notes.length; j++) { const n = Y.notes[j], w = start + n.at * q + n.off; if (w > till) break; pluck(n, w, ctx, st.tone, bus[st.tone], held, bench1); W.vib(n.s, (w - ctx.currentTime) * 1000, Math.min(1, .25 + n.v * .8)); } if (j < Y.notes.length) more = setTimeout(go, 200); }; go();
     one = t => { const x = (t - start) / q; return x > Y.total ? t0 + end + x - Y.total : t0 + along(Y.map, x); }; return { start, spb: q, ctx };
   };
   W.where = p => one ? one(ctx.currentTime) : p.t0 + (ctx.currentTime - p.start) / p.spb;
@@ -240,7 +252,7 @@ const title = p => p === 'custom' ? M.custom : H.PRESETS[p].name + ' ' + H.PRESE
 let benchOpen = false; const wide = () => $('mdlg').open && benchOpen && st.src === 'hymn';
 function draw() {
   $('mbtn').setAttribute('aria-pressed', playing); if (!M) return;
-  $('mbtn').title = M.h + (playing ? M.col + (st.src === 'own' ? files[fi] ? files[fi].name : '' : title(st.preset)) : '') + ' (M)'; $('mbtn').setAttribute('aria-label', M.h);
+  $('mbtn').title = M.h + (playing ? M.col + (st.src === 'own' ? files[fi] ? files[fi].name : '' : title(st.preset)) : '') + ' (M)'; $('mbtn').setAttribute('aria-label', M.h); $('mbtn').lastElementChild.textContent = M.short;
   if (!$('mdlg').open) return;
   const own = st.src === 'own', w = wide(); $('mdlg').classList.toggle('wide', w); $('mframe').hidden = !w; $('mown').hidden = !own; if (w) bench();
   document.querySelectorAll('#msrc button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === st.src); b.textContent = M.src[b.dataset.s]; });
@@ -256,13 +268,14 @@ function draw() {
   $('mfiles').innerHTML = files.map((x, i) => `<li${playing && i === fi ? ' class="on"' : ''}><button class="plain" data-f="${i}">${esc(x.name)}</button><button class="plain" data-d="${i}" aria-label="${esc(M.remove + ' ' + x.name)}">×</button></li>`).join('');
   $('mbad').textContent = broken ? M.bad(broken) : '';
 }
-function words(m) { M = m; document.querySelectorAll('[data-m]').forEach(e => { e.textContent = M[e.dataset.m]; }); draw(); }
+function words(m) { M = m; document.querySelectorAll('#mdlg [data-m]').forEach(e => { e.textContent = M[e.dataset.m]; }); draw(); }
 function pick(p) { // another scholar's reading, whole and untransposed
   st.preset = p; st.cfg = null; st.k = 0; st.line = 'all'; st.from = '';
   if (H6) { mine = null; H6.set({ preset: p, cfg: cfgOf(p), bpm: st.bpm, k: 0, line: 'all' }); sig = signature(); }
   again();
 }
-$('mbtn').addEventListener('click', () => { $('mdlg').showModal(); draw(); if (H6) H6.kick(); });
+$('mbtn').classList.toggle('new', !st.seen); // it calls for attention until it has been opened once
+$('mbtn').addEventListener('click', () => { if (!st.seen) { st.seen = true; store(); $('mbtn').classList.remove('new'); } $('mdlg').showModal(); draw(); if (H6) H6.kick(); });
 $('mclose').addEventListener('click', () => $('mdlg').close());
 $('mdlg').addEventListener('click', e => { if (e.target === $('mdlg')) $('mdlg').close(); });
 $('msrc').addEventListener('click', e => { const s = e.target.dataset.s; if (!s || s === st.src) return; const was = playing; if (was) stop(); st.src = s; store(); if (was && (s === 'hymn' || files.length)) start(); else draw(); });

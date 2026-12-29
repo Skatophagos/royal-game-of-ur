@@ -6,16 +6,22 @@
 const Engine = (() => {
   /* Where the houses lie: [column, row] for each step of one side's route.
      Row 2 is that side's own edge, row 1 the middle, row 0 the opponent's edge. The other side is the mirror image. */
-  const own = [[3, 2], [2, 2], [1, 2], [0, 2]], mid = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, 1]);
+  const own = [[3, 2], [2, 2], [1, 2], [0, 2]], mid = (a, b) => Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => [a < b ? a + i : a - i, 1]);
+  const block = [[6, 0], [7, 0], [7, 1], [7, 2], [6, 2]]; // round the far block, in at the opponent's edge
   const ROUTES = {
     bell: [...own, ...mid(0, 7), [7, 2], [6, 2]],                          // Bell's route, the one Finkel follows
-    masters: [...own, ...mid(0, 6), [6, 0], [7, 0], [7, 1], [7, 2], [6, 2]], // Masters: round the far block
+    masters: [...own, ...mid(0, 6), ...block],                             // Masters: round the far block
+    /* The routes below run down the middle row and back again, so that one square can be two houses. */
+    skiriuk: [...own, ...mid(0, 6), ...block, ...mid(6, 0)],                // Skiriuk: off at the near end of the middle row
+    botermans: [...own.slice().reverse(), ...mid(3, 6), ...block.slice().reverse(), ...mid(6, 0)], // Botermans et al. 1987, as drawn by Soubeyrand
+    murray: [...own, ...mid(0, 6), ...block, ...mid(6, 0), ...own.slice().reverse()],              // Murray 1952, home along one's own edge
+    murray2: [...own, ...mid(0, 6), ...block, ...mid(6, 0), [0, 0], [1, 0], [2, 0], [3, 0]],       // the same, home along the opponent's edge
     bm: [...own, ...mid(0, 11)]
   };
   const ROSES = { ur: ['0,0', '0,2', '3,1', '6,0', '6,2'], bm: ['0,0', '0,2', '3,1', '7,1', '11,1'] };
-  /* The assumptions that can be changed. The first value in each list is the default. */
+  /* The assumptions that can be changed. The first value in each list is the default. New values go to the end (see Rec.code). */
   const OPTS = {
-    ur: { route: ['bell', 'masters'], n: [7, 5], dice: ['4', '3'], again: [1, 0], safe: [1, 0], exit: ['exact', 'any'] },
+    ur: { route: ['bell', 'masters', 'skiriuk', 'botermans', 'murray', 'murray2'], n: [7, 5], dice: ['4', '3', 'bell'], again: [1, 0], safe: [1, 0], exit: ['exact', 'any'] },
     bm: { dice: ['ox', 'sum'], oxno: ['lose', 'keep'], sw: ['ros', 'before', 'wild'], order: ['list', 'strict', 'free'],
       safe: [1, 0], exit: ['exact', 'any'], stake: ['full', 'gain', 'none'], swpay: [1, 0] }
   };
@@ -36,7 +42,8 @@ const Engine = (() => {
       const path = ROUTES[s.g === 'bm' ? 'bm' : o.route], ros = [];
       const ids = t => [-1, ...path.map(([c, r]) => c * 3 + (t ? 2 - r : r))];
       path.forEach(([c, r], i) => { if (ROSES[s.g].includes(c + ',' + r)) ros.push(i + 1); });
-      made.set(o, R = { g: s.g, o, n: s.g === 'ur' ? o.n : 5, end: path.length + 1, path, ros, sq: [ids(0), ids(1)] });
+      const sq = ids(0), back = sq.findIndex((c, i) => i && sq.indexOf(c) < i); // back: the first house on a square passed before
+      made.set(o, R = { g: s.g, o, n: s.g === 'ur' ? o.n : 5, end: path.length + 1, back: back < 0 ? Infinity : back, path, ros, sq: [sq, ids(1)] });
     }
     return R;
   }
@@ -50,6 +57,7 @@ const Engine = (() => {
     { id: 'eagle', thr: 10, at: 10, val: 5 }
   ];
   const OX = { 1: 5, 2: 6, 3: 7, 4: 10 }, SIDES = [1, 2, 3, 5];
+  const BELL = [5, 1, 0, 4]; // three dice: what no, one, two, three marked corners count
   const UR_ODDS = [1 / 16, 4 / 16, 6 / 16, 4 / 16, 1 / 16];
   const SUM_ODDS = [[2, 1 / 16], [3, 2 / 16], [4, 3 / 16], [5, 2 / 16], [6, 3 / 16], [7, 2 / 16], [8, 2 / 16], [10, 1 / 16]];
 
@@ -68,11 +76,16 @@ const Engine = (() => {
   }
   const copy = s => ({ ...s, p: [s.p[0].slice(), s.p[1].slice()], ...(s.g === 'bm' ? { e: s.e.slice(), c: s.c.slice() } : {}) });
 
+  const big = s => s.g === 'ur' && rules(s).o.dice === 'bell' && s.d > 3; // Bell's 4 and 5: they alone bring a piece on or off, and earn another throw
   function moves(s, v) {
     const R = rules(s), o = R.o, t = s.t, me = s.p[t], op = s.p[1 - t], out = [];
     if (!v) return out;
     const on = (side, list, c) => list.findIndex(q => q > 0 && q < R.end && R.sq[side][q] === c);
     const tryTo = (i, from, to) => {
+      if (o.dice === 'bell') {
+        if (from === 0) { if (v < 4) return; to = 1; }
+        if (to >= R.end) { if (v < 4 || from !== R.end - 1 && o.exit !== 'any') return; to = R.end; }
+      }
       if (to > R.end) { if (o.exit !== 'any') return; to = R.end; }
       let cap = -1;
       if (to < R.end) {
@@ -123,17 +136,17 @@ const Engine = (() => {
       }
     } else {
       n.ph = 'roll';
-      ev.again = s.g === 'ur' && !!o.again && m.to < R.end && R.ros.includes(m.to);
+      ev.again = big(s) || s.g === 'ur' && !!o.again && m.to < R.end && R.ros.includes(m.to);
       if (!ev.again) n.t = 1 - t;
     }
     return [n, ev];
   }
-  const pass = s => ({ ...copy(s), ph: 'roll', d: null, raw: null, t: 1 - s.t });
+  const pass = s => ({ ...copy(s), ph: 'roll', d: null, raw: null, t: big(s) ? s.t : 1 - s.t });
 
   /* a throw of the dice this game uses; rnd(n) must give a whole number from 0 to n-1 */
   function cast(s, rnd) {
     const o = rules(s).o;
-    if (s.g === 'ur') { const f = Array.from({ length: +o.dice }, () => rnd(2)), k = f.reduce((a, b) => a + b, 0); return { v: k || (o.dice === '3' ? 4 : 0), f }; }
+    if (s.g === 'ur') { const f = Array.from({ length: o.dice === '4' ? 4 : 3 }, () => rnd(2)), k = f.reduce((a, b) => a + b, 0); if (o.dice === 'bell') return { v: BELL[k], f }; return { v: k || (o.dice === '3' ? 4 : 0), f }; }
     if (o.dice === 'sum') { const f = [SIDES[rnd(4)], SIDES[rnd(4)]]; return { v: f[0] + f[1], f }; }
     return { v: 1 + rnd(4), f: [] };
   }
@@ -163,7 +176,7 @@ const Engine = (() => {
     const side = t => s.p[t].reduce((x, p, i) => x + (s.g === 'ur' ? UR_W[Math.round(p * 15 / R.end)] : p ? (p < 4 ? .2 : BM_W[p]) : BM_W[18 + (was(s, t, i) ? 5 : 0) + i]), 0);
     return side(me) - side(1 - me) + cash + (s.t === me ? 1 : -1) * (s.g === 'ur' ? UR_W[16] : BM_W[29]);
   }
-  const odds = s => s.g === 'ur' ? (rules(s).o.dice === '3' ? [[1, 3 / 8], [2, 3 / 8], [3, 1 / 8], [4, 1 / 8]] : UR_ODDS.map((p, v) => [v, p])) : SUM_ODDS;
+  const odds = s => s.g === 'ur' ? (rules(s).o.dice === 'bell' ? [[0, 3 / 8], [1, 3 / 8], [4, 1 / 8], [5, 1 / 8]] : rules(s).o.dice === '3' ? [[1, 3 / 8], [2, 3 / 8], [3, 1 / 8], [4, 1 / 8]] : UR_ODDS.map((p, v) => [v, p])) : SUM_ODDS;
   function value(s, me, depth) {
     if (s.ph === 'over' || depth === 0) return score(s, me);
     const mine = s.t === me, best = a => mine ? Math.max(...a) : Math.min(...a);
@@ -199,6 +212,6 @@ const Engine = (() => {
     if (level === 1 && rnd() < .45) return pick[Math.floor(rnd() * pick.length)][0];
     return pick.reduce((a, b) => b[1] > a[1] ? b : a)[0];
   }
-  return { RULES, OPTS, BIRDS, OX, norm, diff, rules, key, start, moves, play, pass, cast, rolled, oxed, choose, isRos, isShared, copy };
+  return { RULES, ROUTES, OPTS, BIRDS, OX, norm, diff, rules, key, start, moves, play, pass, cast, rolled, oxed, choose, isRos, isShared, copy };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
