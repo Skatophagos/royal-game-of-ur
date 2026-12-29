@@ -7,7 +7,9 @@
      -          nothing can move
    Positions, captures and counters are not written down: the engine works them out again, and with them whether
    everything was allowed. A record x is { g, o, r, kind, day, names, notes }; kind: 0 two people here, 1-3 the computer
-   at that strength, 4 online; day: days since 1 January 2020; notes: { index of a frame: remark }. */
+   at that strength, 4 online; day: days since 1 January 2020; notes: { index of a frame: remark }. x.foe names the
+   opponent of a game against the computer (a key of the engine's FOES): the text of a record gives that name for the
+   dark side, and from the name the opponent is known again when the text is read. */
 const Rec = (() => {
   const E = typeof Engine !== 'undefined' ? Engine : require('./engine.js');
   /* The birds by the signs that write them on the tablet (ll. 1-6): SIM, U4.GAL (U4 is the sign UD), UGA, DAR.LUGAL, TE8 */
@@ -72,7 +74,7 @@ const Rec = (() => {
 
   /* ---------- as text ---------- */
   const NAME = { n: 'pieces', again: 'rosette', sw: 'swallow', swpay: 'entrypay' }, VAL = { 1: 'yes', 0: 'no' };
-  const player = (x, t) => x.names && x.names[t] || (x.kind === 4 ? ['Host', 'Guest'] : x.kind ? ['Player', 'Computer, strength ' + x.kind] : ['Light', 'Dark'])[t];
+  const player = (x, t) => x.names && x.names[t] || (x.kind === 4 ? ['Host', 'Guest'] : x.kind ? ['Player', E.FOES[x.foe] ? E.FOES[x.foe].name : 'Computer, strength ' + x.kind] : ['Light', 'Dark'])[t];
   function write(x, site) {
     const { frames, words } = run(x), s = frames[frames.length - 1].s, clean = t => String(t).replace(/["\\\r\n]/g, ' ').trim();
     const chg = E.diff(x.g, x.o).map(k => (NAME[k] || k) + '=' + (typeof x.o[k] === 'number' && x.o[k] < 2 ? VAL[x.o[k]] : x.o[k])).join(', ');
@@ -115,8 +117,8 @@ const Rec = (() => {
         go(c[0].i + '.' + to);
       } catch (e) { fail(e.why || 'move', at); }
     }
-    const d = /^(\d{4})[.\-/](\d\d?)[.\-/](\d\d?)$/.exec(tags.date || ''), n = [tags.light || '', tags.dark || ''].map(q => q.slice(0, 40)), cs = /^Computer, strength ([123])$/.exec(n[1]);
-    const kind = cs ? +cs[1] : n[0] === 'Host' || n[1] === 'Guest' ? 4 : 0, day = d ? dayOf(+d[1], +d[2], +d[3]) : 0, x = { g, o, r, kind, day: day > 0 && day < NEW ? day : 0, names: ['', ''], notes };
+    const d = /^(\d{4})[.\-/](\d\d?)[.\-/](\d\d?)$/.exec(tags.date || ''), n = [tags.light || '', tags.dark || ''].map(q => q.slice(0, 40)), cs = /^Computer, strength ([123])$/.exec(n[1]), foe = Object.keys(E.FOES).find(f => E.FOES[f].name === n[1]);
+    const kind = foe ? E.FOES[foe].lvl : cs ? +cs[1] : n[0] === 'Host' || n[1] === 'Guest' ? 4 : 0, day = d ? dayOf(+d[1], +d[2], +d[3]) : 0, x = { g, o, r, kind, day: day > 0 && day < NEW ? day : 0, names: ['', ''], notes, ...(foe ? { foe } : {}) };
     x.names = n.map((q, t) => q === player(x, t) ? '' : q);
     return x;
   }

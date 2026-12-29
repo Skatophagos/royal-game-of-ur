@@ -130,8 +130,9 @@ button:disabled{opacity:.45;cursor:default}
    </div>
    <div class="set">
     <div class="seg" id="modes" role="group"><button data-m="ai" data-i="ai"></button><button data-m="two" data-i="two"></button></div>
-    <div class="seg" id="lvls" role="group"><button data-v="1" data-i="l1"></button><button data-v="2" data-i="l2"></button><button data-v="3" data-i="l3"></button></div>
+    <button id="foe" class="foe" aria-haspopup="dialog"></button>
     <div class="two"><button id="obtn" class="obtn"></button><button id="rbtn" data-i="r_btn"></button></div>
+    <button id="pbtn" class="obtn"></button>
     <div class="row"><label class="chk" style="align-items:center"><input type="checkbox" id="route"><span data-i="route"></span></label><label class="chk" style="align-items:center"><input type="checkbox" id="sound"><span data-i="sound"></span></label><button id="anew"></button></div>
     <p class="keyhint" data-i="keyhint"></p>
    </div>
@@ -288,10 +289,52 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
 #olist li.off{opacity:.55}#olist li.off label{cursor:default}
 #olist li.chg legend::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffb36a;margin-left:9px}
 .onote{font-size:15px;color:#ffd9a0;padding-top:10px;max-width:none}.onote:empty{display:none}
+/* the opponent: who sits across the board, the list to choose from, and what was won from them */
+.cun{height:26px;width:auto;max-width:100%;fill:currentColor;flex:none;display:block}
+.foe{display:grid;grid-template:auto 1fr auto/auto 1fr;align-items:center;gap:6px 14px;text-align:left;width:100%;padding:9px 12px}.foe .cun{grid-area:1/2;height:24px;color:var(--shell)}.foe .fw{grid-area:2/2;min-width:0;line-height:1.2}.foe .fw b{display:block;font-size:17px}.foe .fw small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.foe .fc{font-weight:400;font-size:14px;color:var(--shell2);text-decoration:underline;text-underline-offset:3px;justify-self:end;grid-area:3/2}
+#status q{display:block;quotes:none;font-weight:400;font-size:16px;line-height:1.3;color:var(--shell);margin-top:6px;transition:opacity .6s}#status q b{font-weight:700;color:var(--shell2);font-style:normal}#status q.out{opacity:0}
+#status .seal{display:block;font-weight:700;font-size:16px;color:#ffe07a;margin-top:6px;cursor:pointer}#status .seal .cs{font-size:22px;vertical-align:-3px;margin-right:6px}
+.cs{font-family:"Noto Sans Cuneiform",sans-serif;font-weight:400}
+#flist{list-style:none;margin:10px 0 0;padding-block:0}#flist>li{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:8px 18px}#flist>li>*{grid-column:2}
+.fhead{display:flex;gap:10px 16px;align-items:flex-start;flex-wrap:wrap}.fmain{flex:1 1 260px;min-width:0}.fmain h3{font-size:22px;line-height:1.15}.fmain p{max-width:none;font-size:15px;color:var(--soft);line-height:1.35}.fmain .fep{color:var(--shell2)}
+.fside{display:flex;gap:10px;align-items:center;flex:none;margin-left:auto}.fside button{background:var(--red);color:#fff;font-weight:700;min-width:92px}#flist li.cur .fside button{background:var(--shell);color:var(--bitumen)}
+/* the portraits stand in a frame of their own shape, 2 : 3: where a picture ends at an edge, the frame begins */
+.por{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:bottom;background:radial-gradient(circle at 50% 34%,#f9f1dd,#d8c39a);border:2px solid #9a7748;border-radius:8px}
+.foe .por{grid-area:1/1/4/2;width:104px}.por.caught{animation:shiver .16s linear 5}@keyframes shiver{25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
+#flist>li>.fbig{grid-area:1/1/5/2;align-self:start;width:168px;min-height:0;padding:0;border:0;background:none;cursor:zoom-in}#flist>li.zoom{grid-template-columns:minmax(0,1fr)}#flist>li.zoom>*{grid-column:1}#flist>li.zoom>.fbig{grid-area:auto;width:min(100%,480px,calc((100dvh - 190px)*2/3));justify-self:center;cursor:zoom-out}
+@media(max-width:860px){.foe .por{width:84px}}@media(max-width:620px){#flist>li:not(.zoom)>*{grid-column:1/-1}#flist>li:not(.zoom)>.fhead{grid-column:2}#flist>li:not(.zoom)>.fbig{grid-area:1/1;width:104px}}
+.fnew{font-size:13.5px;font-weight:700;background:var(--shell);color:var(--bitumen);border-radius:99px;padding:2px 10px;vertical-align:4px;white-space:nowrap}.fmark{letter-spacing:2px;font-size:15px;color:#ffe07a;white-space:nowrap}.fmark i{font-style:normal;color:var(--line)}.fwon{font-size:26px;color:#ffe07a;line-height:1}
+.fnames{display:flex;gap:8px 22px;flex-wrap:wrap}.fnames figure{margin:0;display:grid;gap:3px}.fnames .cun{height:34px;color:var(--shell)}.fnames figcaption{font-size:13.5px;color:var(--soft)}.fnames .tl{color:var(--ink)}
+.fstyle{max-width:none;font-size:16.5px;line-height:1.4}
+#flist details{font-size:15.5px;line-height:1.5}#flist summary{cursor:pointer;color:var(--shell2);font-weight:700;min-height:32px}#flist details p{max-width:none;margin-top:6px}#flist details h4{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--shell2);margin-top:12px}#flist details ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;color:var(--soft)}#flist details a{color:inherit}
+#flist sup{font-size:.7em}
+#pdlg h3{font-size:19px;margin-top:18px;padding-bottom:6px}.pname{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:6px}.pname span{font-weight:700}.pname input{flex:1 1 200px;min-width:0;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:17px;color:inherit}
+#pled table{border-collapse:collapse;width:100%;font-size:15.5px}#pled th,#pled td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}#pled th{font-size:13.5px;color:var(--shell2);font-weight:700}#pled td.n,#pled th.n{text-align:right;font-variant-numeric:tabular-nums}#pled p{font-size:15px;color:var(--soft)}
+#pseals{list-style:none;margin:0;padding-block:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}#pseals li{background:var(--deep);border-radius:8px;padding:9px 11px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;font-size:14px;line-height:1.3;color:var(--soft)}
+#pseals .cs{grid-row:1/4;font-size:30px;line-height:1.1;color:#ffe07a;min-width:34px;text-align:center}#pseals b{font-size:16px;color:var(--ink);font-style:italic}#pseals li.no{opacity:.62}#pseals li.no .cs{color:var(--line)}#pseals li.no b{font-style:normal}#pseals small{font-size:13px;color:var(--shell2)}
+.pfile{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}.ppaste{display:grid;gap:8px;padding-top:10px}.ppaste textarea{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:6px;color:inherit;font:14px/1.3 ui-monospace,monospace;padding:8px}.ppaste button{justify-self:start}#pmsg{font-weight:700;color:#ffd9a0;padding-block:10px 18px;min-height:1.4em;max-width:none}
 .ofoot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;background:var(--night);padding-block:14px 18px;border-top:1px solid var(--line);margin-top:14px}
 #oapply{background:var(--red);color:#fff;font-weight:700;margin-left:auto}
 @media(max-width:430px){.odlg>*{padding-inline:14px}.ohead h2{font-size:22px}}
 </style>
+<dialog id="fdlg" class="odlg" aria-labelledby="ftitle">
+ <div class="ohead"><h2 id="ftitle" data-i="f_h"></h2><button id="fclose" class="plain" data-i="o_close"></button></div>
+ <p class="olede" data-i="f_new"></p>
+ <ol id="flist"></ol>
+ <p class="onote" data-i="f_note"></p>
+</dialog>
+<dialog id="pdlg" class="odlg" aria-labelledby="ptitle">
+ <div class="ohead"><h2 id="ptitle" data-i="p_h"></h2><button id="pclose" class="plain" data-i="o_close"></button></div>
+ <label class="pname"><span data-i="p_name"></span><input id="pname" maxlength="24" autocomplete="off" spellcheck="false"></label>
+ <p class="fine2" data-i="p_name2"></p>
+ <h3 data-i="p_led"></h3><div id="pled"></div>
+ <h3 id="psealh"></h3><ul id="pseals"></ul>
+ <h3 data-i="p_file"></h3><p class="fine2" data-i="p_merge"></p>
+ <div class="pfile"><button id="psave" data-i="p_save"></button><button id="pload" data-i="p_load"></button><button id="pcopy" class="plain" data-i="p_copy"></button><button id="ppaste" class="plain" data-i="p_paste"></button></div>
+ <div class="ppaste" id="pbox" hidden><textarea id="ptext" spellcheck="false" autocomplete="off" rows="4"></textarea><button id="pread" data-i="p_read"></button></div>
+ <p id="pmsg" role="status"></p>
+ <input type="file" id="pinput" accept=".json,.txt,application/json,text/plain" hidden>
+</dialog>
 <dialog id="odlg" class="odlg" aria-labelledby="otitle">
  <div class="ohead"><h2 id="otitle"></h2><button id="oclose" class="plain" data-i="o_close"></button></div>
  <p class="olede" data-i="o_p"></p>
@@ -307,7 +350,7 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
 .sl{display:grid;grid-template-columns:auto minmax(80px,1fr) 3.4em;gap:8px;align-items:center;flex:1 1 190px;font-size:16px}.sl input{width:100%;accent-color:var(--red);height:30px}.sl output{font-variant-numeric:tabular-nums;color:var(--shell2);font-size:15px}
 .mrow label.se{display:flex;gap:8px;align-items:center;font-size:16px;flex:0 1 auto;min-width:0}.mrow select{min-height:40px;min-width:0;max-width:100%;background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:15px}.mrow option{background:var(--deep);color:var(--ink)}
 #mbench{margin-left:auto;background:var(--lapis);font-weight:700}#mbench::after{content:"▾";margin-left:8px}#mbench[aria-expanded=true]::after{content:"▴"}
-#mdlg.wide #mnote{display:none}#mhint{color:var(--shell2)}@media(max-width:860px){#mdlg.wide .mopts,#mdlg.wide .mx{display:none}}
+#mpnote{flex:1 1 320px;margin:0;font-size:15px;color:var(--shell2)}#mtake{min-height:40px}#mdlg.wide #mnote{display:none}#mhint{color:var(--shell2)}@media(max-width:860px){#mdlg.wide .mopts,#mdlg.wide .mx{display:none}}
 #mframe{flex:1;min-height:0;width:100%;border:0;border-top:1px solid var(--line);padding:0}
 #mown{display:grid;gap:14px;padding-bottom:22px}#mown p,.mbar p{font-size:15px;line-height:1.4;color:var(--soft);max-width:none}
 #mfiles{list-style:none;margin:0;padding:0}#mfiles:empty{display:none}#mfiles li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;border-top:1px solid var(--line);padding:6px 0}#mfiles button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0}#mfiles button:last-child{text-align:center;font-size:20px;padding:0}#mfiles .on button:first-child{color:#ffe07a;font-weight:700}
@@ -322,9 +365,10 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
     <label class="sl" data-h><span data-m="tempo"></span><input type="range" id="mbpm" min="40" max="160" step="2"><output id="mbpmo"></output></label>
     <label class="sl" data-h><span data-m="human"></span><input type="range" id="mhuman" min="0" max="100" step="5"><output id="mhumano"></output></label>
     <label class="sl"><span data-m="vol"></span><input type="range" id="mvol" min="0" max="100" step="5"><output id="mvolo"></output></label></div></div>
-  <div class="mrow" data-h><label class="se"><span data-m="reading"></span><select id="mpreset"></select></label>
+  <div class="mrow" data-h><label class="se"><span data-m="piece"></span><select id="mpiece"></select></label><label class="se"><span data-m="reading"></span><select id="mpreset"></select></label>
    <label class="se mx"><span data-m="tone"></span><select id="mtone"></select></label><label class="se mx"><span data-m="low"></span><select id="mlow"></select></label>
    <button id="mbench" aria-expanded="false" aria-controls="mframe"></button></div>
+  <div class="mrow" id="mprow" hidden><label class="se"><span data-m="gaps"></span><select id="mgaps"></select></label><button id="mtake" data-m="take"></button><p id="mpnote"></p></div>
   <p data-h id="mnote" data-m="note"></p><p id="mhint" hidden></p>
  </div>
  <iframe id="mframe" title="Hurrian Hymn h.6" hidden></iframe>

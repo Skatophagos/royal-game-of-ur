@@ -5,7 +5,10 @@ const fs = require('fs'), path = require('path');
 process.chdir(__dirname);
 const { T } = require('./src/i18n.js');
 const read = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
-const SCRIPTS = ['engine', 'record', 'akkad', 'clay', 'tablet', 'i18n', 'tutor', 'net', 'hymn', 'music', 'ui'];
+const SCRIPTS = ['engine', 'record', 'akkad', 'clay', 'tablet', 'i18n', 'tutor', 'net', 'hymn', 'strings', 'music', 'names', 'foes', 'saga', 'ui'];
+/* portraits of the opponents, if there are any: img/foes/<id>.webp (tools/portraits.py makes them from larger pictures) */
+const PICS = fs.existsSync('img/foes') ? fs.readdirSync('img/foes').filter(f => /^[a-z-]+\.webp$/.test(f)).sort() : [];
+const faces = inline => 'const PORTRAITS = ' + JSON.stringify(Object.fromEntries(PICS.map(f => [f.slice(0, -5), inline ? 'data:image/webp;base64,' + b64('img/foes/' + f) : 'foe-' + f]))) + ';\n';
 const script = f => read(`src/${f}.js`).replace(/\nif \(typeof module[^\n]*\n/g, '\n'); // the last line is only for node
 const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error('expected once: ' + from); return s.replace(from, () => to); };
 
@@ -24,14 +27,15 @@ function workbench() {
   const put = (n, from, to) => { const k = w.split(from).length - 1; if (k !== n) throw new Error(`workbench: ${k} instead of ${n} times: ${from}`); w = w.split(from).join(to); };
   put(1, 'var L = null;', "var L = '{{LANG}}';");
   put(1, "  try { localStorage.setItem('h6-lang', L); } catch (e) {}\n  window", '  window');
-  put(1, '</style>\n</head>', '.langbar{display:none}\n</style>\n</head>'); // it follows the language of the game
-  put(2, "location.hash = 'score'", "showTab('score')");
-  put(2, 'function schedule(evs, t0, cfg, k) {', 'function schedule(evs, t0, cfg, k) {\n  if (window.H6.play) return window.H6.play(evs, t0, cfg, k);');
-  put(2, 'if (!P || !AU.ctx) return;', 'if (!P || !AU.ctx && !P.beat) return;');
-  put(2, 'const beat = P.t0 + (AU.ctx.currentTime - P.start) / P.spb;', 'const beat = P.beat ? P.beat() : window.H6.where(P);');
-  put(2, "showTab(location.hash.slice(1) || 'score');\n})();", `showTab('score');
+  put(1, '</style>\n</head>', '.langbar,#soundBtn,#benchSnd{display:none}\n</style>\n</head>'); // it follows the language of the game, and the sound, the instrument and the pitch are chosen in the panel above it
+  put(6, "'h6:' + k", "'ur-h6:' + k"); // its settings are kept apart from those of the workbench as a page of its own, which may live on the same site
+  put(3, "location.hash = 'score'", "showTab('score')");
+  put(3, 'function schedule(evs, t0, cfg, k) {', 'function schedule(evs, t0, cfg, k) {\n  if (window.H6.play) return window.H6.play(evs, t0, cfg, k);');
+  put(3, 'if (!P || !AU.ctx) return;', 'if (!P || !AU.ctx && !P.beat) return;');
+  put(3, 'const beat = P.t0 + (AU.ctx.currentTime - P.start) / P.spb;', 'const beat = P.beat ? P.beat() : window.H6.where(P);');
+  put(3, "showTab(location.hash.slice(1) || 'score');\n})();", `showTab('score');
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); showTab(a.getAttribute('href').slice(1)); } });
-window.H6 = { S, AU, kick, preset: applyPreset, tempo: v => { $('#bpm').value = v; $('#bpm').oninput(); }, stop: stopPlayback, button: updatePlayBtn,
+window.H6 = { S, AU, kick, preset: applyPreset, tempo: v => { $('#bpm').value = v; $('#bpm').oninput(); }, stop: stopPlayback, button: updatePlayBtn, low: v => { if (SND.low !== v) { SND.low = v; renderBench(); } },
   vib: (s, ms, amp) => { if (s < 10 && s > 0) { pendingVis.push({ s, at: performance.now() + Math.max(0, ms), amp }); kick(); } },
   set: o => { stopPlayback(); S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.bpm = o.bpm; S.line = o.line; S.sel = null; S.k = o.k; [LY.yL, LY.yR] = yokeEnds(S.cfg.dir); layoutLyre(); recompute(); renderBench(); renderView(S.tab); } };
 })();`);
@@ -42,8 +46,9 @@ const inPage = () => 'const H6PAGE = ' + JSON.stringify(workbench()).replace(/<\
 if (process.argv.includes('--artifact')) {
   fs.rmSync('dist/artifact', { recursive: true, force: true }); fs.mkdirSync('dist/artifact', { recursive: true });
   fs.writeFileSync('dist/artifact/index.html', swap(page, '<!--SCRIPTS-->', SCRIPTS.map(f => `<script src="${f}.js"></script>`).join('\n')));
-  for (const l of ['en', 'zh']) fs.writeFileSync(`dist/artifact/h6-${l}.html`, workbench().replace('{{LANG}}', l)); // there the workbench is a file of its own, in each of its two languages
-  SCRIPTS.forEach(f => fs.writeFileSync(`dist/artifact/${f}.js`, script(f)));
+  for (const l of ['en', 'de', 'zh']) fs.writeFileSync(`dist/artifact/h6-${l}.html`, workbench().replace('{{LANG}}', l)); // there the workbench is a file of its own, in each of its three languages
+  SCRIPTS.forEach(f => fs.writeFileSync(`dist/artifact/${f}.js`, (f === 'foes' ? faces(false) : '') + script(f)));
+  for (const f of PICS) fs.copyFileSync('img/foes/' + f, 'dist/artifact/foe-' + f);
   for (const p of ['obv.jpg', 'rev.jpg']) fs.copyFileSync('img/' + p, 'dist/artifact/' + p);
   console.log('dist/artifact written');
 } else {
@@ -67,7 +72,7 @@ if (process.argv.includes('--artifact')) {
     .replace(/<link rel="preconnect"[^\n]*\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^\n]*\n/, () => `<style>\n${fonts}</style>\n`);
   if (/googleapis|claude:search/.test(h) || !h.includes('og:image')) throw new Error('the head was not replaced');
   for (const p of ['obv.jpg', 'rev.jpg']) h = swap(h, `src="${p}"`, `src="data:image/jpeg;base64,${b64('img/' + p)}"`);
-  h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n<script>\n${inPage()}</script>\n` + SCRIPTS.map(f => `<script>\n${script(f)}</script>`).join('\n'));
+  h = swap(h, '<!--SCRIPTS-->', `<!-- PeerJS 1.5.5, MIT licence, https://peerjs.com -->\n<script>${peer}</script>\n<script>\n${inPage()}</script>\n` + SCRIPTS.map(f => `<script>\n${f === 'foes' ? faces(true) : ''}${script(f)}</script>`).join('\n'));
   fs.writeFileSync('index.html', h); fs.writeFileSync('windows/page.html', h); // the second copy is what windows/main.go puts into the program
   console.log(`index.html written, ${(Buffer.byteLength(h) / 1e6).toFixed(2)} MB`);
 }

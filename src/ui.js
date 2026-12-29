@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const E = Engine, esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LANGS = ['en', 'de', 'zh'], KEY = 'ur-twenty-squares';
-const set = { lang: 'en', mode: 'ai', lvl: 2, g: 'ur', route: true, sound: true, games: {}, opts: { ur: E.norm('ur'), bm: E.norm('bm') } }; // opts: the assumptions chosen for each game
+const set = { lang: 'en', mode: 'ai', foe: 'scribe', g: 'ur', route: true, sound: true, games: {}, opts: { ur: E.norm('ur'), bm: E.norm('bm') } }; // opts: the assumptions chosen for each game
 let L = T.en, G = null, my = 0, sel = null, timer = 0, vert = null, drawn = '', sure = 0;
 let link = null, code = '', netSt = 'off', isHost = false;
 
@@ -26,13 +26,13 @@ try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (LANGS.includes(o.lang)) set.lang = o.lang;
   if (['ai', 'two'].includes(o.mode)) set.mode = o.mode;
-  if (int(o.lvl, 1, 3)) set.lvl = o.lvl;
+  set.foe = Foes.MARK[o.foe] ? o.foe : Foes.OLD[o.lvl] || 'scribe'; // lvl: the three strengths of the versions before 1.4
   if (E.RULES[o.g]) set.g = o.g;
   set.route = o.route !== false; set.sound = o.sound !== false; set.akk = o.akk === true;
   for (const g in E.OPTS) set.opts[g] = E.norm(g, { ...(o.opts && o.opts[g]), ...(g === 'bm' && o.wild ? { sw: 'wild' } : {}) }); // o.wild: a switch of the first version
   for (const g in E.OPTS) for (const m of ['ai', 'two']) { const x = o.games && o.games[m + g];
     if (x && x.s && x.s.wild !== undefined) { if (x.s.wild && !x.s.o) x.s.o = E.norm('bm', { sw: 'wild' }); delete x.s.wild; }
-    if (goodGame(x)) set.games[m + g] = fill(x); }
+    if (goodGame(x)) { set.games[m + g] = fill(x); if (m === 'ai' && !E.FOES[x.f]) x.f = set.foe; if (m !== 'ai') delete x.f; } } // f: the opponent of a game against the computer; a game from before there were opponents gets the one its strength has become
 } catch (e) { /* storage may be blocked */ }
 function save() {
   if (cx !== 'local') return void store();
@@ -181,13 +181,96 @@ const canAct = () => {
   if (cx === 'tut') { const w = step().want, ph = G.s.ph; return !ldone && !lbusy && G.s.t === 0 && (w === 'roll' ? ph === 'roll' : w === 'ox' ? ph === 'ox' : w === 'move' && ph !== 'roll'); }
   return G.s.ph !== 'over' && (cx === 'net' ? netSt === 'on' && G.s.t === my && !needAck() : set.mode === 'two' || G.s.t === 0);
 };
-const who = t => cx === 'rep' ? recName(rep.x, t) : mode() === 'two' ? [L.light, L.dark][t] : t === viewer() ? L.you : cx === 'local' ? L.comp : L.other;
+const foeOf = (g = G) => E.FOES[g && g.f] ? g.f : set.foe, foeName = f => Foes.T[set.lang][f].name.replace(/[（(].*$/, '').trim(); // the short name: without the Latin spelling in brackets
+const who = t => cx === 'rep' ? recName(rep.x, t) : mode() === 'two' ? [L.light, L.dark][t] : t === viewer() ? L.you : cx === 'local' ? foeName(foeOf()) : L.other;
 const legal = () => !['ox', 'move'].includes(G.s.ph) ? [] : cx !== 'tut' ? E.moves(G.s, G.s.d)
   : step().want === 'move' ? E.moves(G.s, G.s.d).filter(m => step().only === undefined || m.i === step().only) : [];
 
+/* ---------- the opponents: who sits at the board, what they say, and what is won from them ----------
+   Foes has their cards, lines and seals, NAMES their names in cuneiform, Saga the book of results. The engine plays
+   each of them with a habit of their own (E.chooseAs). A game against the computer keeps its opponent (G.f). */
+const BKEY = KEY + '-book';
+let book = Saga.blank(), won = [], line = null, lineT = 0; // won: seals from the game just ended. line: what the opponent said last, { f, k: the occasion, i: which of its lines, out: faded }
+try { book = Saga.clean(JSON.parse(localStorage.getItem(BKEY) || 'null')); } catch (e) { book = Saga.blank(); }
+const storeBook = () => { try { localStorage.setItem(BKEY, JSON.stringify(book)); } catch (e) { /* fine */ } };
+const tally = g => { try { return Saga.look({ g: g.s.g, o: g.s.o, r: g.r }).caps; } catch (e) { return [0, 0]; } }; // pieces taken so far by each side
+function seat() { if (!G) return; if (cx === 'local' && set.mode === 'ai') { if (!E.FOES[G.f]) G.f = set.foe; } else delete G.f; }
+function speak(kind, often = 1) {
+  if (Math.random() > often) return; const f = foeOf(), a = Foes.T[set.lang][f].say[kind]; if (!a) return;
+  let i = Math.floor(Math.random() * a.length); if (line && line.f === f && line.k === kind && line.i === i) i = (i + 1) % a.length; // not the same words twice running
+  line = { f, k: kind, i, out: false }; clearTimeout(lineT); const mine = line; lineT = setTimeout(() => { if (line === mine) { line.out = true; if (cx === 'local' && G) render(); } }, 9000);
+}
+function greet() { won = []; if (cx === 'local' && set.mode === 'ai') speak('start'); else line = null; }
+function react(ev, s) { // the opponent has something to say about what has just happened
+  if (cx !== 'local' || set.mode !== 'ai') return;
+  if (s.ph === 'over') return speak(s.w === 1 ? 'win' : 'lose');
+  if (ev.k === 'roll' && ev.t === 1 && ev.v === 0) return speak('zero', .7);
+  if (ev.k !== 'mv') return; const R = E.rules(s);
+  if (ev.t === 0) { if (ev.cap >= 0) speak('lost', .8); return; }
+  if (ev.cap >= 0) speak('cap', .85); else if (ev.to === R.end) speak('home', .45); else if (R.ros.includes(ev.to)) speak('ros', .45); else speak('caught', .28); // only the schoolboy has lines for this: somebody is always watching him
+}
+const sealOf = id => Foes.SEALS.find(q => q.id === id);
+function sayHTML() { // under the status line: the opponent's words, in the language of the page, and a seal just won
+  const q = line && line.f === foeOf() ? Foes.T[set.lang][line.f].say[line.k][line.i] : '';
+  return (q ? `<q${line.out ? ' class="out"' : ''}><b>${esc(foeName(line.f))}</b> ${esc(L.qq[0] + q + L.qq[1])}</q>` : '') +
+    won.map(id => `<span class="seal" data-seal="${id}"><span class="cu cs" aria-hidden="true">${sealOf(id).sign}</span>${esc(L.s_seal + L.col)}<i>${esc(sealOf(id).t)}</i> · ${esc(Foes.S[set.lang][id][0])}</span>`).join('');
+}
+function seal(ids) { const got = Saga.grant(book, ids, today()); if (got.length) { storeBook(); won = [...won, ...got]; } return got; } // a seal that does not come with a result
+const rich = t => t.replace(/\{([^}]+)\}/g, '<sup>$1</sup>'); // the cards are written here, with their own <i>; only the determinatives are raised
+const cun = n => `<svg class="cun" viewBox="${n.box.join(' ')}" role="img" aria-label="${esc(n.tl.replace(/[{}]/g, ''))}"><path d="${n.d}"/></svg>`;
+const pic = (f, cls = '') => PORTRAITS[f] ? `<img class="por${cls}" src="${PORTRAITS[f]}" alt="" width="480" height="720">` : ''; // no words for it: it says nothing that the name beside it does not
+function drawFoe() {
+  const f = foeOf(), t = Foes.T[set.lang][f], caught = line && line.f === f && line.k === 'caught' && !line.out, h = (caught && PORTRAITS[f + '-caught'] ? pic(f + '-caught') : pic(f, caught ? ' caught' : '')) + cun(NAMES[f][0]) + `<span class="fw"><b>${esc(t.name)}</b><small>${t.ep}</small></span><span class="fc">${esc(L.f_change)}</span>`;
+  if ($('foe').dataset.k !== h) { $('foe').dataset.k = h; $('foe').innerHTML = h; $('foe').setAttribute('aria-label', L.f_btn + L.col + t.name); }
+}
+const marks = n => `<span class="fmark" role="img" aria-label="${esc(L.f_str(n))}" title="${esc(L.f_str(n))}">${'●'.repeat(n)}<i>${'●'.repeat(5 - n)}</i></span>`;
+function drawFoes() {
+  const cur = foeOf(), on = G.s.ph !== 'over';
+  $('flist').innerHTML = Foes.ORDER.map(f => { const t = Foes.T[set.lang][f], q = sealOf(f), beat = book.seals[f] !== undefined;
+    return `<li${f === cur ? ' class="cur"' : ''}>${PORTRAITS[f] ? `<button class="fbig" aria-expanded="false" aria-label="${esc(L.f_big + L.col + t.name)}">${pic(f)}</button>` : ''}<div class="fhead"><div class="fmain"><h3>${esc(t.name)}${f === 'pupil' ? ` <span class="fnew">${esc(L.f_novice)}</span>` : ''}</h3><p class="fep">${t.ep}</p><p>${esc(t.when)}</p></div>
+      <div class="fside">${beat ? `<span class="fwon cu" role="img" aria-label="${esc(L.f_beaten)}" title="${esc(L.f_beaten + L.col + q.t)}">${q.sign}</span>` : ''}${marks(Foes.MARK[f])}<button data-play="${f}">${esc(f === cur && on ? L.f_cur : L.f_play)}</button></div></div>
+      <div class="fnames">${NAMES[f].map(n => `<figure>${cun(n)}<figcaption><span class="tl">${mark(n.tl)}</span> · ${esc(L.f_lang[n.l] + L.sep + L.f_script[Foes.SCRIPT[n.f]])}</figcaption></figure>`).join('')}</div>
+      <p class="fstyle">${esc(t.style)}</p>
+      <details><summary>${esc(L.f_tab)}</summary><p>${rich(t.tab)}</p><h4>${esc(L.f_read)}</h4><p>${rich(t.read)}</p><h4>${esc(L.f_src)}</h4><ul>${Foes.SRC[f].map(q2 => `<li>${q2[1] ? `<a href="${q2[1]}" target="_blank" rel="noopener">${q2[0]}</a>` : q2[0]}</li>`).join('')}</ul></details></li>`; }).join('');
+}
+$('foe').addEventListener('click', () => { drawFoes(); $('fdlg').showModal(); $('fdlg').scrollTop = 0; const c = $('flist').querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); });
+$('flist').addEventListener('click', e => { const f = e.target.dataset.play, big = e.target.closest('.fbig');
+  if (big) { const on = big.parentNode.classList.toggle('zoom'); big.setAttribute('aria-expanded', on); big.scrollIntoView({ block: 'nearest' }); return; } // the portrait at its full size, and back
+  if (!f || !E.FOES[f]) return; $('fdlg').close();
+  if (f === foeOf() && G.s.ph !== 'over') return; // the one who is at the board already
+  set.foe = f; newGame(); });
+function drawBook() {
+  if (document.activeElement !== $('pname')) $('pname').value = book.name;
+  const tb = Saga.table(book).filter(r => r.n), sum = tb.reduce((a, r) => [a[0] + r.n, a[1] + r.w], [0, 0]), row = (a, n, w) => `<tr><td>${a}</td><td class="n">${n}</td><td class="n">${w}</td><td class="n">${n - w}</td></tr>`;
+  $('pled').innerHTML = tb.length ? `<table><thead><tr><th>${esc(L.p_col[0])}</th>${[1, 2, 3].map(i => `<th class="n">${esc(L.p_col[i])}</th>`).join('')}</tr></thead><tbody>${tb.map(r => row(esc(foeName(r.f)), r.n, r.w)).join('')}${tb.length > 1 ? row('', sum[0], sum[1]) : ''}</tbody></table>` : `<p>${esc(L.p_none)}</p>`;
+  $('psealh').textContent = L.p_seals(Object.keys(book.seals).length, Foes.SEALS.length);
+  $('pseals').innerHTML = Foes.SEALS.map(q => { const d = book.seals[q.id], x = Foes.S[set.lang][q.id];
+    if (d === undefined && q.hid) return `<li class="no"><span class="cs" aria-hidden="true">?</span><b>${esc(L.p_hid)}</b><span>${esc(L.p_hid2)}</span></li>`; // what a hidden seal is for is not told before it is won
+    return `<li${d === undefined ? ' class="no"' : ''}><span class="cu cs" title="${esc(q.sn)}" aria-hidden="true">${q.sign}</span><b lang="akk">${esc(q.t)}</b><span>${esc(L.qq[0] + x[0] + L.qq[1])}</span><span>${esc(x[1])}${d === undefined ? '' : ' ' + esc(x[2])}</span><small>${esc(d === undefined ? L.p_open : L.p_day(Rec.ymd(d).join('-')))}</small></li>`; }).join('');
+}
+const pmsg = t => { $('pmsg').textContent = t; };
+$('pbtn').addEventListener('click', () => { pmsg(''); $('pbox').hidden = true; drawBook(); $('pdlg').showModal(); $('pdlg').scrollTop = 0; });
+$('status').addEventListener('click', e => { if (e.target.closest('.seal')) $('pbtn').click(); });
+for (const d of ['fdlg', 'pdlg']) { $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close(); }); $(d).addEventListener('close', () => render()); }
+$('fclose').addEventListener('click', () => $('fdlg').close()); $('pclose').addEventListener('click', () => $('pdlg').close());
+$('pname').addEventListener('input', e => { book.name = Saga.name(e.target.value); storeBook(); });
+$('pname').addEventListener('change', e => { e.target.value = book.name; });
+const bookText = () => Saga.pack(book, recs, today());
+$('psave').addEventListener('click', () => give(new Blob([bookText()], { type: 'application/json' }), ['royal-game-of-ur', 'book', ...(book.name ? [book.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')] : []), Rec.ymd(today()).join('-')].filter(Boolean).join('_') + '.json'));
+$('pcopy').addEventListener('click', e => copy(bookText(), e.currentTarget));
+function readBook(text) { // what comes in is added to what is here
+  const U = Saga.unpack(text); if (!U) return pmsg(L.p_bad);
+  const m = Saga.merge(book, U.book, U.recs, recs, MAXREC); storeBook(); storeRecs(); drawBook(); if (!$('v-records').hidden && !rep) drawList();
+  pmsg(m.led + m.rec + m.seals ? L.p_ok(m.led, m.rec, m.seals) : L.p_same);
+}
+$('pload').addEventListener('click', () => $('pinput').click());
+$('pinput').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) readBook(f.size < 3e7 ? await f.text() : ''); });
+$('ppaste').addEventListener('click', () => { $('pbox').hidden = !$('pbox').hidden; if (!$('pbox').hidden) $('ptext').focus(); });
+$('pread').addEventListener('click', () => { readBook($('ptext').value); $('ptext').value = ''; $('pbox').hidden = true; });
+
 /* ---------- one step of the game ---------- */
 function commit(s, ev) {
-  G = { s, n: G.n + 1, h: [{ n: G.n + 1, ev }, ...G.h].slice(0, 30), r: G.r && [...G.r, Rec.item(ev)] }; hear([ev]); keep();
+  G = { s, n: G.n + 1, h: [{ n: G.n + 1, ev }, ...G.h].slice(0, 30), r: G.r && [...G.r, Rec.item(ev)], ...(G.f ? { f: G.f } : {}) }; hear([ev]); keep(); react(ev, s);
   sel = null;
   if (cx === 'net' && link) link.send(pack(G));
   save(); render(true); schedule();
@@ -195,7 +278,7 @@ function commit(s, ev) {
 const pack = g => ({ n: g.n, s: g.s, h: g.h.slice(0, 10) });
 function fresh(g, n = 0, o = set.opts[g]) { const first = rnd(2); return { s: E.start(g, first, o), n: n + 1, h: [{ n: n + 1, ev: { k: 'start', t: first } }], r: [Rec.item({ k: 'start', t: first })] }; }
 function newGame(g = G.s.g, o = g === G.s.g ? G.s.o : set.opts[g]) { // the same game again keeps its assumptions
-  G = fresh(g, G.n, o); sel = null;
+  G = fresh(g, G.n, o); sel = null; seat(); greet();
   if (cx === 'local') set.g = g;
   if (cx === 'net' && link) { link.send(pack(G)); if (isHost) link.card({ g, o: G.s.o }); }
   save(); drawNet(); render(); schedule();
@@ -225,7 +308,7 @@ function schedule() {
   if (!auto) return;
   timer = setTimeout(() => {
     if (G.s.ph === 'roll') return doRoll();
-    const c = E.choose(G.s, set.lvl);
+    const f = foeOf(), k = f === 'hammurabi' ? tally(G) : null, c = E.chooseAs(G.s, f, k && { lost: k[0], took: k[1] }); // Hammurabi keeps count of the pieces taken
     c.m ? doMove(c.m) : c.ox ? doOx() : doPass();
   }, s.ph === 'roll' ? 750 : 950);
 }
@@ -331,13 +414,13 @@ function render(moved) {
     const x = st.x[LANGS.indexOf(set.lang)], n = LESSON[lg].length;
     const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
     put('cstep', L.t_step(lk + 1, n)); $('cbar').style.width = (lk + 1) / n * 100 + '%'; put('ctext', x[0]); put('cdone', ldone && x[1] || '');
-  } else if (cx === 'rep') drawRep(); else $('status').textContent = statusText();
+  } else if (cx === 'rep') drawRep(); else { if (cx === 'local' && set.mode === 'ai') drawFoe(); const h = esc(statusText()) + (cx === 'local' && set.mode === 'ai' ? sayHTML() : ''); if ($('status').dataset.k !== h) { $('status').dataset.k = h; $('status').innerHTML = h; } }
   $('dice').innerHTML = diceHTML();
   if (moved && ['roll', 'ox'].includes(G.h[0].ev.k)) { $('dice').classList.remove('go2'); void $('dice').offsetWidth; $('dice').classList.add('go2'); }
   const btn = [];
   if (cx === 'rep') btn.push(...repButtons());
   else if (tut) {
-    if (st.want === 'end') btn.push(['toplay', L.t_play], ['other', lg === 'ur' ? L.t_other : L.t_other2, 'second']);
+    if (st.want === 'end') btn.push(['toplay', L.t_play], ['topick', L.f_h, 'second'], ['other', lg === 'ur' ? L.t_other : L.t_other2, 'second']);
     else if (act && st.want === 'roll') btn.push(['roll', L.roll]);
     else if (act && st.want === 'ox') btn.push(['ox', L.rollox]);
     else if (act) btn.push(['', L.t_tap, 'hint', 1]);
@@ -354,9 +437,10 @@ function render(moved) {
   if (g === 'bm') { const a = viewer(); $('purse').innerHTML = [[who(a), s.c[a]], [L.pool, s.pool], [who(1 - a), s.c[1 - a]]].map(([k, n]) => `<div><b>${n}</b>${esc(k)}</div>`).join(''); }
   $('log').innerHTML = G.h.map(h => `<li>${say(h)}</li>`).join('');
   const pressed = (q, f) => document.querySelectorAll(q).forEach(b => b.setAttribute('aria-pressed', f(b.dataset)));
-  pressed('#sets button', d => d.g === g); pressed('#modes button', d => d.m === set.mode); pressed('#lvls button', d => +d.v === set.lvl);
+  pressed('#sets button', d => d.g === g); pressed('#modes button', d => d.m === set.mode);
   $('sets').hidden = cx === 'rep' || cx === 'net' && (!isHost || s.ph !== 'over');
-  $('modes').hidden = cx !== 'local'; $('lvls').hidden = mode() !== 'ai'; $('net').hidden = cx !== 'net';
+  $('modes').hidden = cx !== 'local'; $('foe').hidden = mode() !== 'ai'; $('pbtn').hidden = cx !== 'local'; $('net').hidden = cx !== 'net'; if (mode() === 'ai') drawFoe();
+  $('pbtn').textContent = L.p_btn(Object.keys(book.seals).length, Foes.SEALS.length);
   $('anew').hidden = cx === 'net' && netSt !== 'on'; $('anew').textContent = sure ? L.sure : L.anew;
   $('rsheet').hidden = $('repbar').hidden = cx !== 'rep'; if (cx === 'rep') { const t = rep.from ? L.r_back : L.r_list; if ($('rback').dataset.k !== t) { $('rback').dataset.k = t; $('rback').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>' + esc(t); } }
   $('rbtn').hidden = cx === 'net' && !(G.r && G.r.length > 1);
@@ -373,7 +457,7 @@ function show(v) {
   $('v-records').hidden = v !== 'records' || !!rep; if (!$('v-records').hidden) drawList();
   $('v-lobby').hidden = v !== 'lobby' || room; $('v-rules').hidden = v !== 'tutorial'; $('v-tablet').hidden = v !== 'tablet';
   document.querySelectorAll('#views a').forEach(a => { if (a.dataset.w === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (v === 'play' && !G) G = set.games[set.mode + set.g] || fresh(set.g);
+  if (v === 'play' && !G) { const had = set.games[set.mode + set.g]; G = had || fresh(set.g); seat(); if (!had) greet(); }
   if (v === 'tutorial') { if (!G || !ldone) setStep(lg, lk); drawRules(); }
   if (v === 'lobby' || room) openLobby(); else shutLobby();
   drawLobby(); drawNet(); dot(); render(); schedule();
@@ -578,19 +662,18 @@ $('go').addEventListener('click', e => {
   if (a === 'next') return setStep(lg, lk + 1);
   if (a === 'back') return setStep(lg, lk - 1);
   if (a === 'other') { setStep(lg === 'ur' ? 'bm' : 'ur', 0); drawRules(); return; }
-  if (a === 'toplay') { set.mode = 'ai'; set.lvl = 1; set.g = lg; kept.local = null; set.games['ai' + lg] = fresh(lg, 0, E.norm(lg)) /* straight from the lesson: the rules it taught */; const g = lg; setStep(g, 0); show('play'); save(); location.hash = 'start'; return; }
+  if (a === 'toplay' || a === 'topick') { set.mode = 'ai'; set.foe = 'pupil'; set.g = lg; kept.local = null; set.games['ai' + lg] = fresh(lg, 0, E.norm(lg)) /* straight from the lesson: the rules it taught */; const g = lg; setStep(g, 0); show('play'); greet(); render(); save(); location.hash = 'start'; if (a === 'topick') $('foe').click(); return; } // the schoolboy is at the board, but anybody can be asked instead
   if (!canAct()) return;
   if (a === 'roll') doRoll();
   if (a === 'ox' && G.s.ph === 'ox') doOx();
   if (a === 'pass' && G.s.ph === 'ox') doPass();
 });
-const load = () => { G = set.games[set.mode + set.g] || fresh(set.g); sel = null; save(); render(); schedule(); };
+const load = () => { const had = set.games[set.mode + set.g]; G = had || fresh(set.g); sel = null; seat(); if (!had) greet(); save(); render(); schedule(); };
 $('sets').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.dataset.g === G.s.g) return;
   if (cx === 'tut') { setStep(b.dataset.g, 0); drawRules(); } else if (cx === 'net') newGame(b.dataset.g); else { set.g = b.dataset.g; load(); }
 });
 $('modes').addEventListener('click', e => { const m = e.target.dataset.m; if (!m || m === set.mode) return; set.mode = m; load(); });
-$('lvls').addEventListener('click', e => { if (e.target.dataset.v) { set.lvl = +e.target.dataset.v; save(); render(); } });
 $('sound').addEventListener('change', e => { set.sound = e.target.checked; save(); hear([{ k: 'mv' }]); });
 $('rbtn').addEventListener('click', () => seeNow());
 $('route').addEventListener('change', e => { set.route = e.target.checked; save(); render(); });
@@ -607,23 +690,26 @@ const RKEY = KEY + '-records', MAXREC = 200;
 let recs = [];
 try { recs = JSON.parse(localStorage.getItem(RKEY) || '[]').filter(q => q && typeof q.c === 'string' && Array.isArray(q.n) && q.n.length === 2 && q.n.every(n => typeof n === 'string')).slice(0, MAXREC); } catch (e) { recs = []; }
 const storeRecs = () => { try { localStorage.setItem(RKEY, JSON.stringify(recs)); } catch (e) { /* fine */ } };
-const recName = (x, t) => x.names[t] || (x.kind === 4 ? [L.r_host, L.r_guest] : x.kind ? [L.r_player, L.comp + (set.lang === 'zh' ? `（${L['l' + x.kind]}）` : ` (${L['l' + x.kind]})`)] : [L.light, L.dark])[t];
+const recName = (x, t) => x.names[t] || (x.kind === 4 ? [L.r_host, L.r_guest] : x.kind ? [x.mine && book.name || L.r_player, x.foe ? foeName(x.foe) : L.comp + (set.lang === 'zh' ? `（${L['l' + x.kind]}）` : ` (${L['l' + x.kind]})`)] : [L.light, L.dark])[t]; // x.foe: the opponent of a game played here; x.mine: it was played in this browser
 const today = () => { const d = new Date(); return Rec.dayOf(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
 const recOf = (g, net = cx === 'net') => { // null if the events do not add up to the position on the board
-  try { const x = { g: g.s.g, o: g.s.o, r: g.r, kind: net ? 4 : set.mode === 'ai' ? set.lvl : 0, day: today(), names: ['', ''] }, f = Rec.run(x).frames, e = f[f.length - 1].s;
+  try { const x = { g: g.s.g, o: g.s.o, r: g.r, kind: net ? 4 : set.mode === 'ai' ? E.FOES[foeOf(g)].lvl : 0, day: today(), names: ['', ''] }, f = Rec.run(x).frames, e = f[f.length - 1].s;
     return JSON.stringify([e.p, e.t, e.ph, e.c]) === JSON.stringify([g.s.p, g.s.t, g.s.ph, g.s.c]) ? Rec.whole(x) : null; } catch (e) { return null; }
 };
 function keep(g = G) { // called after every step
   if (!g || g.s.ph !== 'over' || !g.r || cx === 'tut' || cx === 'rep') return;
   const x = recOf(g, g !== G || cx === 'net'); if (!x) return;
+  const ai = g === G && cx === 'local' && set.mode === 'ai', f = ai ? foeOf(g) : '';
+  if (ai) { const a = Saga.note(book, x, f, 0, Music.playing && Music.st.src === 'hymn'); if (a.fresh) storeBook(); if (a.got.length) won = a.got; } // the result and what it brings
   const c = Rec.code(x); if (recs.some(q => q.c === c)) return;
-  recs.unshift({ c, n: ['', ''] }); recs.length = Math.min(recs.length, MAXREC); storeRecs();
+  recs.unshift({ c, n: ['', ''], ...(f ? { f } : {}) }); recs.length = Math.min(recs.length, MAXREC); storeRecs();
 }
 /* from: the view of the game a record was opened from, to go back there */
-function openRec(x, mine = -1, k = 0, from = '') { rep = { x, ...Rec.run(x), k, on: false, mine, sheet: '', from }; if (view === 'records') { $('v-records').hidden = true; } show('records'); scrollTo(0, 0); }
+function openRec(x, mine = -1, k = 0, from = '') { if (recs[mine]) { x.mine = true; if (recs[mine].f) x.foe = recs[mine].f; } else if (x.kind >= 1 && x.kind <= 3) { const f = Foes.ORDER.find(q => Foes.LATIN[q] === x.names[1]); if (f) { x.foe = f; x.names[1] = ''; } } // a record written out here names its opponent
+  rep = { x, ...Rec.run(x), k, on: false, mine, sheet: '', from }; if (view === 'records') { $('v-records').hidden = true; } show('records'); scrollTo(0, 0); }
 function seeNow() { // the record of the game on the board, finished or not
   const x = recOf(G); if (!x) { $('status').textContent = L.r_gap; return; }
-  const c = Rec.code(x), i = recs.findIndex(q => q.c === c); if (i >= 0) x.names = recs[i].n.slice();
+  const c = Rec.code(x), i = recs.findIndex(q => q.c === c); if (i >= 0) x.names = recs[i].n.slice(); else if (cx === 'local' && set.mode === 'ai') { x.mine = true; x.foe = foeOf(); }
   openRec(x, i, G.s.ph === 'over' ? 0 : x.r.length - 1, cx === 'net' ? 'lobby' : 'play');
   try { history.pushState(null, '', '#records'); } catch (e) { /* fine */ }
 }
@@ -658,7 +744,7 @@ const repButtons = () => ['first', 'prev', 'play', 'next', 'last'].map(a => { co
   return [a, L['r_' + p], a === 'play' ? '' : 'second', (a === 'first' || a === 'prev') && !at || (a === 'next' || a === 'last') && at === end, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p]}"/></svg>`]; });
 function drawRep() {
   const { x, frames, words, k } = rep, f = frames[k], s = f.s, wi = words.findIndex(w => w.a <= k && k <= w.b), note = x.notes && x.notes[k];
-  $('status').innerHTML = say(f) + (s.ph === 'over' ? `<em>${esc(L.s_lose(who(s.w)))}</em>` : '') + (note ? `<em>${esc(note)}</em>` : '');
+  $('status').dataset.k = ''; $('status').innerHTML = say(f) + (s.ph === 'over' ? `<em>${esc(L.s_lose(who(s.w)))}</em>` : '') + (note ? `<em>${esc(note)}</em>` : '');
   const key = set.lang + words.length + x.names.join('~') + !!set.akk;
   if (rep.sheet !== key) {
     rep.sheet = key; $('sheet').scrollTop = 0; $('sheet').className = set.akk ? 'akk cu' : ''; $('rakk').textContent = L.r_akk; $('rakk').setAttribute('aria-pressed', !!set.akk); $('rgloss').hidden = !set.akk; rep.akk = set.akk ? Akk.sheet(x) : null;
@@ -691,7 +777,7 @@ function drawTrace() { // where the last piece came from, and the numbers of all
 }
 /* the list */
 function drawList() {
-  $('recl').innerHTML = recs.map((q, i) => { let x, e; try { x = Rec.decode(q.c); x.names = q.n; const f = Rec.run(x).frames; e = f[f.length - 1].s; } catch (err) { return ''; }
+  $('recl').innerHTML = recs.map((q, i) => { let x, e; try { x = Rec.decode(q.c); x.names = q.n; x.mine = true; if (q.f) x.foe = q.f; const f = Rec.run(x).frames; e = f[f.length - 1].s; } catch (err) { return ''; }
     const d = new Date(Rec.ymd(x.day).join('-') + 'T12:00').toLocaleDateString(set.lang === 'zh' ? 'zh-CN' : set.lang, { dateStyle: 'medium' }), n = E.diff(x.g, x.o).length;
     return `<li><div><b>${esc(recName(x, 0))} ${Rec.result(e).join(' : ')} ${esc(recName(x, 1))}</b><small>${esc([d, x.g === 'ur' ? L.tab_ur : L.tab_bm, L.r_kind[x.kind], n ? L.o_btn + L.col + L.o_n(n) : ''].filter(Boolean).join(' · '))}</small></div><button data-r="${i}">${esc(L.r_replay)}</button><button data-x="${i}">${esc(L.r_del)}</button></li>`; }).join('') || `<li class="none">${esc(L.r_none)}</li>`;
 }
@@ -708,8 +794,9 @@ $('v-records').addEventListener('dragover', e => e.preventDefault());
 $('v-records').addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openText(f.size < 5e5 ? await f.text() : ''); });
 $('sheet').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.g) return gloss(...akkLines(rep.akk)[+b.dataset.g].slice(1)); if (b) { clearTimeout(repT); rep.on = false; repGo(rep.words[+b.dataset.k].b, true); } });
 for (const t of [0, 1]) $('rn' + t).addEventListener('input', e => { if (!rep) return; rep.x.names[t] = e.target.value.trim().replace(/~/g, '-'); rep.sheet = set.lang + rep.words.length + rep.x.names.join('~') + !!set.akk; if (recs[rep.mine]) { recs[rep.mine].n = rep.x.names.slice(); storeRecs(); } render(); });
-const recText = () => { const c = document.querySelector('link[rel=canonical]'); return set.akk ? Akk.write(rep.x) : Rec.write(rep.x, c ? c.href : ''); };
-$('rakk').addEventListener('click', () => { set.akk = !set.akk; save(); render(); });
+const named = x => ({ ...x, names: [x.names[0] || (x.mine && x.kind >= 1 && x.kind <= 3 ? book.name : ''), x.names[1]] }); // written out, a record carries the player's name; the opponent's comes from x.foe
+const recText = () => { const c = document.querySelector('link[rel=canonical]'); return set.akk ? Akk.write(named(rep.x)) : Rec.write(named(rep.x), c ? c.href : ''); };
+$('rakk').addEventListener('click', () => { set.akk = !set.akk; save(); if (set.akk) seal(['dubsar']); render(); });
 $('rclay').addEventListener('click', async () => { const cv = $('ccan'); cv.setAttribute('aria-label', L.r_clay); $('cdlg').showModal(); $('cdlg').scrollTop = 0; await Clay.draw(cv, rep.x, changes(rep.x.g, rep.x.o).join(' · ')); });
 $('cclose').addEventListener('click', () => $('cdlg').close());
 $('csave').addEventListener('click', () => { // on black, like a museum photograph, and small enough to send
@@ -720,7 +807,7 @@ $('rfile').addEventListener('click', () => {
 const recFile = ext => ['royal-game-of-ur', ...(rep.x.day ? [Rec.ymd(rep.x.day).join('-')] : []), Rec.result(rep.frames[rep.frames.length - 1].s).join('-'), ...(ext === 'txt' && set.akk ? ['akkadian'] : [])].join('_') + '.' + ext;
 const give = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 $('rtext').addEventListener('click', e => copy(recText(), e.currentTarget));
-$('rlink').addEventListener('click', e => { const n = rep.x.names.map(encodeURIComponent); copy(home() + '#game-' + Rec.code(rep.x) + (n[0] || n[1] ? '~' + n.join('~') : ''), e.currentTarget); });
+$('rlink').addEventListener('click', e => { const q = named(rep.x), n = [q.names[0], q.names[1] || (q.foe ? Foes.LATIN[q.foe] : '')].map(encodeURIComponent); /* a link has no place for the opponent but the name */ copy(home() + '#game-' + Rec.code(rep.x) + (n[0] || n[1] ? '~' + n.join('~') : ''), e.currentTarget); });
 $('rback').addEventListener('click', () => { // to the game the record was opened from, or to the list
   const v = rep && rep.from || 'records'; if (v === 'records') rep = null; show(v); try { location.hash = { play: '#start', lobby: '#lobby', records: '#records' }[v]; } catch (e) { /* the view has changed anyway */ } });
 $('rlist').addEventListener('click', () => { rep = null; show('records'); try { history.replaceState(null, '', '#records'); } catch (e) { /* fine */ } });

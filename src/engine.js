@@ -212,6 +212,40 @@ const Engine = (() => {
     if (level === 1 && rnd() < .45) return pick[Math.floor(rnd() * pick.length)][0];
     return pick.reduce((a, b) => b[1] > a[1] ? b : a)[0];
   }
-  return { RULES, ROUTES, OPTS, BIRDS, OX, norm, diff, rules, key, start, moves, play, pass, cast, rolled, oxed, choose, isRos, isShared, copy };
+  /* ---------- opponents: the same judgement, and a habit that comes before it ----------
+     lvl   how far it looks, as in choose; a record of the game gives it as the computer's strength
+     rule  any:   moves whatever comes to hand, every time
+           cap:   takes a piece whenever it can, the one that is furthest along first; otherwise goes where it can take next
+           ros:   goes to a rosette whenever it can; failing that, takes a piece off the board when it can
+           front: moves the piece that is furthest along
+           even:  never takes first, but while it has lost more pieces than it has taken, taking comes before all else
+           safe:  sets against every move what the next throw could take from it */
+  const FOES = { pupil: { lvl: 1, rule: 'any', name: 'Schoolboy' }, shulgi: { lvl: 2, rule: 'front', name: 'Šulgi' }, siduri: { lvl: 1, name: 'Šiduri' }, assur: { lvl: 2, rule: 'cap', name: 'Ashurbanipal' }, hammurabi: { lvl: 2, rule: 'even', name: 'Hammurabi' },
+    eanasir: { lvl: 2, rule: 'ros', name: 'Ea-nāṣir' }, scribe: { lvl: 2, name: 'Itti-Marduk-balāṭu' }, gilgamesh: { lvl: 2, rule: 'safe', name: 'Gilgamesh' }, ea: { lvl: 3, name: 'Ea' } }; // from the easiest to the hardest; name: as a game record writes it
+  const CARE = .06; // how much one house at risk weighs against the judgement of a position
+  /* what side `by` can expect to take with its next throw, counted in the houses the pieces taken had reached */
+  function risk(s, by) {
+    if (s.ph === 'over') return 0;
+    const n = { ...copy(s), t: by, ph: 'move' }, worst = v => Math.max(0, ...moves(n, v).filter(m => m.cap >= 0).map(m => s.p[1 - by][m.cap]));
+    if (usesOx(s)) return [1, 2, 3, 4].reduce((x, v) => x + .25 * Math.max(worst(v), .5 * worst(OX[v])), 0);
+    return odds(s).reduce((x, [v, pr]) => x + pr * worst(v), 0);
+  }
+  /* ctx: { lost, took } = pieces this side has lost and has taken in the game so far */
+  function chooseAs(s, id, ctx, rnd = Math.random) {
+    const F = FOES[id] || FOES.scribe, c = choose(s, F.lvl, rnd), ms = moves(s, s.d), t = s.t;
+    if (F.rule === 'any') { const a = ms.map(m => ({ m })); if (s.ph === 'ox') { a.push({ ox: 1 }); if (!ms.length) a.push({ pass: 1 }); } return a.length ? a[Math.floor(rnd() * a.length)] : { pass: 1 }; }
+    if (!F.rule || !ms.length) return c;
+    const R = rules(s), caps = ms.filter(m => m.cap >= 0), top = (a, f) => { const x = Math.max(...a.map(f)); return a.filter(m => Math.abs(f(m) - x) < 1e-9); };
+    const after = m => play(s, m)[0], depth = F.lvl === 3 ? 2 : 0;
+    let must = null, keep = ms, add = () => 0; // must: the habit insists on one of these. keep: what it allows. add: what it sets against a move
+    if (F.rule === 'cap') { if (caps.length) must = top(caps, m => s.p[1 - t][m.cap]); else keep = top(ms, m => risk(after(m), t)); }
+    if (F.rule === 'ros') { const r = ms.filter(m => m.to < R.end && R.ros.includes(m.to)), h = ms.filter(m => m.to === R.end); must = r.length ? r : h.length ? h : null; }
+    if (F.rule === 'front') keep = top(ms, m => m.from);
+    if (F.rule === 'even') { const owed = !!ctx && ctx.lost > ctx.took; if (owed && caps.length) must = caps; else if (!owed && caps.length < ms.length) keep = ms.filter(m => m.cap < 0); }
+    if (F.rule === 'safe') add = m => -CARE * risk(after(m), 1 - t);
+    if (!must && !c.m) return c; // the ox bone or a pass: judgement alone
+    return { m: (must || keep).map(m => [m, value(after(m), t, depth) + add(m)]).reduce((x, y) => y[1] > x[1] ? y : x)[0] };
+  }
+  return { RULES, ROUTES, OPTS, BIRDS, OX, FOES, norm, diff, rules, key, start, moves, play, pass, cast, rolled, oxed, choose, chooseAs, risk, value, isRos, isShared, copy };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
