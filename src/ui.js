@@ -357,6 +357,16 @@ function diceHTML() {
   return bone(46, roll ? String(roll.v) : '', L.sheep, !roll) + bone(74, ox ? (ox.ev.yes ? L.yes : L.no) : '', L.ox, !ox) + (ox && ox.ev.yes ? `<b style="font-size:32px">${ox.ev.v}</b>` : '');
 }
 const narrow = (g, w) => w < (g === 'ur' ? 540 : 680);
+/* How high the board may be so that the play area ends with the window: what is left under the top of the board. The style sheet reads it as
+   --fit and, for the tablet's long board, takes a fixed share off for the row beneath it. It must not depend on anything that changes during a
+   game (the line of status, the record): the board would change its size with every throw. */
+let fitT = 0, fitN = 0;
+function fit() {
+  const p = $('play'); if (!p || $('v-game').hidden) return;
+  const v = Math.round(innerHeight - (p.querySelector('.board').getBoundingClientRect().top + scrollY) - 14) + 'px'; if (p.style.getPropertyValue('--fit') === v) return;
+  const now = performance.now(); if (now - fitT > 600) { fitT = now; fitN = 0; } if (++fitN > 6) return; // pushed back and forth, by a scroll bar that comes and goes: leave it
+  p.style.setProperty('--fit', v);
+}
 function render(moved) {
   if (!G || $('v-game').hidden) return;
   const s = G.s, g = s.g, tut = cx === 'tut', st = tut ? step() : null, play = $('play'), v = narrow(g, play.clientWidth || innerWidth), key = g + v + E.rules(s).n;
@@ -445,6 +455,7 @@ function render(moved) {
   $('rsheet').hidden = $('repbar').hidden = cx !== 'rep'; if (cx === 'rep') { const t = rep.from ? L.r_back : L.r_list; if ($('rback').dataset.k !== t) { $('rback').dataset.k = t; $('rback').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>' + esc(t); } }
   $('rbtn').hidden = cx === 'net' && !(G.r && G.r.length > 1);
   $('route').checked = set.route; $('sound').checked = set.sound; $('obtn').textContent = L.o_btn + L.col + sumText(g, s.o); $('obtn').classList.toggle('odd', E.diff(g, s.o).length > 0);
+  fit();
 }
 
 /* ---------- views: game, lobby, lesson, tablet ---------- */
@@ -863,7 +874,7 @@ function drawText() {
   const li = LANGS.indexOf(set.lang);
   document.documentElement.lang = set.lang === 'zh' ? 'zh-Hans' : set.lang; document.title = L.title;
   document.querySelectorAll('[data-i]').forEach(e => { e.textContent = L[e.dataset.i]; });
-  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === set.lang));
+  document.querySelectorAll('#langs button,#glangs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === set.lang));
   drawRules(); Music.words(L.music);
   $('akey').innerHTML = L.ak_key.map(k => `<dt><span class="cu">${esc(k[0])}</span>${k[1] ? `<small>${esc(k[1])}</small>` : ''}</dt><dd>${esc(k[2]).replace(/[\u{12000}-\u{1254f}]+/gu, '<span class="cu">$&</span>')}</dd>`).join('');
   $('rkey').innerHTML = L.r_key.map(k => `<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('');
@@ -883,5 +894,13 @@ for (const id of ['pic1', 'pic2']) $(id).addEventListener('click', () => { $('bi
 L = T[set.lang];
 try { $('oname').value = localStorage.getItem(KEY + '-room') || ''; } catch (e) { /* fine */ }
 drawText(); show('play'); follow();
-const ro = new ResizeObserver(() => { if (G && !$('v-game').hidden && G.s.g + narrow(G.s.g, $('play').clientWidth) + E.rules(G.s).n !== drawn) render(); }); ro.observe($('play'));
+/* The opening screen, for whoever comes to the game itself; a link to a record, a room, the lesson or the tablet goes straight there.
+   Esc, like the first button, goes on to the game, but a key is no leave for the music to begin: that takes a click. */
+{ const gate = $('gate'), into = (v, how) => { gate.close(); if (v === 'tutorial') { show(v); try { location.hash = '#tutorial'; } catch (e) { /* the view has changed anyway */ } } Music.enter(how); };
+  $('gplay').addEventListener('click', () => into('play', $('gmus').checked)); $('gnew').addEventListener('click', () => into('tutorial', $('gmus').checked));
+  $('glangs').addEventListener('click', e => { const b = e.target.dataset.l && $('langs').querySelector(`[data-l="${e.target.dataset.l}"]`); if (b) b.click(); });
+  if ((!location.hash || location.hash === '#start') && gate.showModal) { $('gmus').checked = !Music.st.off; gate.showModal(); $('gplay').focus(); } }
+let roQ = 0; // nothing is changed inside the observer's own call: what it changes would be observed again in the same frame, which browsers report as an error
+const ro = new ResizeObserver(() => { cancelAnimationFrame(roQ); roQ = requestAnimationFrame(() => { if (G && !$('v-game').hidden && G.s.g + narrow(G.s.g, $('play').clientWidth) + E.rules(G.s).n !== drawn) render(); else fit(); }); }); ro.observe($('play'));
+addEventListener('resize', fit);
 }

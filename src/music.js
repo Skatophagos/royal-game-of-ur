@@ -4,18 +4,21 @@
    src/hymn.js has the same engine, so that nothing depends on the workbench being open. */
 const Music = (() => {
 const H = Hymn, KEY = 'ur-twenty-squares-music';
-const LOOPS = ['once', 'one', 'all']; // play once, repeat, all readings (or all files) in turn
+const LOOPS = ['once', 'one', 'all', 'rand']; // play once, repeat, all readings (or all files) in turn, readings drawn by lot
 const { TURN, PIECES } = H, GAPS = ['asis', 'join', 'improv']; // PIECES: the other pieces from Ugarit that have enough left to be heard
 const OCTS = [0, 1, -1, 'auto'];
-const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', oct: 0, loop: 'one', loopOwn: 'all', from: '', on: false, piece: 'h.6', gaps: 'asis', take: 0, read: null, chose: false }; // chose: the listener has chosen a reading, see below; from: the scholar whose reading a custom one started from; oct: how many octaves above or below the pitches in which the scholars write, or 'auto', as it suits the instrument; read: how the other pieces are read, if it is not the scholar's own way
+const st = { src: 'hymn', preset: 'dumbrill', cfg: null, k: 0, line: 'all', bpm: 84, human: 70, vol: 45, tone: 'harp', oct: 'auto', loop: 'all', loopOwn: 'all', from: '', on: false, piece: 'h.6', list: '', order: 'row', gaps: 'asis', take: 0, read: null, chose: false, own: null, v: 2 }; // list, order: several pieces one after another, see follows in src/hymn.js; own: the reading of one's own made last, kept while others are played; // chose: the listener has chosen a reading, see below; from: the scholar whose reading a custom one started from; oct: how many octaves above or below the pitches in which the scholars write, or 'auto', as it suits the instrument; read: how the other pieces are read, if it is not the scholar's own way
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (['hymn', 'own'].includes(o.src)) st.src = o.src;
   if (H.PRESETS[o.preset]) st.preset = o.preset; st.chose = o.chose === true || o.preset === 'custom' || o.chose === undefined && !!H.PRESETS[o.preset] && o.preset !== 'dumbrill'; // before 1.4.1 it was Dumbrill's until another was chosen
   if (o.preset === 'custom' && o.cfg && H.READINGS[o.cfg.reading]) { st.preset = 'custom'; st.cfg = clean(o.cfg); if (H.PRESETS[o.from]) st.from = o.from; }
   for (const [n, a, b] of [['k', -21, 21], ['bpm', 40, 160], ['human', 0, 100], ['vol', 0, 100]]) if (Number.isFinite(o[n])) st[n] = Math.max(a, Math.min(b, Math.round(o[n])));
-  if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; if (OCTS.includes(o.oct)) st.oct = o.oct; st.on = o.on === true; st.seen = o.seen === true;
+  if (['harp', 'lyre'].includes(o.tone)) st.tone = o.tone; if (OCTS.includes(o.oct)) st.oct = o.oct; st.on = o.on === true; st.off = o.off === true; st.seen = o.seen === true; // off: it was the listener who stopped the music
   if (PIECES.includes(o.piece)) st.piece = o.piece; if (GAPS.includes(o.gaps)) st.gaps = o.gaps; if (Number.isInteger(o.take) && o.take >= 0 && o.take < 1e6) st.take = o.take; if (o.read && TURN.includes(o.read.rule) && ['L', 'D'].includes(o.read.text)) st.read = o.read;
-  if (LOOPS.includes(o.loop)) st.loop = o.loop; else if (o.turn === true) st.loop = 'all'; if (LOOPS.includes(o.loopOwn)) st.loopOwn = o.loopOwn; // turn: the switch of the first version
+  if (LOOPS.includes(o.loop)) st.loop = o.loop; else if (o.turn === true) st.loop = 'all'; if (LOOPS.includes(o.loopOwn) && o.loopOwn !== 'rand') st.loopOwn = o.loopOwn; // turn: the switch of the first version
+  if (o.v !== 2) { if (o.loop === 'one') st.loop = 'all'; if (o.oct === 0) st.oct = 'auto'; } // before 1.5 these two were the values everybody began with, chosen or not
+  if (H.LISTS[o.list]) st.list = o.list; if (o.order === 'mix') st.order = 'mix';
+  if (o.own && o.own.cfg && H.READINGS[o.own.cfg.reading]) st.own = { cfg: clean(o.own.cfg), from: H.PRESETS[o.own.from] ? o.own.from : '' }; else if (st.preset === 'custom') st.own = { cfg: st.cfg, from: st.from };
 } catch (e) { /* storage may be blocked */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, line: undefined, cfg: st.preset === 'custom' ? st.cfg : undefined })); } catch (e) { /* fine */ } };
 if (!st.chose) { const pool = TURN.filter(k => k !== st.preset); st.preset = pool[Math.floor(Math.random() * pool.length)]; st.cfg = st.read = null; st.k = 0; st.from = ''; store(); } // until the listener chooses a reading, another is drawn at every visit, never the same twice running; Gibson's, a tablature, is not among them
@@ -51,23 +54,26 @@ async function render(p, secs, o = {}) { // the same thing written into a buffer
 
 /* ---------- playing it, once or round and round ---------- */
 let S = null, P = null, timer = 0, playing = false; // P: the performance on its way, see begin() in src/perform.js
-const spb = () => 60 / st.bpm, GAP = 3; // beats of silence before the next round
+const spb = () => 60 / st.bpm, GAP = 3, RING = .6, BREAK = 3.2, DONE = []; // GAP: beats of silence before the next round; before another reading or another piece the strings ring on for RING seconds, are stilled, and two seconds pass: BREAK in all; DONE: what a shuffled list has played
 function round(when) { S = score(st.preset, st.line); P = begin(S, how, spb); P.go(when); open(S.cfg, st.k, when); prepare(P.rest); follow(); }
-function next() { // all in turn: the next scholar's reading, in the workbench too
-  st.preset = H.nextInTurn(ruleOf(st.preset)); st.cfg = st.read = null; st.k = 0; st.line = 'all'; store(); tell();
+const turnOf = () => H.LISTS[st.list] && H.LISTS[st.list].includes(st.piece) ? st : { ...st, list: '' };
+function move(N) { // on to what follows: the same again, the next scholar's reading, another piece; in the workbench too
+  const rule = ruleOf(st.preset); if (N.piece === st.piece && N.rule === rule) return;
+  st.piece = N.piece; if (N.rule !== rule) { st.preset = N.rule; st.cfg = st.read = null; st.from = ''; } st.k = 0; st.line = 'all'; store(); tell();
 }
 function hand(n, when) { pluck(n, when); if (H6 && wide()) H6.vib(n.s, (when - ctx.currentTime) * 1000, Math.min(1, .25 + n.v * .8)); }
 function fill() { // notes are handed over shortly before they are due; a hidden page is woken less often
   if (!playing || st.src !== 'hymn' || !ctx) return;
   const till = ctx.currentTime + (document.hidden ? 3 : AHEAD);
-  while (P.feed(till, hand)) { const end = P.end + GAP * spb();
-    if (st.loop === 'once') { if (ctx.currentTime > P.end + .4) finish(); break; } // the strings ring on
-    if (end > till) break; if (st.loop === 'all') next(); round(Math.max(end, ctx.currentTime + .1)); draw(); if (!P.rest.length) break; }
+  while (P.feed(till, hand)) { const o = turnOf();
+    if (H.ends(st.piece, o, DONE)) { if (ctx.currentTime > P.end + .4) finish(); break; } // the strings ring on
+    const apart = !!o.list || o.loop !== 'one', last = apart ? P.done : P.end, end = last + (apart ? BREAK : GAP * spb()); if (apart && !P.stilled) { P.stilled = true; I.still(last + RING); }
+    if (end > till) break; move(H.follows(st.piece, ruleOf(st.preset), o, DONE)); round(Math.max(end, ctx.currentTime + .1)); draw(); if (!P.rest.length) break; }
 }
 const change = (what, anew) => { if (playing && P && st.src === 'hymn') P.change(ctx.currentTime, what, anew); else what(); }; // another tempo, or with anew another manner, in the middle
 function retune() { S = score(st.preset, st.line); P.tune(S); open(S.cfg, st.k); prepare(P.rest); store(); draw(); } // only the strings stand differently: the same performance goes on with the new pitches
 async function start() {
-  st.on = playing = true; store(); clearInterval(timer); hush();
+  st.on = playing = true; st.off = false; store(); clearInterval(timer); hush();
   if (st.src === 'own') { if (!files.length) { playing = st.on = false; store(); } else playFile(); draw(); return; }
   audio.pause(); if (!ensure()) { playing = false; draw(); return; }
   round(ctx.currentTime + .2); timer = setInterval(fill, 150); fill(); draw();
@@ -84,28 +90,30 @@ const signature = () => JSON.stringify([H6.S.preset, H6.S.cfg, H6.S.k, H6.S.line
 const beat = () => S.t0 + P.place(ctx.currentTime); // where the loop is, in beats of the score
 function lend(d) { try { for (const s of document.styleSheets) for (const r of s.cssRules) if (r.cssText.startsWith('@font-face') && r.cssText.includes('Cuneiform')) { const e = d.createElement('style'); e.textContent = r.cssText; d.head.append(e); return; } } catch (e) { /* a style sheet from elsewhere: the workbench has its own link */ } } // cuneiform without the net
 function follow() { if (!H6 || !playing || !P || st.src !== 'hymn') return; H6.stop(); mine = H6.follow(st.piece, beat, S.t0, S.t0 + S.total); }
-function tell(show) { if (H6) { mine = null; H6.take({ piece: st.piece, read: pieceOpt(st.preset), preset: st.preset, cfg: cfgOf(st.preset), k: st.k, line: st.line, bpm: st.bpm }, show); sig = signature(); } } // the workbench takes over what is chosen here
+function tell(show) { if (H6) { mine = null; H6.take({ piece: st.piece, read: pieceOpt(st.preset), preset: st.preset, cfg: cfgOf(st.preset), k: st.k, line: st.line, bpm: st.bpm, own: st.own && st.own.cfg, from: st.preset === 'custom' ? st.from : st.own ? st.own.from : '' }, show); sig = signature(); } } // the workbench takes over what is chosen here
+const steady = () => { if (st.loop === 'all' || st.loop === 'rand') st.loop = 'one'; }; // a reading of one's own would be gone with the next round: it is repeated instead
 function taken() { // and the other way round
   st.piece = H6.S.piece; sig = signature(); if (st.piece !== 'h.6') { const { gaps, take, ...o } = H6.frag(); if (o.rule !== ruleOf(st.preset)) { st.preset = o.rule; st.cfg = null; st.from = ''; st.chose = true; } Object.assign(st, { read: o, gaps, take, k: 0, line: 'all' }); return; }
-  const W = H6.S; if (W.preset !== st.preset) st.chose = true; st.from = W.preset !== 'custom' ? '' : st.preset !== 'custom' ? st.preset : st.from; st.preset = W.preset; st.cfg = W.preset === 'custom' ? clean(W.cfg) : null; st.k = W.k; st.line = W.line;
+  const W = H6.S, c = W.preset === 'custom' ? clean(W.cfg) : null, back = c && st.own && JSON.stringify(c) === JSON.stringify(st.own.cfg); // back: the reading of one's own, taken up again as it was left
+  if (W.preset !== st.preset) st.chose = true; st.from = !c ? '' : back ? st.own.from : st.preset !== 'custom' ? st.preset : st.from; st.preset = W.preset; st.cfg = c; st.k = W.k; st.line = W.line; if (c) { st.own = { cfg: c, from: st.from }; steady(); }
 }
 /* What the workbench finds when it looks out of its frame (HOST in its ui.js): the settings of the sound, which are the very
    same object; the instruments, with a set of strings of its own that can be hushed without stopping the loop; and somebody
    to tell when it is ready, when something has been changed and when Play is pressed. The page itself is that of
    github.com/Skatophagos/Hurrian-6, not a letter changed. */
 window.H6HOST = {
-  get lang() { return M.bench; }, sound: st,
+  name: 'ur', get lang() { return M.bench; }, sound: st,
   strings: { ensure, volume: I.volume, string, prepare, octaves: I.octaves, get ctx() { return ctx; },
     open: (fr, when) => { if (!playing) I.open(fr, when); }, // while the loop plays, the open strings are its own
-    pluck: (n, when) => pluck(n, when, ctx, st.tone, undefined, held, bench1), hush: () => hush(bench1) },
+    pluck: (n, when) => pluck(n, when, ctx, st.tone, undefined, held, bench1), hush: () => hush(bench1), still: when => I.still(when) },
   ready: W => { H6 = W; lend(W.document); tell(st.piece !== 'h.6'); follow();
     W.document.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'm' || e.key === 'M') toggle(); if (e.key === 'Escape') full ? stretch(false) : $('mdlg').close(); }); },
   changed: k => { if (k === 'tone' || k === 'oct') live(); else if (k === 'human') change(() => {}, true); if (k !== 'tone' && k !== 'oct') { if (k === 'vol') louder(); store(); draw(); } },
   chosen: () => { const was = plays(); taken(); if (playing && st.src === 'hymn' && (H6.S.playing !== mine || plays() !== was)) start(); else { store(); draw(); } }, // another piece there, or another way of reading it
-  toggle: () => { if (playing && st.piece === H6.S.piece) return stop(); taken(); st.bpm = H6.S.bpm; start(); }, // its Play button and the one of the panel are the same switch
+  toggle: () => { if (playing && st.piece === H6.S.piece) { st.off = true; return stop(); } taken(); st.bpm = H6.S.bpm; start(); }, // its Play button and the one of the panel are the same switch
   still: () => { if (playing) stop(); } // something else is about to sound there
 };
-const toggle = () => playing ? stop() : start(), louder = () => { I.volume(); audio.volume = Math.min(1, loud()); };
+const toggle = () => { if (!playing) return start(); st.off = true; stop(); }, louder = () => { I.volume(); audio.volume = Math.min(1, loud()); };
 function bench() { // put the workbench up, in the language of the page
   if (shown === M.bench) return; const f = $('mframe'), first = !shown; shown = M.bench; H6 = null;
   if (typeof H6PAGE === 'string') f.srcdoc = H6PAGE; else if (first) f.src = 'h6.html'; else f.contentWindow.location.reload(); // inside the page, or as a file beside it (see build.js)
@@ -139,7 +147,7 @@ audio.addEventListener('error', () => { if (!playing || st.src !== 'own' || !aud
 function addFiles(list) { broken = ''; const n = files.length; for (const f of list) files.push({ name: f.name, blob: f }); if (files.length === n) return; keepFiles(); fi = n; st.src = 'own'; start(); }
 
 /* a browser plays nothing before the first click, so music left on last time starts with it */
-const wake = e => { if (e.target.closest && e.target.closest('#mbtn,#mdlg')) return; removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); if (st.on && !playing) ready.then(start); };
+const wake = e => { if (e.target.closest && e.target.closest('#mbtn,#mdlg,#gate')) return; removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); if (st.on && !playing) ready.then(start); };
 if (st.on) { addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true); }
 
 /* ---------- the panel ---------- */
@@ -157,9 +165,9 @@ function draw() {
   $('mplay').textContent = playing ? M.stop : M.play; $('mplay').setAttribute('aria-pressed', playing); $('mplay').disabled = own && !files.length;
   for (const n of ['vol', 'human', 'bpm']) { $('m' + n).value = st[n]; $('m' + n + 'o').textContent = n === 'bpm' ? st.bpm : n === 'human' && !st.human ? M.stiff : st[n] + ' %'; }
   const list = (id, o, v) => { const h = o.map(([k, t, off]) => `<option value="${k}"${off ? ' disabled' : ''}>${esc(t)}</option>`).join(''), e = $(id); if (e.dataset.k !== h) { e.innerHTML = h; e.dataset.k = h; } e.value = v; }; // an open list is left alone
-  list('mloop', LOOPS.map(k => [k, M.loops[k === 'all' && own ? 'files' : k]]), own ? st.loopOwn : st.loop); $('mloop').setAttribute('aria-label', M.loop);
+  list('mloop', LOOPS.filter(k => !own || k !== 'rand').map(k => [k, M.loops[k === 'all' && own ? 'files' : k]]), own ? st.loopOwn : st.loop); $('mloop').setAttribute('aria-label', M.loop);
   const fr = st.piece !== 'h.6', rd = fr ? ruleOf(st.preset) : st.preset; list('mpreset', (fr ? TURN : [...H.PRESET_ORDER, 'custom']).map(k => [k, title(k)]), rd);
-  list('mpiece', [['h.6', M.h6], ...PIECES.map(id => [id, M.frag(id, H.fragTerms(H.FRAG.find(f => f.id === id)))])], st.piece); $('mprow').hidden = own || !fr;
+  list('mpiece', [['h.6', M.h6], ...Object.keys(M.lists).map(l => ['*' + l, M.lists[l](H.LISTS[l].length)]), ...PIECES.map(id => [id, M.frag(id, H.fragTerms(H.FRAG.find(f => f.id === id)))])], st.list ? '*' + st.list : st.piece); $('mprow').hidden = own || !fr; $('morderl').hidden = own || !st.list; list('morder', Object.entries(M.orders), st.order);
   if (fr && !own) { list('mgaps', GAPS.map(k => [k, M.gapsO[k]]), st.gaps); $('mtake').hidden = st.gaps !== 'improv'; const X = shownScore();
     $('mpnote').textContent = (X.plate ? M.pn.plate(X.plate) : X.own ? M.pn.own : M.pn.rule(H.PRESETS[X.rule].name)) + (X.fills ? M.pn.fill(X.fills) : st.gaps === 'join' ? M.pn.join : ''); }
   list('mtone', Object.entries(M.tones), st.tone); const c = fr && !own ? shownScore().cfg : cfgOf(st.preset), bad = o => o === 'auto' ? '' : H.octaveFault(c, o);
@@ -180,12 +188,15 @@ $('msrc').addEventListener('click', e => { const s = e.target.dataset.s; if (!s 
 $('mplay').addEventListener('click', toggle);
 $('mloop').addEventListener('change', e => { if (!LOOPS.includes(e.target.value)) return; st[st.src === 'own' ? 'loopOwn' : 'loop'] = e.target.value; audio.loop = again1(); store(); if (H6) H6.show(); });
 $('mbpm').addEventListener('input', e => { const v = +e.target.value; change(() => { st.bpm = v; }); $('mbpmo').textContent = v; if (H6) H6.tempo(v); store(); });
-function own() { // a reading of one's own: the rules of the scholar chosen now, to be changed in the workbench, which opens
-  st.chose = true; if (st.preset !== 'custom') { st.from = st.preset; st.cfg = clean(cfgOf(st.preset)); st.preset = 'custom'; tell(true); }
+function own() { // a reading of one's own: the one made last, or else the rules of the scholar chosen now; to be changed in the workbench, which opens
+  st.chose = true; if (st.preset !== 'custom') { if (st.own) { st.cfg = clean(st.own.cfg); st.from = st.own.from; } else { st.from = st.preset; st.cfg = clean(cfgOf(st.preset)); st.own = { cfg: st.cfg, from: st.from }; } st.preset = 'custom'; st.k = 0; st.line = 'all'; steady(); tell(true); }
   benchOpen = true; again(); draw(); if (H6) H6.kick(); $('mdlg').scrollTop = 0;
 }
 $('mpreset').addEventListener('change', e => { if (H.PRESETS[e.target.value]) pick(e.target.value); else own(); });
-$('mpiece').addEventListener('change', e => { const v = e.target.value; if (v !== 'h.6' && !PIECES.includes(v)) return; st.piece = v; if (v !== 'h.6') { st.k = 0; st.line = 'all'; } tell(true); again(); }); // by the same rules
+$('mpiece').addEventListener('change', e => { let v = e.target.value; const L = v[0] === '*' && H.LISTS[v.slice(1)]; if (!L && v !== 'h.6' && !PIECES.includes(v)) return; DONE.length = 0; st.list = L ? v.slice(1) : '';
+  if (L) v = st.order === 'mix' ? L[Math.floor(Math.random() * L.length)] : L.includes(st.piece) ? st.piece : L[0]; // a list goes on from the piece that stands there, or begins with its first
+  st.piece = v; if (v !== 'h.6') { st.k = 0; st.line = 'all'; } tell(true); again(); }); // by the same rules
+$('morder').addEventListener('change', e => { st.order = e.target.value === 'mix' ? 'mix' : 'row'; DONE.length = 0; store(); if (H6) H6.show(); });
 $('mgaps').addEventListener('change', e => { if (GAPS.includes(e.target.value)) { st.gaps = e.target.value; tell(); again(); } });
 $('mtake').addEventListener('click', () => { st.take = (st.take + 1) % 1e6; tell(); again(); });
 $('mfull').addEventListener('click', () => stretch(!full));
@@ -204,5 +215,6 @@ $('mfiles').addEventListener('click', e => { const b = e.target.closest('button'
   if (b.dataset.f) { fi = +b.dataset.f; start(); return; }
   const i = +b.dataset.d, cur = i === fi; files.splice(i, 1); if (i < fi) fi--; keepFiles(); if (cur && playing) { files.length ? playFile() : stop(); } draw(); });
 document.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat && !e.target.closest('input,textarea,select')) playing ? stop() : start(); });
-return { words, st, score, perform, render, string, start, stop, addFiles, get playing() { return playing; }, get ctx() { return ctx; }, get bench() { return H6; }, get audio() { return audio; }, get beat() { return playing && P && ctx ? beat() : null; } };
+return { words, st, score, perform, render, string, start, stop, addFiles, enter: on => { if (on) ready.then(start); else if (on === false) { st.on = false; st.off = true; store(); } }, // from the opening screen: with music, or without
+   get playing() { return playing; }, get ctx() { return ctx; }, get bench() { return H6; }, get audio() { return audio; }, get beat() { return playing && P && ctx ? beat() : null; } };
 })();

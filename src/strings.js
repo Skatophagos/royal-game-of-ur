@@ -97,6 +97,9 @@ function pluck(n, when, c = ctx, tone = o.tone(), to = c === ctx ? bus[tone] : n
   hold.set(n.s, { g, src, at: when, age: 0, n: hold.n });
   if (c === ctx) { set.add(src); src.onended = () => { set.delete(src); const h = held.get(n.s); if (h && h.g === g) held.delete(n.s); }; }
 }
+function still(when = ctx ? ctx.currentTime : 0, hold = held, tau = .18) { // a hand laid on the strings: what rings is gone within a second
+  for (const h of hold.values()) if (!h.end) { h.end = true; h.g.gain.setTargetAtTime(0, when, tau); h.src.stop(when + 8 * tau); }
+}
 function hush(set = live) { for (const s of set) try { s.stop(); } catch (e) { /* over already */ } set.clear(); held.clear(); }
 function open(fr, when = ctx ? ctx.currentTime : 0) { // the harp's open strings follow the tuning; fr: their pitches
   if (!ctx || o.tone() !== 'harp') return; const id = fr.map(f => f.toFixed(1)).join(); if (id === tuned) return; tuned = id; space(room('harp'), fr, when);
@@ -115,6 +118,6 @@ function octaves(notes) {
   }
   return notes;
 }
-return { SR, MID, ensure, volume, room, space, string, prepare, pluck, hush, open, octaves, live, held, get ctx() { return ctx; } };
+return { SR, MID, ensure, volume, room, space, string, prepare, pluck, hush, still, open, octaves, live, held, get ctx() { return ctx; } };
 }
 if (typeof module !== 'undefined') module.exports = { makeStrings };

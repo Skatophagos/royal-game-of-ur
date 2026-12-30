@@ -505,8 +505,9 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .frterms td.wrap{white-space:normal;min-width:200px}
 .frterms td:first-child{white-space:nowrap}
 .frag-list{display:grid;gap:14px;margin-top:22px}
-.fcard{border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:14px 16px;scroll-margin-top:calc(var(--strip,0px) + var(--tabs,60px) + 12px);min-width:0}.fcard.on{border-color:var(--lapis);box-shadow:0 0 0 1px var(--lapis)}
-.fcard header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}
+.fcard{margin:0;scroll-margin-top:calc(var(--strip,0px) + var(--tabs,60px) + 12px);min-width:0}.fcard.on{box-shadow:0 0 0 2px var(--lapis)}
+.fold.fcard>summary{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:9px 12px 9px 18px}.fcard>summary::before{flex:none;margin-right:2px}.fcard>summary .btn{margin-left:auto;background:var(--panel)}.fcard-body{padding:14px 16px 16px}
+.fold>.fr-sum{margin:0;padding:14px 16px 16px}.fr-hint{margin:-4px 0 10px;font-size:15px}
 .fcard h4{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
 .fcard .chips{display:flex;flex-wrap:wrap;gap:6px}
 .fcard-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
@@ -628,7 +629,7 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
 
 <div class="strip" id="strip"><div class="wrap"><div class="player" role="group" aria-label="Playing">
   <button id="playBtn" class="btn primary" type="button"><span class="ico">▶</span> Play</button>
-  <select id="loopSel" aria-label="Repeat"><option value="once">Play once</option><option value="one">Repeat</option><option value="all">All readings in turn</option></select>
+  <select id="loopSel" aria-label="Repeat"><option value="once">Play once</option><option value="one">Repeat</option><option value="all">All readings in turn</option><option value="rand">Readings at random</option></select>
   <label class="sl" for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" step="2" value="84"><output id="bpmOut" for="bpm">84</output></label>
   <label class="sl" for="human" title="Changes moments, strength and tone, never the notes. At none everything is even, just as the rules have it">Human touch <input type="range" id="human" min="0" max="100" step="5"><output id="humanOut" for="human"></output></label>
   <label class="sl" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="5"><output id="volOut" for="vol"></output></label>
@@ -636,6 +637,7 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
 <div class="wrap"><div class="choice">
   <label for="pieceSel">Piece <select id="pieceSel"></select></label>
   <label for="readSel">Reading <select id="readSel"></select></label>
+  <label for="orderSel" id="orderLab" hidden>Order <select id="orderSel"><option value="row">as numbered</option><option value="mix">shuffled</option></select></label>
   <label for="lineSel" id="lineLab">Lines <select id="lineSel"></select></label>
   <span class="dur" id="durOut"></span>
 </div></div>
@@ -829,8 +831,9 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
         </div>
         <p class="fr-rule-note"><span id="frRuleNote"></span> <button class="btn small" type="button" id="frTake" hidden>Another filling</button></p>
       </section>
-      <div class="cards fr-sum" id="frSum" style="margin-top:12px"></div>
+      <details class="fold" id="frNum"><summary><b>The corpus in numbers</b><small>Primaries against secondaries, West’s and Hagel’s tests, composers, scribes and tunings</small><span class="do"><i>Show</i><i>Hide</i></span></summary><div class="cards fr-sum" id="frSum"></div></details>
       <h3>Catalogue</h3>
+      <p class="muted fr-hint">Every piece stands folded below the table. A row of the table opens it, and so does its own bar.</p>
       <div class="table-wrap"><table class="frtab" id="frTab"></table></div>
       <div class="frag-list" id="frList"></div>
       <h3>Words outside CBS 10996</h3>
@@ -879,7 +882,7 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
 
 <div class="strip" id="strip"><div class="wrap"><div class="player" role="group" aria-label="Wiedergabe">
   <button id="playBtn" class="btn primary" type="button"><span class="ico">▶</span> Abspielen</button>
-  <select id="loopSel" aria-label="Wiederholung"><option value="once">Einmal spielen</option><option value="one">Wiederholen</option><option value="all">Alle Lesungen reihum</option></select>
+  <select id="loopSel" aria-label="Wiederholung"><option value="once">Einmal spielen</option><option value="one">Wiederholen</option><option value="all">Alle Lesungen reihum</option><option value="rand">Lesungen nach dem Los</option></select>
   <label class="sl" for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" step="2" value="84"><output id="bpmOut" for="bpm">84</output></label>
   <label class="sl" for="human" title="Verändert Zeitpunkt, Stärke und Klang, nie die Töne. Ausgeschaltet ist alles gleichmäßig, genau nach den Regeln">Menschlich <input type="range" id="human" min="0" max="100" step="5"><output id="humanOut" for="human"></output></label>
   <label class="sl" for="vol">Lautstärke <input type="range" id="vol" min="0" max="100" step="5"><output id="volOut" for="vol"></output></label>
@@ -887,6 +890,7 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
 <div class="wrap"><div class="choice">
   <label for="pieceSel">Stück <select id="pieceSel"></select></label>
   <label for="readSel">Lesung <select id="readSel"></select></label>
+  <label for="orderSel" id="orderLab" hidden>Reihenfolge <select id="orderSel"><option value="row">nach Nummern</option><option value="mix">gemischt</option></select></label>
   <label for="lineSel" id="lineLab">Zeilen <select id="lineSel"></select></label>
   <span class="dur" id="durOut"></span>
 </div></div>
@@ -1080,8 +1084,9 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
         </div>
         <p class="fr-rule-note"><span id="frRuleNote"></span> <button class="btn small" type="button" id="frTake" hidden>Andere Füllung</button></p>
       </section>
-      <div class="cards fr-sum" id="frSum" style="margin-top:12px"></div>
+      <details class="fold" id="frNum"><summary><b>Das Korpus in Zahlen</b><small>Primäre gegen sekundäre Paare, die Proben von West und Hagel, Komponisten, Schreiber und Stimmungen</small><span class="do"><i>Zeigen</i><i>Verbergen</i></span></summary><div class="cards fr-sum" id="frSum"></div></details>
       <h3>Katalog</h3>
+      <p class="muted fr-hint">Jedes Stück steht eingeklappt unter der Tabelle. Eine Zeile der Tabelle öffnet es, ebenso sein eigener Balken.</p>
       <div class="table-wrap"><table class="frtab" id="frTab"></table></div>
       <div class="frag-list" id="frList"></div>
       <h3>Wörter außerhalb von CBS 10996</h3>
@@ -1130,7 +1135,7 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
 
 <div class="strip" id="strip"><div class="wrap"><div class="player" role="group" aria-label="演奏">
   <button id="playBtn" class="btn primary" type="button"><span class="ico">▶</span> 播放</button>
-  <select id="loopSel" aria-label="循环方式"><option value="once">只播一遍</option><option value="one">循环播放</option><option value="all">各家读法轮流</option></select>
+  <select id="loopSel" aria-label="循环方式"><option value="once">只播一遍</option><option value="one">循环播放</option><option value="all">各家读法轮流</option><option value="rand">各家读法随机</option></select>
   <label class="sl" for="bpm">速度 <input type="range" id="bpm" min="40" max="160" step="2" value="84"><output id="bpmOut" for="bpm">84</output></label>
   <label class="sl" for="human" title="只改时间、力度和音色，不改音；关掉就是完全照规则，均匀地弹">拟人化 <input type="range" id="human" min="0" max="100" step="5"><output id="humanOut" for="human"></output></label>
   <label class="sl" for="vol">音量 <input type="range" id="vol" min="0" max="100" step="5"><output id="volOut" for="vol"></output></label>
@@ -1138,6 +1143,7 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
 <div class="wrap"><div class="choice">
   <label for="pieceSel">曲目 <select id="pieceSel"></select></label>
   <label for="readSel">读法 <select id="readSel"></select></label>
+  <label for="orderSel" id="orderLab" hidden>顺序 <select id="orderSel"><option value="row">按编号</option><option value="mix">随机</option></select></label>
   <label for="lineSel" id="lineLab">段落 <select id="lineSel"></select></label>
   <span class="dur" id="durOut"></span>
 </div></div>
@@ -1331,8 +1337,9 @@ html[lang="de"] .fr-ctl select{max-width:100%;min-width:0}
         </div>
         <p class="fr-rule-note"><span id="frRuleNote"></span> <button class="btn small" type="button" id="frTake" hidden>换一种补法</button></p>
       </section>
-      <div class="cards fr-sum" id="frSum" style="margin-top:12px"></div>
+      <details class="fold" id="frNum"><summary><b>统计数字</b><small>主音对与次音对的比例、West 与 Hagel 的检验、作曲者、书吏与调律</small><span class="do"><i>展开</i><i>收起</i></span></summary><div class="cards fr-sum" id="frSum"></div></details>
       <h3>目录</h3>
+      <p class="muted fr-hint">每一件都折叠在表格下面。点表里的一行，或点它自己的那一条，就会展开。</p>
       <div class="table-wrap"><table class="frtab" id="frTab"></table></div>
       <div class="frag-list" id="frList"></div>
       <h3>CBS 10996 之外的词语</h3>
@@ -2485,6 +2492,19 @@ const fragTerms = f => f.mus.reduce((n, [, slots]) => n + slots.filter(x => DICH
 const FRAG_AS = { hagel: { text: 'L', qual: 'none', singles: false }, dumbrill: { text: 'D', qual: 'none', singles: false }, west: { text: 'D', qual: 'west', singles: true } };
 const fragAs = rule => ({ rule, text: 'L', qual: 'octave', singles: false, byRule: false, ...FRAG_AS[rule] });
 const TURN = PRESET_ORDER.filter(k => k !== 'gibson'), nextInTurn = k => TURN[(TURN.indexOf(k) + 1) % TURN.length]; // Gibson's reading is a tablature, not a tune
+/* Several pieces one after another (the menu Piece), and what follows when a piece has been played to its end.
+   o: { list: '' or a name in LISTS, loop: 'once' | 'one' (the same rules again) | 'all' (the next scholar's) | 'rand' (a scholar's
+   drawn by lot), order: 'row' (as numbered) | 'mix' (shuffled) }; done: the pieces of a list that have had their turn.
+   follows: the next piece and the rules for it. ends: nothing follows. */
+const LISTS = { others: PIECES, all: ['h.6', ...PIECES] };
+const ends = (piece, o, done = []) => { const L = LISTS[o.list]; return o.loop === 'once' && (!L || (o.order === 'mix' ? L.every(x => x === piece || done.includes(x)) : L.indexOf(piece) === L.length - 1)); };
+function follows(piece, rule, o, done = [], rnd = Math.random) {
+  if (ends(piece, o, done)) return null;
+  const L = LISTS[o.list], pick = a => a[Math.floor(rnd() * a.length)]; let next = piece;
+  if (L && o.order === 'mix') { if (!done.includes(piece)) done.push(piece); let left = L.filter(x => !done.includes(x)); if (!left.length) { done.length = 0; left = L.filter(x => x !== piece); } next = pick(left); }
+  else if (L) next = L[(L.indexOf(piece) + 1) % L.length];
+  return { piece: next, rule: o.loop === 'all' ? nextInTurn(rule) : o.loop === 'rand' ? pick(TURN.filter(k => k !== rule)) : rule };
+}
 function pieceCfg(o) { const rule = PRESETS[o.rule] && o.rule !== 'gibson' ? o.rule : 'west', qual = o.qual != null ? o.qual : rule === 'west' ? 'west' : rule === 'hagel' ? 'none' : 'octave', singles = o.singles != null ? o.singles : rule === 'west';
   const cfg = Object.assign({}, DEFAULT_CFG, PRESETS[rule].cfg, { reading: 'DL', qual, singles, pub: null }); if (o.gaps === 'join' || o.gaps === 'improv') { cfg.lineGap = 0; cfg.skipUnread = true; } return cfg; }
 function realizePiece(id, o = {}) {
@@ -2523,7 +2543,7 @@ function realizePiece(id, o = {}) {
   R.own = o.rule === 'hagel' && !!f.lar && gaps === 'asis'; return R;
 }
 
-if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, PIECES, fragTerms, fragAs, TURN, nextInTurn, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };
+if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, PIECES, fragTerms, fragAs, TURN, nextInTurn, LISTS, follows, ends, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };
 
 </script>
 <script type="text/plain" id="J-lar">
@@ -2813,6 +2833,9 @@ function pluck(n, when, c = ctx, tone = o.tone(), to = c === ctx ? bus[tone] : n
   hold.set(n.s, { g, src, at: when, age: 0, n: hold.n });
   if (c === ctx) { set.add(src); src.onended = () => { set.delete(src); const h = held.get(n.s); if (h && h.g === g) held.delete(n.s); }; }
 }
+function still(when = ctx ? ctx.currentTime : 0, hold = held, tau = .18) { // a hand laid on the strings: what rings is gone within a second
+  for (const h of hold.values()) if (!h.end) { h.end = true; h.g.gain.setTargetAtTime(0, when, tau); h.src.stop(when + 8 * tau); }
+}
 function hush(set = live) { for (const s of set) try { s.stop(); } catch (e) { /* over already */ } set.clear(); held.clear(); }
 function open(fr, when = ctx ? ctx.currentTime : 0) { // the harp's open strings follow the tuning; fr: their pitches
   if (!ctx || o.tone() !== 'harp') return; const id = fr.map(f => f.toFixed(1)).join(); if (id === tuned) return; tuned = id; space(room('harp'), fr, when);
@@ -2831,7 +2854,7 @@ function octaves(notes) {
   }
   return notes;
 }
-return { SR, MID, ensure, volume, room, space, string, prepare, pluck, hush, open, octaves, live, held, get ctx() { return ctx; } };
+return { SR, MID, ensure, volume, room, space, string, prepare, pluck, hush, still, open, octaves, live, held, get ctx() { return ctx; } };
 }
 if (typeof module !== 'undefined') module.exports = { makeStrings };
 
@@ -2847,6 +2870,7 @@ if (typeof module !== 'undefined') module.exports = { makeStrings };
    - every line has a pace and a strength of its own, and a line that comes twice in a row is softer the second time;
    - a run leans towards its goal: quick and light on the way, the last note a little late and stronger;
    - repeated strokes go in twos, the first longer and stronger;
+   - nobody sits out a long silence: one of more than three beats lasts half as long (the line breaks of Hagel's files);
    - high notes are a little louder, a louder stroke is also a brighter one, and the strings of a pair are rolled, mostly
      from below; tempo and strength drift slowly, as no hand is a clock.
    The amounts follow two recorded performances of the hymn on harp and lyre: a breath every four to six seconds, strokes 3
@@ -2867,7 +2891,9 @@ if (typeof module !== 'undefined') module.exports = { makeStrings };
      change(now, what, anew)   what() changes the tempo or, with anew, the manner: the next note comes when it was due, the
                                rest follows
      tune(S)                   the strings stand differently: the same performance goes on with other pitches
-     place(t), end, rest       the place in the score at the moment t; when it is over; the notes that are still to come */
+     place(t), end, rest       the place in the score at the moment t; when it is over; the notes that are still to come
+     done                      when its last note has had its time: what follows another piece or reading counts from here, so that
+                               the silence of a tablet broken at its end is not added to the pause between two pieces */
 function makePerformer(H, octaves) {
 function breaths(S, beatsPer, rnd) { // where to breathe: at the end of every line, and inside it between two terms once enough has been played
   const cuts = []; let from = 0, want = beatsPer * (.8 + rnd() * .5);
@@ -2886,16 +2912,17 @@ function perform(S, o) {
   const VEL = { dyad: .55, note: .78, emb: .55, drone: .32, aud: .65 }, cuts = a ? breaths(S, 4.6 * sec, rnd) : [], notes = [], map = [[0, 0]];
   const lines = S.segs.map((q, i) => { const id = n => S.ev.filter(e => e.t >= S.segs[n][0] - 1e-9 && e.t < S.segs[n][1] - 1e-9).map(e => e.s + ':' + e.d).join(), echo = i > 0 && id(i) === id(i - 1); return { db: a * (bell() * 1.3 - (echo ? 3 : 0)), pace: 1 + a * bell() * .04 }; }), lineAt = t => lines[Math.max(0, S.segs.findIndex(q => t < q[1] - 1e-9))] || { db: 0, pace: 1 };
   const group = new Map(); S.ev.forEach((e, i) => { if (e.kind === 'note' || e.kind === 'emb') { const g = group.get(e.u) || []; g.push(i); group.set(e.u, g); } }); // the notes of one term
-  let time = 0, beat = 0, k = 0, drift = 0, touch = 0, rep = 0, last = '', stretch = 1;
+  let time = 0, beat = 0, k = 0, drift = 0, touch = 0, rep = 0, last = '', stretch = 1, held = 0, cut = 0; // held: where the last note ends; cut: how much of the silence after it has passed
   const x = b => { const p = k ? cuts[k - 1][0] : 0, q = cuts[k] ? cuts[k][0] : S.total; return Math.max(0, Math.min(1, (b - p) / (q - p || 1))); };
   S.ev.forEach((e, i) => {
     if (e.t > beat + 1e-9) {
       const u = x(beat), end = Math.max(0, (u - .7) / .3), close = !cuts[k] || cuts[k][1]; drift = drift * .8 + bell() * .04;
-      time += (e.t - beat) * stretch / (lineAt(beat).pace * (1 + a * (.13 * (4 * u * (1 - u)) - (close ? .3 : .22) * end * end - .04 * Math.max(0, 1 - u * 5) + drift))); beat = e.t; stretch = 1;
-      if (cuts[k] && e.t >= cuts[k][0] - 1e-9) { time += a * (cuts[k][1] ? .9 + rnd() * .7 : .35 + rnd() * .55) * sec; k++; }
+      const still = Math.max(0, e.t - Math.max(beat, held)), long = a > 0 && e.t - held > 3, wait = long ? Math.max(0, (e.t - held) / 2 - cut) : 0; cut += long ? wait : still; // still: the silent part of this step; a long silence takes half its time, counted evenly, and is the breath
+      time += (e.t - beat - (long ? still : 0)) * stretch / (lineAt(beat).pace * (1 + a * (.13 * (4 * u * (1 - u)) - (close ? .3 : .22) * end * end - .04 * Math.max(0, 1 - u * 5) + drift))) + wait; beat = e.t; stretch = 1;
+      if (cuts[k] && e.t >= cuts[k][0] - 1e-9) { if (!long) time += a * (cuts[k][1] ? .9 + rnd() * .7 : .35 + rnd() * .55) * sec; k++; }
       map.push([time, beat]);
     }
-    if (!e.s.length) return;
+    if (!e.s.length) return; held = Math.max(held, e.t + e.d); cut = 0;
     const u = x(e.t), id = e.u + ':' + e.s; if (e.kind !== 'drone') { rep = id === last ? rep + 1 : 0; last = id; }
     const g = group.get(e.u) || [], pos = g.indexOf(i), run = g.length > 2 && pos >= 0, goal = run && pos === g.length - 1, way = run ? pos / (g.length - 1) : 0;
     if (e.kind !== 'drone') stretch = run ? goal ? 1 : 1 + a * (.07 - .2 * way) : S.ev[i + 1] && S.ev[i + 1].u === e.u || rep ? 1 + a * (rep % 2 ? -.055 : .055) : 1;
@@ -2906,14 +2933,14 @@ function perform(S, o) {
       notes.push({ at: time, off: Math.max(-.03, late) + j * (a ? .004 + wide : .013), hz: f, s, u: e.u, e: i, v: Math.min(1.2, VEL[e.kind] * (e.s.length > 2 ? .85 : 1) * v * (e.w ? e.w[e.s.indexOf(s)] : 1)), b: (o.tone === 'harp' ? Math.max(.35, Math.min(1.1, .95 + a * (db + high) * .06)) : 1 - a * Math.max(0, Math.min(.75, .38 - (db + high) * .06))) - .16 * quick, take: a ? Math.floor(rnd() * 3) : 0, c: a * bell() * 1.5 }); });
   });
   octaves(notes);
-  const total = time + (S.total - beat) * (1 + a * .3); map.push([total, S.total]); return { notes, total, map, cuts: cuts.length };
+  const total = time + (S.total - beat) * (1 + a * .3); map.push([total, S.total]); return { notes, total, sound: total - Math.max(0, S.total - held) * (1 + a * .3), map, cuts: cuts.length }; // sound: where the last note has had its time; after it a broken tablet may still be silent
 }
 const along = (map, t) => /* the place in the score at beat t of the performance */ { let a = 0, b = map.length - 1; while (a < b - 1) { const c = a + b >> 1; if (map[c][0] <= t) a = c; else b = c; } return map[a][1] + (map[b][1] - map[a][1]) * Math.max(0, Math.min(1, (t - map[a][0]) / (map[b][0] - map[a][0] || 1))); };
 function begin(S, o, spb) {
   let P = perform(S, o()), j = 0, start = 0, hand = null, way = null; // way: from where the playhead was at a change to where the next note stands
   const N = () => P.notes[j], when = n => start + n.at * spb() + n.off;
   return {
-    go(t) { start = t; }, get end() { return start + P.total * spb(); }, get rest() { return P.notes.slice(j); },
+    go(t) { start = t; }, get end() { return start + P.total * spb(); }, get done() { return start + P.sound * spb(); }, get rest() { return P.notes.slice(j); },
     feed(till, h) { hand = h; for (; N(); j++) { const w = when(N()); if (w > till) return false; h(N(), w); } return true; },
     change(now, what, anew) {
       while (hand && j && N() && N().e === P.notes[j - 1].e) { hand(N(), when(N())); j++; } // no pair is torn apart
@@ -2940,13 +2967,14 @@ const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); 
    instruments and its settings of the sound, which are the same objects there and here, and plays the whole hymn itself, as
    its music goes on when the panel is shut. Everything else is as it is when the page stands alone. */
 const HOST = (() => { try { return window.parent !== window && window.parent.H6HOST || null; } catch (e) { return null; } })();
+const PRE = HOST ? (HOST.name || 'host') + '-h6:' : 'h6:'; // inside another page the settings are kept under that page's name
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem((HOST ? 'ur-h6:' : 'h6:') + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem((HOST ? 'ur-h6:' : 'h6:') + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  get(k, d) { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
 };
 
 /* ---------------- state ---------------- */
-const S = { preset: LS.get('preset', 'krispijn'), cfg: null, k: 0, bpm: LS.get('bpm', 84), zoom: LS.get('zoom', 1), line: 'all', piece: 'h.6', sel: null, tab: 'score', sound: HOST ? true : LS.get('sound', true), showCf: LS.get('cf', true), multLine: 0, real: null, playing: null, lyWord: null, tabSel: null };
+const S = { preset: LS.get('preset', 'krispijn'), cfg: null, k: 0, bpm: LS.get('bpm', 84), zoom: LS.get('zoom', 1), line: 'all', piece: 'h.6', from: LS.get('from', ''), sel: null, tab: 'score', sound: HOST ? true : LS.get('sound', true), showCf: LS.get('cf', true), multLine: 0, real: null, playing: null, lyWord: null, tabSel: null };
 if (S.preset !== 'custom' && !PRESETS[S.preset]) S.preset = 'krispijn';
 S.cfg = Object.assign({}, DEFAULT_CFG, PRESETS[S.preset === 'custom' ? 'krispijn' : S.preset].cfg);
 if (S.preset === 'custom') { const c = LS.get('cfg', null); if (c && READINGS[c.reading]) S.cfg = Object.assign({}, DEFAULT_CFG, c); }
@@ -2958,12 +2986,12 @@ const shownTuning = () => { const P = S.playing; return tuningNow(S.real, lineNo
 const curFreqs = () => freqs(S.real && S.real.bends ? Object.assign({}, S.cfg, { micro: shownTuning().join(',') }) : S.cfg, S.k, 0);
 
 /* ---------------- sound: the harp and the lyre of strings.js ---------------- */
-const OCTS = [0, 1, -1, 'auto'], LOOPS = ['once', 'one', 'all'];
+const OCTS = [0, 1, -1, 'auto'], LOOPS = ['once', 'one', 'all', 'rand'];
 /* tone: harp or lyre; oct: how many octaves above or below the pitches in which the scholars write, 'auto': where a harp is usually played, see
-   fitOctave in engine.js; human: how freely it is played, 0-100, see perform.js; vol: how loud, 0-100; loop: once, round and round, or
-   one reading after the other */
+   fitOctave in engine.js; human: how freely it is played, 0-100, see perform.js; vol: how loud, 0-100; loop: once, round and round, one
+   reading after the other, or readings drawn by lot; list and order: several pieces one after another, see follows in appx.js */
 const SND = HOST ? HOST.sound : (() => { const of = (k, ok, d) => { const v = LS.get(k, null); return ok(v) ? v : d; }, pc = v => Number.isFinite(v) && v >= 0 && v <= 100;
-  return { tone: of('tone', v => v === 'lyre', 'harp'), oct: of('oct', v => OCTS.includes(v), LS.get('low', null) ? 'auto' : 0), human: of('human', pc, 70), vol: of('vol', pc, 80), loop: of('loop', v => LOOPS.includes(v), 'one') }; })(); // 'low' was the switch of v2.2
+  return { tone: of('tone', v => v === 'lyre', 'harp'), oct: of('oct', v => OCTS.includes(v), LS.get('low', null) ? 'auto' : 0), human: of('human', pc, 70), vol: of('vol', pc, 80), loop: of('loop', v => LOOPS.includes(v), 'one'), list: of('list', v => !!LISTS[v], ''), order: of('order', v => v === 'mix', 'row') }; })(); // 'low' was the switch of v2.2
 const keep = k => HOST ? HOST.changed(k) : LS.set(k, SND[k]);
 const STR = HOST ? HOST.strings : makeStrings({ latency: 0.025, tone: () => SND.tone, gain: () => Math.pow(SND.vol / 100, 1.6) * 1.1 }); // a short buffer, so that a string answers the finger at once
 const PERF = makePerformer({ freqs, freqAt, playOctave }, STR.octaves);
@@ -3175,7 +3203,7 @@ $('#loopSel').onchange = () => { SND.loop = $('#loopSel').value; keep('loop'); }
 $('#human').oninput = () => { AU.rebase(() => { SND.human = +$('#human').value; }, true); $('#humanOut').textContent = manner(); keep('human'); };
 $('#vol').oninput = () => { SND.vol = +$('#vol').value; STR.volume(); $('#volOut').textContent = SND.vol + ' %'; keep('vol'); };
 /* The folded parts of the reading engine stay as they were left. */
-for (const id of ['hyp', 'tab']) { const d = $('#' + id); d.open = LS.get('fold-' + id, false) === true; d.addEventListener('toggle', () => LS.set('fold-' + id, d.open)); }
+for (const id of ['hyp', 'tab', 'frNum']) { const d = $('#' + id); d.open = LS.get('fold-' + id, false) === true; d.addEventListener('toggle', () => LS.set('fold-' + id, d.open)); }
 /* The lyre column scrolls by itself. Its height is what is left of the window below its upper edge, so that its last line can
    always be reached, wherever the page stands. */
 const BENCH = document.querySelector('.bench'), WIDE = matchMedia('(min-width:981px)'); let benchQ = 0;
@@ -3271,9 +3299,14 @@ function applyPreset(key) {
   recompute(); setK(0, { quiet: true }); renderScore();
   if (S.real.bends && WIDE.matches) $('#micro').open = true; // the tuning of the score is to be seen at once
 }
+const ownCfg = () => { const c = LS.get('cfg', null); return c && READINGS[c.reading] ? c : null; }; // the reading of one's own made last: it is kept while others are played
+function applyOwn() { const c = ownCfg(); if (!c) return; S.preset = 'custom'; LS.set('preset', 'custom'); S.cfg = cfgFull(c); S.sel = null; animateYoke(S.cfg.dir); recompute(); setK(0, { quiet: true }); renderScore(); steady(); }
+function steady() { if (SND.loop === 'all' || SND.loop === 'rand') { SND.loop = 'one'; keep('loop'); $('#loopSel').value = 'one'; } } // a reading of one's own would be gone with the next round: it is repeated instead
 function setCfg(key, val) {
   const before = S.cfg.dir;
+  if (S.preset !== 'custom') { S.from = S.preset; LS.set('from', S.from); } // whose reading it was before it became one's own
   S.cfg[key] = val; S.cfg.pub = null; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg);
+  steady();
   if (S.cfg.dir !== before) animateYoke(S.cfg.dir);
   recompute(); renderBench(); renderScore();
 }
@@ -3495,24 +3528,26 @@ $('#cfToggle').onchange = () => { S.showCf = $('#cfToggle').checked; LS.set('cf'
    page, and turning the pages stops nothing. While nothing sounds it follows the page: in Appendix B it offers the piece
    chosen there last, elsewhere h.6, and it names what it offers. The buttons on the cards of Appendix B and, in the game, the
    button of its music panel are the same switch. A single term that is tapped is too short to turn it. */
-const fiOf = id => FRAG.findIndex(f => f.id === id), cardOf = id => document.getElementById('fr-' + fiOf(id)), OWN = 'Your settings';
+const fiOf = id => FRAG.findIndex(f => f.id === id), cardOf = id => document.getElementById('fr-' + fiOf(id)), OWN = 'Your settings', LIST_TXT = [['all', n => `h.6 and the other pieces (${n})`], ['others', n => `the other pieces, one after another (${n})`]];
 const plays = id => !!S.playing && S.playing.round && (id === 'h.6' ? S.playing.kind === 'score' : S.playing.key === 'fr' + fiOf(id));
 const lasts = () => cycling || !!S.playing && (S.playing.round || !!S.playing.long);
-function setPiece(id) { S.piece = id; if (id !== 'h.6' && id !== FB.last) { FB.last = id; LS.set('frPiece', id); } }
+const DONE = [], inList = id => !!SND.list && LISTS[SND.list].includes(id), turnOf = id => inList(id) ? SND : { ...SND, list: '' }; let NOW = 'h.6'; // DONE: what a shuffled list has played; NOW: the piece that sounds
+function setPiece(id) { S.piece = id; if (id !== 'h.6' && id !== FB.last) { FB.last = id; LS.set('frPiece', id); } if (SND.list && !inList(id)) setList(''); } // a piece outside the list ends the list
+function setList(l) { SND.list = l; DONE.length = 0; keep('list'); }
 function settle(drawn) { // nothing sounds: the bar goes by the page
-  const id = S.tab === 'fragments' ? FB.last : 'h.6'; if (!lasts() && S.piece !== id) { setPiece(id); if (HOST) HOST.chosen(); } if (drawn !== true) renderBar();
+  const id = S.tab === 'fragments' ? FB.last : 'h.6'; if (!lasts() && !SND.list && S.piece !== id) { setPiece(id); if (HOST) HOST.chosen(); } if (drawn !== true) renderBar(); // a list stays where it is
 }
 function halt() { if (S.playing && S.playing.host) HOST.toggle(); else stopPlayback(); settle(); }
 const aloud = () => { if (!HOST && !S.sound) $('#soundBtn').click(); }; // Play is Play, even where the sound had been turned off
 const quiet = () => { stopPlayback(); if (HOST) HOST.still(); };
 function renderBar() {
-  const fr = S.piece !== 'h.6', list = (fr ? TURN : S.preset === 'custom' ? [...PRESET_ORDER, 'custom'] : PRESET_ORDER).map(k => `<option value="${k}">${esc(k === 'custom' ? OWN : PRESETS[k].name + ' ' + PRESETS[k].year)}</option>`).join('');
-  if ($('#readSel').dataset.k !== list) { $('#readSel').innerHTML = list; $('#readSel').dataset.k = list; } $('#readSel').value = fr ? FB.rule : S.preset; $('#pieceSel').value = S.piece;
+  const fr = S.piece !== 'h.6', list = (fr ? TURN : S.preset === 'custom' || ownCfg() ? [...PRESET_ORDER, 'custom'] : PRESET_ORDER).map(k => `<option value="${k}">${esc(k === 'custom' ? OWN : PRESETS[k].name + ' ' + PRESETS[k].year)}</option>`).join('');
+  if ($('#readSel').dataset.k !== list) { $('#readSel').innerHTML = list; $('#readSel').dataset.k = list; } $('#readSel').value = fr ? FB.rule : S.preset; $('#pieceSel').value = SND.list ? '*' + SND.list : S.piece; $('#orderLab').hidden = !SND.list; $('#orderSel').value = SND.order;
   $('#bpm').value = S.bpm; $('#bpmOut').textContent = S.bpm; $('#lineLab').hidden = $('#durOut').hidden = fr;
   document.querySelectorAll('.fcard').forEach(c => c.classList.toggle('on', c.id === 'fr-' + fiOf(S.piece))); updatePlayBtn();
 }
 function showPiece() { // the page of the piece
-  const fr = S.piece !== 'h.6', t = fr ? 'fragments' : 'score'; if (S.tab === t) renderBar(); else go(t); if (fr) cardOf(S.piece).scrollIntoView({ block: 'start' });
+  const fr = S.piece !== 'h.6', t = fr ? 'fragments' : 'score'; if (S.tab === t) renderBar(); else go(t); if (fr) { const c = cardOf(S.piece); c.open = true; c.scrollIntoView({ block: 'start' }); }
 }
 function toPiece(id) { // another piece, by the same rules
   const P = S.playing, on = P && P.round; if (on) stopPlayback();
@@ -3523,13 +3558,15 @@ function toPiece(id) { // another piece, by the same rules
 const NARROW = [matchMedia('(max-width:560px)'), matchMedia('(max-width:980px)')], SLIDERS = ['bpm', 'human', 'vol'].map(id => $('#' + id).parentNode);
 function seats() { SLIDERS.forEach((e, i) => { if (NARROW[i ? 1 : 0].matches) $('#durOut').before(e); else $('.player').append(e); }); }
 NARROW.forEach(m => m.addEventListener('change', seats)); seats();
-$('#pieceSel').innerHTML = '<option value="h.6">h.6, the hymn to Nikkal (whole)</option>' + PIECES.map(id => `<option value="${id}">${id}, a fragment (${fragTerms(FRAG[fiOf(id)])} terms)</option>`).join('');
-$('#pieceSel').onchange = () => toPiece($('#pieceSel').value);
-$('#readSel').onchange = () => { const k = $('#readSel').value; if (k === 'custom') return; if (S.piece === 'h.6') again(() => applyPreset(k)); else frSet(() => Object.assign(FB, fragAs(k))); };
+$('#pieceSel').innerHTML = '<option value="h.6">h.6, the hymn to Nikkal (whole)</option>' + LIST_TXT.map(([l, t]) => `<option value="*${l}">${t(LISTS[l].length)}</option>`).join('') + PIECES.map(id => `<option value="${id}">${id}, a fragment (${fragTerms(FRAG[fiOf(id)])} terms)</option>`).join('');
+$('#pieceSel').onchange = () => { const v = $('#pieceSel').value; if (v[0] !== '*') { setList(''); return toPiece(v); }
+  setList(v.slice(1)); const L = LISTS[SND.list]; toPiece(SND.order === 'mix' ? L[Math.floor(Math.random() * L.length)] : inList(S.piece) ? S.piece : L[0]); }; // a list goes on from the piece that stands there, or begins with its first
+$('#orderSel').onchange = () => { SND.order = $('#orderSel').value; DONE.length = 0; keep('order'); };
+$('#readSel').onchange = () => { const k = $('#readSel').value; if (k === 'custom') { if (S.preset !== 'custom') again(applyOwn); return; } if (S.piece === 'h.6') again(() => applyPreset(k)); else frSet(() => Object.assign(FB, fragAs(k))); };
 $('#playBtn').onclick = () => { if (lasts()) return halt(); aloud(); if (HOST) HOST.toggle(); else if (S.piece !== 'h.6') playFrag(fiOf(S.piece)); else play(S.line === 'all' ? 'all' : +S.line); };
 
 /* ---------------- playback ---------------- */
-const REST = 3; // beats of silence before the next round
+const REST = 3, RING = .6, BREAK = 3.2; // beats of silence before the next round; before another reading or another piece the strings ring on for RING seconds, are stilled, and two seconds pass: BREAK in all
 function schedule(evs, t0, cfg, k, after) { // plays the events; beat(): where it is, in beats of the score; after: what comes when it is over, if anything
   if (HOST) HOST.still(); const ctx = AU.ensure(cfg, k), spb = () => 60 / S.bpm; if (!ctx) return { ctx };
   const R = S.real, whole = evs === R.events, place = new Map(R.events.map((e, i) => [e, i])), end = Math.max(t0, ...evs.map(e => e.t + e.d)) - t0;
@@ -3540,15 +3577,20 @@ function schedule(evs, t0, cfg, k, after) { // plays the events; beat(): where i
   const P = PERF.begin(X, () => ({ human: SND.human, bpm: S.bpm, k, tone: SND.tone, oct: SND.oct }), spb), hand = (n, w) => { n.hz = hz(n); STR.pluck(n, w); vibrateAt(n.s, w, Math.min(1, 0.25 + n.v * 0.8)); };
   for (const n of P.rest.slice(0, 4)) STR.string(n.hz, n.take, SND.tone); STR.prepare(P.rest); // the first strings are ready before the first stroke, the rest are made on the way
   P.go(ctx.currentTime + 0.12); clearTimeout(AU.more); AU.rebase = (what, anew) => P.change(ctx.currentTime, what, anew);
-  const feed = () => { AU.more = !P.feed(ctx.currentTime + (document.hidden ? 3 : 1.2), hand) ? setTimeout(feed, 200) : after && setTimeout(after, Math.max(0, P.end + REST * spb() - ctx.currentTime) * 1000); };
+  const feed = () => { if (!P.feed(ctx.currentTime + (document.hidden ? 3 : 1.2), hand)) { AU.more = setTimeout(feed, 200); return; } if (!after) return;
+    const apart = after === nextRound && apartNext(), last = apart ? P.done : P.end; if (apart) STR.still(last + RING); AU.more = setTimeout(after, Math.max(0, last + (apart ? BREAK : REST * spb()) - ctx.currentTime) * 1000); };
   feed(); return { ctx, beat: () => t0 + P.place(ctx.currentTime) };
 }
+/* Is what follows something else: another reading, another piece? Then it is set apart from what was played. */
+function apartNext() { const o = turnOf(NOW); return !ends(NOW, o, DONE) && (!!o.list || o.loop === 'all' || o.loop === 'rand'); }
 function nextRound() { // called when a whole piece, or the lines chosen from it, are over and the rest has passed
-  const P = S.playing, turn = SND.loop === 'all'; if (!P || SND.loop === 'once') return stopPlayback(true);
-  S.playing = null; // nothing is cut off: the strings ring into the next round
-  if (P.kind === 'mini') { if (turn) { Object.assign(FB, fragAs(nextInTurn(FB.rule))); if (S.tab === 'fragments') frAnew(); else renderBar(); } return playFrag(P.fi); }
-  if (turn) { applyPreset(nextInTurn(S.preset)); S.line = 'all'; $('#lineSel').value = 'all'; }
-  play(turn ? 'all' : P.range);
+  const P = S.playing; if (!P) return; const mini = P.kind === 'mini', here = mini ? FRAG[P.fi].id : 'h.6', rule = mini ? FB.rule : S.preset !== 'custom' ? S.preset : TURN.includes(S.from) ? S.from : FB.rule;
+  const N = follows(here, rule, turnOf(here), DONE); if (!N) return stopPlayback(true);
+  S.playing = null; // nothing is cut off: the strings ring into the next round, unless they have been stilled before something else
+  const other = N.piece !== here, own = S.preset === 'custom' && N.rule === rule; // a reading of one's own stays as long as the rules do
+  let reread = false; if (N.piece === 'h.6') { if (!own && S.preset !== N.rule) applyPreset(N.rule); } else if (FB.rule !== N.rule) { Object.assign(FB, fragAs(N.rule)); reread = true; }
+  if (other) setPiece(N.piece); if (other || N.rule !== rule) { if (N.piece === 'h.6') { S.line = 'all'; $('#lineSel').value = 'all'; } if (reread && S.tab === 'fragments') frAnew(); else renderBar(); }
+  if (N.piece === 'h.6') play(other || N.rule !== rule ? 'all' : P.range); else playFrag(fiOf(N.piece));
 }
 function play(range) {
   stopPlayback();
@@ -3556,7 +3598,7 @@ function play(range) {
   if (range && range.unit != null) { const u = R.units[range.unit]; evs = evs.filter(e => e.u === range.unit && e.t >= u.start - 1e-9 && e.t < u.end - 1e-9); t0 = u.start; t1 = u.end; }
   else if (range && range.line != null) { const sp = R.lineSpans[range.line]; evs = evs.filter(e => e.t >= sp.start - 1e-9 && e.t < sp.end - 1e-9); t0 = sp.start; t1 = sp.end; }
   else if (range !== 'all') { const sp = R.segs[range] || R.lineSpans[range]; evs = evs.filter(e => e.t >= sp.start - 1e-9 && e.t < sp.end - 1e-9); t0 = sp.start; t1 = sp.end; }
-  const part = range && (range.unit != null || range.line != null), { ctx, beat } = schedule(evs, t0, S.cfg, S.k, part ? null : nextRound);
+  const part = range && (range.unit != null || range.line != null); if (!part) NOW = 'h.6'; const { ctx, beat } = schedule(evs, t0, S.cfg, S.k, part ? null : nextRound);
   if (!ctx) { $('#benchInfo').textContent = S.sound ? 'This browser has no Web Audio; the roll still shows the realisation.' : 'Sound is off. Turn it on above the lyre.'; return; }
   S.playing = { kind: 'score', beat, t0, t1, range, unitOnly: part, round: !part };
   $('#ph').style.visibility = 'visible';
@@ -3581,7 +3623,7 @@ function updatePlayBtn() {
 }
 function tickPlayback() {
   const P = S.playing; if (!P) return; const beat = P.beat();
-  if (beat > P.t1 + 0.6 && (!P.round || !HOST && SND.loop === 'once')) { stopPlayback(true); return; } // otherwise the next round follows, or the game sees to the end
+  if (beat > P.t1 + 0.6 && (!P.round || !HOST && ends(NOW, turnOf(NOW), DONE))) { stopPlayback(true); return; } // otherwise the next round follows, or the game sees to the end
   if (P.kind === 'score') {
     if (S.real.bends) { P.at = beat; const l = S.real.lineSpans.findIndex(x => beat >= x.start - 1e-6 && beat < x.end - 1e-6); if (l >= 0) P.li = l; followMicro(); }
     const ph = $('#ph');
@@ -4239,6 +4281,7 @@ function frPlate(f, R) {
   return `<p class="muted">Dumbrill’s own Plate ${X.plate}, note for note; x, a note he leaves open, is a rest.${X.rem ? ' ' + esc(X.rem) : ''} <button type="button" class="btn small" data-byrule="1">Hear his rules instead</button></p>
           <details class="fr-notes fr-plate"><summary>Plate against rules: ${X.diff.length} of ${X.terms} terms differ${only ? `, ${only} of them only by the open last note` : ''}</summary>${more.map(d => `<div><span class="mono muted">${d.line}</span> <i>${esc(d.tl)}</i> ${esc(seq(d.plate, d.open, d.kinds.includes('dur')) || '–')} <span class="muted">· rules: ${esc(seq(d.rule, false, d.kinds.includes('dur')) || '–')} · ${d.kinds.map(k => PLATE_KIND[k]).join(', ')}</span></div>`).join('') || '<div class="muted">Nothing else.</div>'}</details>`;
 }
+const OPEN = new Set(); // the pieces whose cards are open: they stay so when the cards are drawn anew
 function renderFragments() {
   frDefaults();
   $('#frRule').innerHTML = PRESET_ORDER.filter(k => k !== 'gibson').map(k => `<option value="${k}" ${k === FB.rule ? 'selected' : ''}>${esc(PRESETS[k].name)} ${esc(PRESETS[k].year)}</option>`).join('');
@@ -4246,7 +4289,7 @@ function renderFragments() {
   const cfg = frCfg();
   const GAP_TXT = { asis: 'A lost numeral is played once; a break between unconnected lines is a hatched gap.', join: 'Breaks and signs that cannot be read are passed over.',
     improv: `Lines are filled up to six terms, as in h.6, and a lost line is replaced (two at most). The made-up terms follow one another as the terms do on the tablets (${corpus().pairs} successions counted); they are hatched in the roll and stand in ⟨ ⟩. None of them is on a tablet.` };
-  $('#frRuleNote').innerHTML = `${esc(PRESETS[FB.rule].name)}’s rules from h.6: ${esc(cfg.dir === 'desc' ? 'string 1 highest' : 'string 1 lowest')}, ${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? ', ' + esc(NUM_TXT[cfg.num]) : ''}. ${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? ' These are his own files, on Laroche’s text: unreadable signs are passed over, each line break is a silence of eight units, and the qualifiers change nothing. The cards say where he parts from Laroche.' : ' Without the silences of his own files; the qualifiers change nothing.') : ' His own files follow Laroche’s text: choose it to hear them. The qualifiers change nothing.') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? ' With his own text chosen, the eighteen pieces that Dumbrill 2005 prints in notation are played as printed; each card lists where plate and rules part.' : ''}`;
+  $('#frRuleNote').innerHTML = `${esc(PRESETS[FB.rule].name)}’s rules from h.6: ${esc(cfg.dir === 'desc' ? 'string 1 highest' : 'string 1 lowest')}, ${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? ', ' + esc(NUM_TXT[cfg.num]) : ''}. ${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? ' The notes are those of his own files, reached here from Laroche’s text by his rules: unreadable signs are passed over, each line break is a silence of eight units, played half as long where there is a human touch, and the qualifiers change nothing. The cards say where he parts from Laroche.' : ' Without the silences of his own files; the qualifiers change nothing.') : ' His own files follow Laroche’s text: choose it to hear the same notes. The qualifiers change nothing.') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? ' With his own text chosen, the eighteen pieces that Dumbrill 2005 prints in notation are played as printed; each card lists where plate and rules part.' : ''}`;
   $('#frGaps').value = FB.gaps; $('#frTake').hidden = FB.gaps !== 'improv';
   document.querySelectorAll('#frAs button').forEach(b => { const o = { ...fragAs(b.dataset.as), gaps: 'asis' }; b.setAttribute('aria-pressed', String(Object.keys(o).every(k => o[k] === FB[k]))); });
   // corpus summary
@@ -4261,7 +4304,7 @@ function renderFragments() {
     <div class="card"><span class="kicker">People and tunings</span><p style="margin-top:6px"><b>Composers</b> (TA, “from”): Urḫiya on h.8, h.11 and h.13 (and restored on h.6 by Kilmer); Puḫiya on h.14; Tapšiḫuni on h.15. <b>Scribes</b> (ŠU, “hand”): Ammurabi on h.6, Ipšali on h.12 and h.13. <b>Tuning</b>: only <i>nīd qablim</i> is ever named (h.6, h.7, h.12).</p><p><b>The three 10s</b> stand on h.6 l. 5, h.8 l. 18 and h.10 l. 7. Hagel shows they cannot belong to the same series as 1–5: a reciting note or a fermata.</p></div>`;
   // catalogue table
   $('#frTab').innerHTML = `<thead><tr><th>Piece</th><th>Museum no.</th><th class="num">Lyric lines</th><th class="num">Terms</th><th>Qualifiers</th><th>Other words</th><th>Colophon</th><th>${FB.text === 'L' ? 'Edition' : 'Dumbrill 2005'}</th></tr></thead><tbody>${FRAG.map(fx).map((f, fi) => { const st = fragStats(f); const qs = []; f.mus.forEach(([, sl]) => sl.forEach(s => { if (s[4]) qs.push(s[4] === 'up' ? 'ašḫuwe' : 'turie'); })); return `<tr data-go="${fi}"><td><b>${esc(f.id)}</b></td><td class="mono">${esc(f.rs || '—')}</td><td class="num">${f.lyr.filter(x => x && x !== 'Traces').length || '—'}</td><td class="num">${st.p + st.s || '—'}</td><td>${qs.length ? esc([...new Set(qs)].join(', ')) + ` ×${qs.length}` : ''}</td><td class="wrap"><i>${esc(st.special.map(x => x.trim()).filter(Boolean).join(', '))}</i></td><td class="wrap">${f.colo ? esc([f.colo.composer && 'TA ' + f.colo.composer, f.colo.scribe && 'ŠU ' + f.colo.scribe, f.colo.tuning].filter(Boolean).join(' · ') || '(damaged)') : ''}</td><td class="mono">${f.lar ? esc(f.lar.ref) : 'p. ' + esc(f.pg)}</td></tr>`; }).join('')}</tbody>`;
-  $('#frTab').querySelectorAll('tr[data-go]').forEach(r => r.onclick = () => { const c = document.getElementById('fr-' + r.dataset.go); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#frTab').querySelectorAll('tr[data-go]').forEach(r => r.onclick = () => { const c = document.getElementById('fr-' + r.dataset.go); if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); // a row of the catalogue opens the piece below
   // cards
   $('#frList').innerHTML = FRAG.map(fx).map((f, fi) => {
     const has = f.mus.length > 0, R = has ? frReal(f) : null, st = fragStats(f), w = westSteps(f);
@@ -4277,24 +4320,25 @@ function renderFragments() {
     if (DUM05[f.id]) chips.push(`<span class="chip" title="Dumbrill 2005 prints this piece in notation">Dumbrill 2005, Pl. ${DUM05[f.id].plate}</span>`);
     if (HAGEL98.has(f.id)) chips.push(`<a class="chip lapis" href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener" title="Stefan Hagel, Music of the Ancient Near East (ÖAW)">Hagel 1998 MIDI ↗</a>`);
     const lyr = f.lyr.filter(x => x !== '');
-    return `<article class="fcard" id="fr-${fi}">
-      <header><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}, ${esc(f.lar.ref)}` : `Dumbrill pp. ${esc(f.pg)}`}</span><div class="chips">${chips.join('')}</div></header>
+    return `<details class="fold fcard" id="fr-${fi}"${OPEN.has(f.id) ? ' open' : ''}>
+      <summary><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}, ${esc(f.lar.ref)}` : `Dumbrill pp. ${esc(f.pg)}`}</span><div class="chips">${chips.join('')}</div>${has ? `<button class="btn small" type="button" data-play="${fi}">▶ Play</button></summary>` : '</summary>'}
       <div class="fcard-body">
         <div class="fcard-mus">${has ? `<div class="fr-lines">${lines}</div>
-          <div class="fr-play"><button class="btn small" type="button" data-play="${fi}">▶ Play</button><span class="muted">${R.onsets} onset${R.onsets === 1 ? '' : 's'}${R.fills ? ` · ${R.fills} term${R.fills === 1 ? '' : 's'} made up` : ''}${w.pairs ? ` · West: ${w.steps}/${w.pairs} steps` : ''}${f.west ? ` · string list <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
+          <div class="fr-play"><span class="muted">${R.onsets} onset${R.onsets === 1 ? '' : 's'}${R.fills ? ` · ${R.fills} term${R.fills === 1 ? '' : 's'} made up` : ''}${w.pairs ? ` · West: ${w.steps}/${w.pairs} steps` : ''}${f.west ? ` · string list <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
           ${frRoll(f, fi, R)}
           <details class="fr-notes"><summary>Notes as played</summary>${frNotes(R)}</details>` : '<p class="muted">No notation survives.</p>'}</div>
         <div class="fcard-txt">
           <p>${esc(f.note)}</p>
           ${R ? frPlate(f, R) : ''}
-          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">This is Hagel’s own file. ${HAG_CMP[f.id] ? 'Against Laroche’s text it ' + esc(HAG_CMP[f.id]) + '.' : 'It plays Laroche’s text as it stands.'}</p>` : ''}
+          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">The notes are those of Hagel’s own file. ${HAG_CMP[f.id] ? 'Against Laroche’s text it ' + esc(HAG_CMP[f.id]) + '.' : 'It plays Laroche’s text as it stands.'}</p>` : ''}
           ${f.words.length ? `<ul class="fr-words">${f.words.map(([w2, g2, src]) => `<li><i>${esc(w2)}</i>: ${esc(g2)}${src ? ` <span class="muted">(${esc(src)})</span>` : ''}</li>`).join('')}</ul>` : ''}
           ${lyr.length ? `<details class="fr-lyr"${lyr.length <= 4 ? ' open' : ''}><summary>Lyrics, ${lyr.length} line${lyr.length > 1 ? 's' : ''}</summary><ol>${lyr.map(x => `<li><i>${esc(x)}</i></li>`).join('')}</ol></details>` : ''}
           ${f.colo ? `<p class="fr-colo"><span class="kicker">Colophon</span><br><i>${esc(f.colo.text)}</i></p>` : ''}
         </div>
-      </div></article>`;
+      </div></details>`;
   }).join('');
-  $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const fi = +b.dataset.play, id = FRAG[fi].id; if (plays(id)) return halt(); aloud();
+  $('#frList').querySelectorAll('.fcard').forEach((c, fi) => c.addEventListener('toggle', () => OPEN[c.open ? 'add' : 'delete'](FRAG[fi].id)));
+  $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = e => { e.preventDefault(); /* the bar it stands on is not opened by it */ const fi = +b.dataset.play, id = FRAG[fi].id; if (plays(id)) return halt(); aloud();
     if (PIECES.includes(id)) { setPiece(id); renderBar(); if (HOST) return HOST.toggle(); } playFrag(fi); }); // the shortest scraps are heard here only, not from the bar
   $('#frList').querySelectorAll('[data-byrule]').forEach(b => b.onclick = () => { const id = b.closest('.fcard').id; frSet(() => { FB.byRule = b.dataset.byrule === '1'; }, id); });
   $('#frList').querySelectorAll('button.ft').forEach(b => b.onclick = () => playFrag(+b.dataset.f, b.dataset.u));
@@ -4312,7 +4356,7 @@ function playFrag(fi, unit) {
   const f = fx(FRAG[fi]), R = frReal(f);
   let evs = R.events, t0 = 0, t1 = R.total;
   if (unit != null) { const u = R.units.find(x => x.org === unit); if (!u) return; evs = evs.filter(e => e.u === u.idx); t0 = u.start; t1 = u.end; if (!evs.length) return; }
-  const round = unit == null, { ctx, beat } = schedule(evs, t0, R.cfg, 0, round && nextRound);
+  const round = unit == null; if (round) NOW = f.id; const { ctx, beat } = schedule(evs, t0, R.cfg, 0, round && nextRound);
   if (!ctx) return;
   S.playing = { kind: 'mini', key: 'fr' + fi, fi, beat, t0, t1, span: [0, R.total], round };
   updatePlayBtn(); kick();
@@ -4344,6 +4388,7 @@ if (HOST) HOST.ready({ S, document, kick, page: showPiece, stop: stopPlayback, s
   take: (o, show) => { // what has been chosen in the panel of the game
     stopPlayback(); S.bpm = o.bpm; setPiece(o.piece);
     if (o.piece !== 'h.6') { Object.assign(FB, o.read); if (S.tab === 'fragments') frAnew(); }
+    if (o.own) { LS.set('cfg', o.own); S.from = o.from || ''; } // the reading of one's own, also while another is played
     else { const turned = S.cfg.dir !== o.cfg.dir; S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.line = o.line; S.sel = null; S.k = o.k; if (turned) animateYoke(S.cfg.dir); recompute(); renderBench(); if (S.tab !== 'fragments') renderView(S.tab); if (S.real.bends && WIDE.matches) $('#micro').open = true; }
     if (show) showPiece(); else renderBar();
   } });
@@ -5090,13 +5135,14 @@ const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); 
    instruments and its settings of the sound, which are the same objects there and here, and plays the whole hymn itself, as
    its music goes on when the panel is shut. Everything else is as it is when the page stands alone. */
 const HOST = (() => { try { return window.parent !== window && window.parent.H6HOST || null; } catch (e) { return null; } })();
+const PRE = HOST ? (HOST.name || 'host') + '-h6:' : 'h6:'; // inside another page the settings are kept under that page's name
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem((HOST ? 'ur-h6:' : 'h6:') + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem((HOST ? 'ur-h6:' : 'h6:') + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  get(k, d) { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
 };
 
 /* ---------------- state ---------------- */
-const S = { preset: LS.get('preset', 'krispijn'), cfg: null, k: 0, bpm: LS.get('bpm', 84), zoom: LS.get('zoom', 1), line: 'all', piece: 'h.6', sel: null, tab: 'score', sound: HOST ? true : LS.get('sound', true), showCf: LS.get('cf', true), multLine: 0, real: null, playing: null, lyWord: null, tabSel: null };
+const S = { preset: LS.get('preset', 'krispijn'), cfg: null, k: 0, bpm: LS.get('bpm', 84), zoom: LS.get('zoom', 1), line: 'all', piece: 'h.6', from: LS.get('from', ''), sel: null, tab: 'score', sound: HOST ? true : LS.get('sound', true), showCf: LS.get('cf', true), multLine: 0, real: null, playing: null, lyWord: null, tabSel: null };
 if (S.preset !== 'custom' && !PRESETS[S.preset]) S.preset = 'krispijn';
 S.cfg = Object.assign({}, DEFAULT_CFG, PRESETS[S.preset === 'custom' ? 'krispijn' : S.preset].cfg);
 if (S.preset === 'custom') { const c = LS.get('cfg', null); if (c && READINGS[c.reading]) S.cfg = Object.assign({}, DEFAULT_CFG, c); }
@@ -5108,12 +5154,12 @@ const shownTuning = () => { const P = S.playing; return tuningNow(S.real, lineNo
 const curFreqs = () => freqs(S.real && S.real.bends ? Object.assign({}, S.cfg, { micro: shownTuning().join(',') }) : S.cfg, S.k, 0);
 
 /* ---------------- sound: the harp and the lyre of strings.js ---------------- */
-const OCTS = [0, 1, -1, 'auto'], LOOPS = ['once', 'one', 'all'];
+const OCTS = [0, 1, -1, 'auto'], LOOPS = ['once', 'one', 'all', 'rand'];
 /* tone: harp or lyre; oct: how many octaves above or below the pitches in which the scholars write, 'auto': where a harp is usually played, see
-   fitOctave in engine.js; human: how freely it is played, 0-100, see perform.js; vol: how loud, 0-100; loop: once, round and round, or
-   one reading after the other */
+   fitOctave in engine.js; human: how freely it is played, 0-100, see perform.js; vol: how loud, 0-100; loop: once, round and round, one
+   reading after the other, or readings drawn by lot; list and order: several pieces one after another, see follows in appx.js */
 const SND = HOST ? HOST.sound : (() => { const of = (k, ok, d) => { const v = LS.get(k, null); return ok(v) ? v : d; }, pc = v => Number.isFinite(v) && v >= 0 && v <= 100;
-  return { tone: of('tone', v => v === 'lyre', 'harp'), oct: of('oct', v => OCTS.includes(v), LS.get('low', null) ? 'auto' : 0), human: of('human', pc, 70), vol: of('vol', pc, 80), loop: of('loop', v => LOOPS.includes(v), 'one') }; })(); // 'low' was the switch of v2.2
+  return { tone: of('tone', v => v === 'lyre', 'harp'), oct: of('oct', v => OCTS.includes(v), LS.get('low', null) ? 'auto' : 0), human: of('human', pc, 70), vol: of('vol', pc, 80), loop: of('loop', v => LOOPS.includes(v), 'one'), list: of('list', v => !!LISTS[v], ''), order: of('order', v => v === 'mix', 'row') }; })(); // 'low' was the switch of v2.2
 const keep = k => HOST ? HOST.changed(k) : LS.set(k, SND[k]);
 const STR = HOST ? HOST.strings : makeStrings({ latency: 0.025, tone: () => SND.tone, gain: () => Math.pow(SND.vol / 100, 1.6) * 1.1 }); // a short buffer, so that a string answers the finger at once
 const PERF = makePerformer({ freqs, freqAt, playOctave }, STR.octaves);
@@ -5325,7 +5371,7 @@ $('#loopSel').onchange = () => { SND.loop = $('#loopSel').value; keep('loop'); }
 $('#human').oninput = () => { AU.rebase(() => { SND.human = +$('#human').value; }, true); $('#humanOut').textContent = manner(); keep('human'); };
 $('#vol').oninput = () => { SND.vol = +$('#vol').value; STR.volume(); $('#volOut').textContent = SND.vol + ' %'; keep('vol'); };
 /* The folded parts of the reading engine stay as they were left. */
-for (const id of ['hyp', 'tab']) { const d = $('#' + id); d.open = LS.get('fold-' + id, false) === true; d.addEventListener('toggle', () => LS.set('fold-' + id, d.open)); }
+for (const id of ['hyp', 'tab', 'frNum']) { const d = $('#' + id); d.open = LS.get('fold-' + id, false) === true; d.addEventListener('toggle', () => LS.set('fold-' + id, d.open)); }
 /* The lyre column scrolls by itself. Its height is what is left of the window below its upper edge, so that its last line can
    always be reached, wherever the page stands. */
 const BENCH = document.querySelector('.bench'), WIDE = matchMedia('(min-width:981px)'); let benchQ = 0;
@@ -5421,9 +5467,14 @@ function applyPreset(key) {
   recompute(); setK(0, { quiet: true }); renderScore();
   if (S.real.bends && WIDE.matches) $('#micro').open = true; // the tuning of the score is to be seen at once
 }
+const ownCfg = () => { const c = LS.get('cfg', null); return c && READINGS[c.reading] ? c : null; }; // the reading of one's own made last: it is kept while others are played
+function applyOwn() { const c = ownCfg(); if (!c) return; S.preset = 'custom'; LS.set('preset', 'custom'); S.cfg = cfgFull(c); S.sel = null; animateYoke(S.cfg.dir); recompute(); setK(0, { quiet: true }); renderScore(); steady(); }
+function steady() { if (SND.loop === 'all' || SND.loop === 'rand') { SND.loop = 'one'; keep('loop'); $('#loopSel').value = 'one'; } } // a reading of one's own would be gone with the next round: it is repeated instead
 function setCfg(key, val) {
   const before = S.cfg.dir;
+  if (S.preset !== 'custom') { S.from = S.preset; LS.set('from', S.from); } // whose reading it was before it became one's own
   S.cfg[key] = val; S.cfg.pub = null; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg);
+  steady();
   if (S.cfg.dir !== before) animateYoke(S.cfg.dir);
   recompute(); renderBench(); renderScore();
 }
@@ -5645,24 +5696,26 @@ $('#cfToggle').onchange = () => { S.showCf = $('#cfToggle').checked; LS.set('cf'
    page, and turning the pages stops nothing. While nothing sounds it follows the page: in Appendix B it offers the piece
    chosen there last, elsewhere h.6, and it names what it offers. The buttons on the cards of Appendix B and, in the game, the
    button of its music panel are the same switch. A single term that is tapped is too short to turn it. */
-const fiOf = id => FRAG.findIndex(f => f.id === id), cardOf = id => document.getElementById('fr-' + fiOf(id)), OWN = 'Ihre Einstellungen';
+const fiOf = id => FRAG.findIndex(f => f.id === id), cardOf = id => document.getElementById('fr-' + fiOf(id)), OWN = 'Ihre Einstellungen', LIST_TXT = [['all', n => `h.6 und die anderen Stücke (${n})`], ['others', n => `die anderen Stücke nacheinander (${n})`]];
 const plays = id => !!S.playing && S.playing.round && (id === 'h.6' ? S.playing.kind === 'score' : S.playing.key === 'fr' + fiOf(id));
 const lasts = () => cycling || !!S.playing && (S.playing.round || !!S.playing.long);
-function setPiece(id) { S.piece = id; if (id !== 'h.6' && id !== FB.last) { FB.last = id; LS.set('frPiece', id); } }
+const DONE = [], inList = id => !!SND.list && LISTS[SND.list].includes(id), turnOf = id => inList(id) ? SND : { ...SND, list: '' }; let NOW = 'h.6'; // DONE: what a shuffled list has played; NOW: the piece that sounds
+function setPiece(id) { S.piece = id; if (id !== 'h.6' && id !== FB.last) { FB.last = id; LS.set('frPiece', id); } if (SND.list && !inList(id)) setList(''); } // a piece outside the list ends the list
+function setList(l) { SND.list = l; DONE.length = 0; keep('list'); }
 function settle(drawn) { // nothing sounds: the bar goes by the page
-  const id = S.tab === 'fragments' ? FB.last : 'h.6'; if (!lasts() && S.piece !== id) { setPiece(id); if (HOST) HOST.chosen(); } if (drawn !== true) renderBar();
+  const id = S.tab === 'fragments' ? FB.last : 'h.6'; if (!lasts() && !SND.list && S.piece !== id) { setPiece(id); if (HOST) HOST.chosen(); } if (drawn !== true) renderBar(); // a list stays where it is
 }
 function halt() { if (S.playing && S.playing.host) HOST.toggle(); else stopPlayback(); settle(); }
 const aloud = () => { if (!HOST && !S.sound) $('#soundBtn').click(); }; // Play is Play, even where the sound had been turned off
 const quiet = () => { stopPlayback(); if (HOST) HOST.still(); };
 function renderBar() {
-  const fr = S.piece !== 'h.6', list = (fr ? TURN : S.preset === 'custom' ? [...PRESET_ORDER, 'custom'] : PRESET_ORDER).map(k => `<option value="${k}">${esc(k === 'custom' ? OWN : PRESETS[k].name + ' ' + PRESETS[k].year)}</option>`).join('');
-  if ($('#readSel').dataset.k !== list) { $('#readSel').innerHTML = list; $('#readSel').dataset.k = list; } $('#readSel').value = fr ? FB.rule : S.preset; $('#pieceSel').value = S.piece;
+  const fr = S.piece !== 'h.6', list = (fr ? TURN : S.preset === 'custom' || ownCfg() ? [...PRESET_ORDER, 'custom'] : PRESET_ORDER).map(k => `<option value="${k}">${esc(k === 'custom' ? OWN : PRESETS[k].name + ' ' + PRESETS[k].year)}</option>`).join('');
+  if ($('#readSel').dataset.k !== list) { $('#readSel').innerHTML = list; $('#readSel').dataset.k = list; } $('#readSel').value = fr ? FB.rule : S.preset; $('#pieceSel').value = SND.list ? '*' + SND.list : S.piece; $('#orderLab').hidden = !SND.list; $('#orderSel').value = SND.order;
   $('#bpm').value = S.bpm; $('#bpmOut').textContent = S.bpm; $('#lineLab').hidden = $('#durOut').hidden = fr;
   document.querySelectorAll('.fcard').forEach(c => c.classList.toggle('on', c.id === 'fr-' + fiOf(S.piece))); updatePlayBtn();
 }
 function showPiece() { // the page of the piece
-  const fr = S.piece !== 'h.6', t = fr ? 'fragments' : 'score'; if (S.tab === t) renderBar(); else go(t); if (fr) cardOf(S.piece).scrollIntoView({ block: 'start' });
+  const fr = S.piece !== 'h.6', t = fr ? 'fragments' : 'score'; if (S.tab === t) renderBar(); else go(t); if (fr) { const c = cardOf(S.piece); c.open = true; c.scrollIntoView({ block: 'start' }); }
 }
 function toPiece(id) { // another piece, by the same rules
   const P = S.playing, on = P && P.round; if (on) stopPlayback();
@@ -5673,13 +5726,15 @@ function toPiece(id) { // another piece, by the same rules
 const NARROW = [matchMedia('(max-width:560px)'), matchMedia('(max-width:980px)')], SLIDERS = ['bpm', 'human', 'vol'].map(id => $('#' + id).parentNode);
 function seats() { SLIDERS.forEach((e, i) => { if (NARROW[i ? 1 : 0].matches) $('#durOut').before(e); else $('.player').append(e); }); }
 NARROW.forEach(m => m.addEventListener('change', seats)); seats();
-$('#pieceSel').innerHTML = '<option value="h.6">h.6, der Hymnus an Nikkal (vollständig)</option>' + PIECES.map(id => `<option value="${id}">${id}, ein Bruchstück (${fragTerms(FRAG[fiOf(id)])} Termini)</option>`).join('');
-$('#pieceSel').onchange = () => toPiece($('#pieceSel').value);
-$('#readSel').onchange = () => { const k = $('#readSel').value; if (k === 'custom') return; if (S.piece === 'h.6') again(() => applyPreset(k)); else frSet(() => Object.assign(FB, fragAs(k))); };
+$('#pieceSel').innerHTML = '<option value="h.6">h.6, der Hymnus an Nikkal (vollständig)</option>' + LIST_TXT.map(([l, t]) => `<option value="*${l}">${t(LISTS[l].length)}</option>`).join('') + PIECES.map(id => `<option value="${id}">${id}, ein Bruchstück (${fragTerms(FRAG[fiOf(id)])} Termini)</option>`).join('');
+$('#pieceSel').onchange = () => { const v = $('#pieceSel').value; if (v[0] !== '*') { setList(''); return toPiece(v); }
+  setList(v.slice(1)); const L = LISTS[SND.list]; toPiece(SND.order === 'mix' ? L[Math.floor(Math.random() * L.length)] : inList(S.piece) ? S.piece : L[0]); }; // a list goes on from the piece that stands there, or begins with its first
+$('#orderSel').onchange = () => { SND.order = $('#orderSel').value; DONE.length = 0; keep('order'); };
+$('#readSel').onchange = () => { const k = $('#readSel').value; if (k === 'custom') { if (S.preset !== 'custom') again(applyOwn); return; } if (S.piece === 'h.6') again(() => applyPreset(k)); else frSet(() => Object.assign(FB, fragAs(k))); };
 $('#playBtn').onclick = () => { if (lasts()) return halt(); aloud(); if (HOST) HOST.toggle(); else if (S.piece !== 'h.6') playFrag(fiOf(S.piece)); else play(S.line === 'all' ? 'all' : +S.line); };
 
 /* ---------------- playback ---------------- */
-const REST = 3; // beats of silence before the next round
+const REST = 3, RING = .6, BREAK = 3.2; // beats of silence before the next round; before another reading or another piece the strings ring on for RING seconds, are stilled, and two seconds pass: BREAK in all
 function schedule(evs, t0, cfg, k, after) { // plays the events; beat(): where it is, in beats of the score; after: what comes when it is over, if anything
   if (HOST) HOST.still(); const ctx = AU.ensure(cfg, k), spb = () => 60 / S.bpm; if (!ctx) return { ctx };
   const R = S.real, whole = evs === R.events, place = new Map(R.events.map((e, i) => [e, i])), end = Math.max(t0, ...evs.map(e => e.t + e.d)) - t0;
@@ -5690,15 +5745,20 @@ function schedule(evs, t0, cfg, k, after) { // plays the events; beat(): where i
   const P = PERF.begin(X, () => ({ human: SND.human, bpm: S.bpm, k, tone: SND.tone, oct: SND.oct }), spb), hand = (n, w) => { n.hz = hz(n); STR.pluck(n, w); vibrateAt(n.s, w, Math.min(1, 0.25 + n.v * 0.8)); };
   for (const n of P.rest.slice(0, 4)) STR.string(n.hz, n.take, SND.tone); STR.prepare(P.rest); // the first strings are ready before the first stroke, the rest are made on the way
   P.go(ctx.currentTime + 0.12); clearTimeout(AU.more); AU.rebase = (what, anew) => P.change(ctx.currentTime, what, anew);
-  const feed = () => { AU.more = !P.feed(ctx.currentTime + (document.hidden ? 3 : 1.2), hand) ? setTimeout(feed, 200) : after && setTimeout(after, Math.max(0, P.end + REST * spb() - ctx.currentTime) * 1000); };
+  const feed = () => { if (!P.feed(ctx.currentTime + (document.hidden ? 3 : 1.2), hand)) { AU.more = setTimeout(feed, 200); return; } if (!after) return;
+    const apart = after === nextRound && apartNext(), last = apart ? P.done : P.end; if (apart) STR.still(last + RING); AU.more = setTimeout(after, Math.max(0, last + (apart ? BREAK : REST * spb()) - ctx.currentTime) * 1000); };
   feed(); return { ctx, beat: () => t0 + P.place(ctx.currentTime) };
 }
+/* Is what follows something else: another reading, another piece? Then it is set apart from what was played. */
+function apartNext() { const o = turnOf(NOW); return !ends(NOW, o, DONE) && (!!o.list || o.loop === 'all' || o.loop === 'rand'); }
 function nextRound() { // called when a whole piece, or the lines chosen from it, are over and the rest has passed
-  const P = S.playing, turn = SND.loop === 'all'; if (!P || SND.loop === 'once') return stopPlayback(true);
-  S.playing = null; // nothing is cut off: the strings ring into the next round
-  if (P.kind === 'mini') { if (turn) { Object.assign(FB, fragAs(nextInTurn(FB.rule))); if (S.tab === 'fragments') frAnew(); else renderBar(); } return playFrag(P.fi); }
-  if (turn) { applyPreset(nextInTurn(S.preset)); S.line = 'all'; $('#lineSel').value = 'all'; }
-  play(turn ? 'all' : P.range);
+  const P = S.playing; if (!P) return; const mini = P.kind === 'mini', here = mini ? FRAG[P.fi].id : 'h.6', rule = mini ? FB.rule : S.preset !== 'custom' ? S.preset : TURN.includes(S.from) ? S.from : FB.rule;
+  const N = follows(here, rule, turnOf(here), DONE); if (!N) return stopPlayback(true);
+  S.playing = null; // nothing is cut off: the strings ring into the next round, unless they have been stilled before something else
+  const other = N.piece !== here, own = S.preset === 'custom' && N.rule === rule; // a reading of one's own stays as long as the rules do
+  let reread = false; if (N.piece === 'h.6') { if (!own && S.preset !== N.rule) applyPreset(N.rule); } else if (FB.rule !== N.rule) { Object.assign(FB, fragAs(N.rule)); reread = true; }
+  if (other) setPiece(N.piece); if (other || N.rule !== rule) { if (N.piece === 'h.6') { S.line = 'all'; $('#lineSel').value = 'all'; } if (reread && S.tab === 'fragments') frAnew(); else renderBar(); }
+  if (N.piece === 'h.6') play(other || N.rule !== rule ? 'all' : P.range); else playFrag(fiOf(N.piece));
 }
 function play(range) {
   stopPlayback();
@@ -5706,7 +5766,7 @@ function play(range) {
   if (range && range.unit != null) { const u = R.units[range.unit]; evs = evs.filter(e => e.u === range.unit && e.t >= u.start - 1e-9 && e.t < u.end - 1e-9); t0 = u.start; t1 = u.end; }
   else if (range && range.line != null) { const sp = R.lineSpans[range.line]; evs = evs.filter(e => e.t >= sp.start - 1e-9 && e.t < sp.end - 1e-9); t0 = sp.start; t1 = sp.end; }
   else if (range !== 'all') { const sp = R.segs[range] || R.lineSpans[range]; evs = evs.filter(e => e.t >= sp.start - 1e-9 && e.t < sp.end - 1e-9); t0 = sp.start; t1 = sp.end; }
-  const part = range && (range.unit != null || range.line != null), { ctx, beat } = schedule(evs, t0, S.cfg, S.k, part ? null : nextRound);
+  const part = range && (range.unit != null || range.line != null); if (!part) NOW = 'h.6'; const { ctx, beat } = schedule(evs, t0, S.cfg, S.k, part ? null : nextRound);
   if (!ctx) { $('#benchInfo').textContent = S.sound ? 'Dieser Browser hat kein Web Audio; die Saitenrolle zeigt die Umsetzung trotzdem.' : 'Der Ton ist aus. Schalten Sie ihn über der Leier ein.'; return; }
   S.playing = { kind: 'score', beat, t0, t1, range, unitOnly: part, round: !part };
   $('#ph').style.visibility = 'visible';
@@ -5731,7 +5791,7 @@ function updatePlayBtn() {
 }
 function tickPlayback() {
   const P = S.playing; if (!P) return; const beat = P.beat();
-  if (beat > P.t1 + 0.6 && (!P.round || !HOST && SND.loop === 'once')) { stopPlayback(true); return; } // otherwise the next round follows, or the game sees to the end
+  if (beat > P.t1 + 0.6 && (!P.round || !HOST && ends(NOW, turnOf(NOW), DONE))) { stopPlayback(true); return; } // otherwise the next round follows, or the game sees to the end
   if (P.kind === 'score') {
     if (S.real.bends) { P.at = beat; const l = S.real.lineSpans.findIndex(x => beat >= x.start - 1e-6 && beat < x.end - 1e-6); if (l >= 0) P.li = l; followMicro(); }
     const ph = $('#ph');
@@ -6389,6 +6449,7 @@ function frPlate(f, R) {
   return `<p class="muted">Dumbrills eigene Notentafel, Plate ${X.plate}, Ton für Ton; x, ein Ton, den er offen lässt, ist eine Pause.${X.rem ? ' ' + esc(X.rem) : ''} <button type="button" class="btn small" data-byrule="1">Stattdessen seine Regeln hören</button></p>
           <details class="fr-notes fr-plate"><summary>Notentafel gegen Regeln: ${X.diff.length} von ${X.terms} Termini ${X.diff.length === 1 ? 'weicht' : 'weichen'} ab${only ? `, ${only} davon nur durch den offenen letzten Ton` : ''}</summary>${more.map(d => `<div><span class="mono muted">${d.line}</span> <i>${esc(d.tl)}</i> ${esc(seq(d.plate, d.open, d.kinds.includes('dur')) || '–')} <span class="muted">· Regeln: ${esc(seq(d.rule, false, d.kinds.includes('dur')) || '–')} · ${d.kinds.map(k => PLATE_KIND[k]).join(', ')}</span></div>`).join('') || '<div class="muted">Sonst nichts.</div>'}</details>`;
 }
+const OPEN = new Set(); // the pieces whose cards are open: they stay so when the cards are drawn anew
 function renderFragments() {
   frDefaults();
   $('#frRule').innerHTML = PRESET_ORDER.filter(k => k !== 'gibson').map(k => `<option value="${k}" ${k === FB.rule ? 'selected' : ''}>${esc(PRESETS[k].name)} ${esc(PRESETS[k].year)}</option>`).join('');
@@ -6396,7 +6457,7 @@ function renderFragments() {
   const cfg = frCfg();
   const GAP_TXT = { asis: 'Eine verlorene Zahl wird einmal gespielt; eine Bruchstelle zwischen nicht zusammenhängenden Zeilen ist eine schraffierte Lücke.', join: 'Bruchstellen und unlesbare Zeichen werden übergangen.',
     improv: `Jede Zeile wird wie in h.6 auf sechs Termini aufgefüllt, eine verlorene Zeile ersetzt (höchstens zwei). Die erfundenen Termini folgen aufeinander wie auf den Tafeln (${corpus().pairs} Folgen gezählt); in der Rolle sind sie schraffiert, unter den Tönen stehen sie in ⟨ ⟩. Nichts davon steht auf einer Tafel.` };
-  $('#frRuleNote').innerHTML = `Die h.6-Regeln von ${esc(PRESETS[FB.rule].name)}: ${esc(cfg.dir === 'desc' ? 'Saite 1 am höchsten' : 'Saite 1 am tiefsten')}, ${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? ', ' + esc(NUM_TXT[cfg.num]) : ''}. ${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? ' Dies sind seine eigenen Dateien, nach Laroches Text: Unlesbare Zeichen werden übergangen, jeder Zeilenwechsel ist eine Stille von acht Einheiten, und die Zusätze ändern nichts. Die Karten sagen, wo er von Laroche abweicht.' : ' Ohne die Pausen seiner eigenen Dateien; die Zusätze ändern nichts.') : ' Seine eigenen Dateien folgen Laroches Text: Wählen Sie ihn, um sie zu hören. Die Zusätze ändern nichts.') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? ' Ist sein eigener Text gewählt, werden die achtzehn Stücke, die Dumbrill 2005 in Notenschrift druckt, gespielt wie gedruckt; jede Karte führt auf, wo Notentafel und Regeln auseinandergehen.' : ''}`;
+  $('#frRuleNote').innerHTML = `Die h.6-Regeln von ${esc(PRESETS[FB.rule].name)}: ${esc(cfg.dir === 'desc' ? 'Saite 1 am höchsten' : 'Saite 1 am tiefsten')}, ${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? ', ' + esc(NUM_TXT[cfg.num]) : ''}. ${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? ' Die Töne sind die seiner eigenen Dateien, hier nach seinen Regeln aus Laroches Text gewonnen: Unlesbare Zeichen werden übergangen, jeder Zeilenwechsel ist eine Stille von acht Einheiten, die bei menschlichem Spiel halb so lang dauert, und die Zusätze ändern nichts. Die Karten sagen, wo er von Laroche abweicht.' : ' Ohne die Pausen seiner eigenen Dateien; die Zusätze ändern nichts.') : ' Seine eigenen Dateien folgen Laroches Text: Wählen Sie ihn, um dieselben Töne zu hören. Die Zusätze ändern nichts.') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? ' Ist sein eigener Text gewählt, werden die achtzehn Stücke, die Dumbrill 2005 in Notenschrift druckt, gespielt wie gedruckt; jede Karte führt auf, wo Notentafel und Regeln auseinandergehen.' : ''}`;
   $('#frGaps').value = FB.gaps; $('#frTake').hidden = FB.gaps !== 'improv';
   document.querySelectorAll('#frAs button').forEach(b => { const o = { ...fragAs(b.dataset.as), gaps: 'asis' }; b.setAttribute('aria-pressed', String(Object.keys(o).every(k => o[k] === FB[k]))); });
   // corpus summary
@@ -6411,7 +6472,7 @@ function renderFragments() {
     <div class="card"><span class="kicker">Personen und Stimmungen</span><p style="margin-top:6px"><b>Komponisten</b> (TA, „von“): Urḫiya auf h.8, h.11 und h.13 (und auf h.6 von Kilmer ergänzt); Puḫiya auf h.14; Tapšiḫuni auf h.15. <b>Schreiber</b> (ŠU, „Hand“): Ammurabi auf h.6, Ipšali auf h.12 und h.13. <b>Stimmung</b>: Genannt wird immer nur <i>nīd qablim</i> (h.6, h.7, h.12).</p><p><b>Die drei Zehnen</b> stehen auf h.6 Z. 5, h.8 Z. 18 und h.10 Z. 7. Hagel zeigt, dass sie nicht zu derselben Reihe gehören können wie 1–5: ein Rezitationston oder eine Fermate.</p></div>`;
   // catalogue table
   $('#frTab').innerHTML = `<thead><tr><th>Stück</th><th>Museumsnr.</th><th class="num">Liedzeilen</th><th class="num">Termini</th><th>Zusätze</th><th>Andere Wörter</th><th>Kolophon</th><th>${FB.text === 'L' ? 'Edition' : 'Dumbrill 2005'}</th></tr></thead><tbody>${FRAG.map(fx).map((f, fi) => { const st = fragStats(f); const qs = []; f.mus.forEach(([, sl]) => sl.forEach(s => { if (s[4]) qs.push(s[4] === 'up' ? 'ašḫuwe' : 'turie'); })); return `<tr data-go="${fi}"><td><b>${esc(f.id)}</b></td><td class="mono">${esc(f.rs || '—')}</td><td class="num">${f.lyr.filter(x => x && x !== 'Spuren').length || '—'}</td><td class="num">${st.p + st.s || '—'}</td><td>${qs.length ? esc([...new Set(qs)].join(', ')) + ` ×${qs.length}` : ''}</td><td class="wrap"><i>${esc(st.special.map(x => x.trim()).filter(Boolean).join(', '))}</i></td><td class="wrap">${f.colo ? esc([f.colo.composer && 'TA ' + f.colo.composer, f.colo.scribe && 'ŠU ' + f.colo.scribe, f.colo.tuning].filter(Boolean).join(' · ') || '(beschädigt)') : ''}</td><td class="mono">${f.lar ? esc(f.lar.ref) : 'S. ' + esc(f.pg)}</td></tr>`; }).join('')}</tbody>`;
-  $('#frTab').querySelectorAll('tr[data-go]').forEach(r => r.onclick = () => { const c = document.getElementById('fr-' + r.dataset.go); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#frTab').querySelectorAll('tr[data-go]').forEach(r => r.onclick = () => { const c = document.getElementById('fr-' + r.dataset.go); if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); // a row of the catalogue opens the piece below
   // cards
   $('#frList').innerHTML = FRAG.map(fx).map((f, fi) => {
     const has = f.mus.length > 0, R = has ? frReal(f) : null, st = fragStats(f), w = westSteps(f);
@@ -6427,24 +6488,25 @@ function renderFragments() {
     if (DUM05[f.id]) chips.push(`<span class="chip" title="Dumbrill 2005 druckt dieses Stück in Notenschrift">Dumbrill 2005, Pl. ${DUM05[f.id].plate}</span>`);
     if (HAGEL98.has(f.id)) chips.push(`<a class="chip lapis" href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener" title="Stefan Hagel, Music of the Ancient Near East (ÖAW)">Hagel 1998 MIDI ↗</a>`);
     const lyr = f.lyr.filter(x => x !== '');
-    return `<article class="fcard" id="fr-${fi}">
-      <header><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}, ${esc(f.lar.ref)}` : `Dumbrill S. ${esc(f.pg)}`}</span><div class="chips">${chips.join('')}</div></header>
+    return `<details class="fold fcard" id="fr-${fi}"${OPEN.has(f.id) ? ' open' : ''}>
+      <summary><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}, ${esc(f.lar.ref)}` : `Dumbrill S. ${esc(f.pg)}`}</span><div class="chips">${chips.join('')}</div>${has ? `<button class="btn small" type="button" data-play="${fi}">▶ Abspielen</button></summary>` : '</summary>'}
       <div class="fcard-body">
         <div class="fcard-mus">${has ? `<div class="fr-lines">${lines}</div>
-          <div class="fr-play"><button class="btn small" type="button" data-play="${fi}">▶ Abspielen</button><span class="muted">${R.onsets} ${R.onsets === 1 ? 'Toneinsatz' : 'Toneinsätze'}${R.fills ? ` · ${R.fills} ${R.fills === 1 ? 'Terminus' : 'Termini'} erfunden` : ''}${w.pairs ? ` · West: ${w.steps}/${w.pairs} Schritte` : ''}${f.west ? ` · Saitenliste <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
+          <div class="fr-play"><span class="muted">${R.onsets} ${R.onsets === 1 ? 'Toneinsatz' : 'Toneinsätze'}${R.fills ? ` · ${R.fills} ${R.fills === 1 ? 'Terminus' : 'Termini'} erfunden` : ''}${w.pairs ? ` · West: ${w.steps}/${w.pairs} Schritte` : ''}${f.west ? ` · Saitenliste <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
           ${frRoll(f, fi, R)}
           <details class="fr-notes"><summary>Gespielte Töne</summary>${frNotes(R)}</details>` : '<p class="muted">Keine Notation erhalten.</p>'}</div>
         <div class="fcard-txt">
           <p>${esc(f.note)}</p>
           ${R ? frPlate(f, R) : ''}
-          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">Dies ist Hagels eigene Datei. ${HAG_CMP[f.id] ? 'Gegenüber Laroches Text ' + esc(HAG_CMP[f.id]) + '.' : 'Sie spielt Laroches Text, wie er dasteht.'}</p>` : ''}
+          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">Die Töne sind die von Hagels eigener Datei. ${HAG_CMP[f.id] ? 'Gegenüber Laroches Text ' + esc(HAG_CMP[f.id]) + '.' : 'Sie spielt Laroches Text, wie er dasteht.'}</p>` : ''}
           ${f.words.length ? `<ul class="fr-words">${f.words.map(([w2, g2, src]) => `<li><i>${esc(w2)}</i>: ${esc(g2)}${src ? ` <span class="muted">(${esc(src)})</span>` : ''}</li>`).join('')}</ul>` : ''}
           ${lyr.length ? `<details class="fr-lyr"${lyr.length <= 4 ? ' open' : ''}><summary>Liedtext, ${lyr.length} Zeile${lyr.length > 1 ? 'n' : ''}</summary><ol>${lyr.map(x => `<li><i>${esc(x)}</i></li>`).join('')}</ol></details>` : ''}
           ${f.colo ? `<p class="fr-colo"><span class="kicker">Kolophon</span><br><i>${esc(f.colo.text)}</i></p>` : ''}
         </div>
-      </div></article>`;
+      </div></details>`;
   }).join('');
-  $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const fi = +b.dataset.play, id = FRAG[fi].id; if (plays(id)) return halt(); aloud();
+  $('#frList').querySelectorAll('.fcard').forEach((c, fi) => c.addEventListener('toggle', () => OPEN[c.open ? 'add' : 'delete'](FRAG[fi].id)));
+  $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = e => { e.preventDefault(); /* the bar it stands on is not opened by it */ const fi = +b.dataset.play, id = FRAG[fi].id; if (plays(id)) return halt(); aloud();
     if (PIECES.includes(id)) { setPiece(id); renderBar(); if (HOST) return HOST.toggle(); } playFrag(fi); }); // the shortest scraps are heard here only, not from the bar
   $('#frList').querySelectorAll('[data-byrule]').forEach(b => b.onclick = () => { const id = b.closest('.fcard').id; frSet(() => { FB.byRule = b.dataset.byrule === '1'; }, id); });
   $('#frList').querySelectorAll('button.ft').forEach(b => b.onclick = () => playFrag(+b.dataset.f, b.dataset.u));
@@ -6462,7 +6524,7 @@ function playFrag(fi, unit) {
   const f = fx(FRAG[fi]), R = frReal(f);
   let evs = R.events, t0 = 0, t1 = R.total;
   if (unit != null) { const u = R.units.find(x => x.org === unit); if (!u) return; evs = evs.filter(e => e.u === u.idx); t0 = u.start; t1 = u.end; if (!evs.length) return; }
-  const round = unit == null, { ctx, beat } = schedule(evs, t0, R.cfg, 0, round && nextRound);
+  const round = unit == null; if (round) NOW = f.id; const { ctx, beat } = schedule(evs, t0, R.cfg, 0, round && nextRound);
   if (!ctx) return;
   S.playing = { kind: 'mini', key: 'fr' + fi, fi, beat, t0, t1, span: [0, R.total], round };
   updatePlayBtn(); kick();
@@ -6494,6 +6556,7 @@ if (HOST) HOST.ready({ S, document, kick, page: showPiece, stop: stopPlayback, s
   take: (o, show) => { // what has been chosen in the panel of the game
     stopPlayback(); S.bpm = o.bpm; setPiece(o.piece);
     if (o.piece !== 'h.6') { Object.assign(FB, o.read); if (S.tab === 'fragments') frAnew(); }
+    if (o.own) { LS.set('cfg', o.own); S.from = o.from || ''; } // the reading of one's own, also while another is played
     else { const turned = S.cfg.dir !== o.cfg.dir; S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.line = o.line; S.sel = null; S.k = o.k; if (turned) animateYoke(S.cfg.dir); recompute(); renderBench(); if (S.tab !== 'fragments') renderView(S.tab); if (S.real.bends && WIDE.matches) $('#micro').open = true; }
     if (show) showPiece(); else renderBar();
   } });
@@ -7235,13 +7298,14 @@ const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); 
    instruments and its settings of the sound, which are the same objects there and here, and plays the whole hymn itself, as
    its music goes on when the panel is shut. Everything else is as it is when the page stands alone. */
 const HOST = (() => { try { return window.parent !== window && window.parent.H6HOST || null; } catch (e) { return null; } })();
+const PRE = HOST ? (HOST.name || 'host') + '-h6:' : 'h6:'; // inside another page the settings are kept under that page's name
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem((HOST ? 'ur-h6:' : 'h6:') + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem((HOST ? 'ur-h6:' : 'h6:') + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  get(k, d) { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
 };
 
 /* ---------------- state ---------------- */
-const S = { preset: LS.get('preset', 'krispijn'), cfg: null, k: 0, bpm: LS.get('bpm', 84), zoom: LS.get('zoom', 1), line: 'all', piece: 'h.6', sel: null, tab: 'score', sound: HOST ? true : LS.get('sound', true), showCf: LS.get('cf', true), multLine: 0, real: null, playing: null, lyWord: null, tabSel: null };
+const S = { preset: LS.get('preset', 'krispijn'), cfg: null, k: 0, bpm: LS.get('bpm', 84), zoom: LS.get('zoom', 1), line: 'all', piece: 'h.6', from: LS.get('from', ''), sel: null, tab: 'score', sound: HOST ? true : LS.get('sound', true), showCf: LS.get('cf', true), multLine: 0, real: null, playing: null, lyWord: null, tabSel: null };
 if (S.preset !== 'custom' && !PRESETS[S.preset]) S.preset = 'krispijn';
 S.cfg = Object.assign({}, DEFAULT_CFG, PRESETS[S.preset === 'custom' ? 'krispijn' : S.preset].cfg);
 if (S.preset === 'custom') { const c = LS.get('cfg', null); if (c && READINGS[c.reading]) S.cfg = Object.assign({}, DEFAULT_CFG, c); }
@@ -7253,12 +7317,12 @@ const shownTuning = () => { const P = S.playing; return tuningNow(S.real, lineNo
 const curFreqs = () => freqs(S.real && S.real.bends ? Object.assign({}, S.cfg, { micro: shownTuning().join(',') }) : S.cfg, S.k, 0);
 
 /* ---------------- sound: the harp and the lyre of strings.js ---------------- */
-const OCTS = [0, 1, -1, 'auto'], LOOPS = ['once', 'one', 'all'];
+const OCTS = [0, 1, -1, 'auto'], LOOPS = ['once', 'one', 'all', 'rand'];
 /* tone: harp or lyre; oct: how many octaves above or below the pitches in which the scholars write, 'auto': where a harp is usually played, see
-   fitOctave in engine.js; human: how freely it is played, 0-100, see perform.js; vol: how loud, 0-100; loop: once, round and round, or
-   one reading after the other */
+   fitOctave in engine.js; human: how freely it is played, 0-100, see perform.js; vol: how loud, 0-100; loop: once, round and round, one
+   reading after the other, or readings drawn by lot; list and order: several pieces one after another, see follows in appx.js */
 const SND = HOST ? HOST.sound : (() => { const of = (k, ok, d) => { const v = LS.get(k, null); return ok(v) ? v : d; }, pc = v => Number.isFinite(v) && v >= 0 && v <= 100;
-  return { tone: of('tone', v => v === 'lyre', 'harp'), oct: of('oct', v => OCTS.includes(v), LS.get('low', null) ? 'auto' : 0), human: of('human', pc, 70), vol: of('vol', pc, 80), loop: of('loop', v => LOOPS.includes(v), 'one') }; })(); // 'low' was the switch of v2.2
+  return { tone: of('tone', v => v === 'lyre', 'harp'), oct: of('oct', v => OCTS.includes(v), LS.get('low', null) ? 'auto' : 0), human: of('human', pc, 70), vol: of('vol', pc, 80), loop: of('loop', v => LOOPS.includes(v), 'one'), list: of('list', v => !!LISTS[v], ''), order: of('order', v => v === 'mix', 'row') }; })(); // 'low' was the switch of v2.2
 const keep = k => HOST ? HOST.changed(k) : LS.set(k, SND[k]);
 const STR = HOST ? HOST.strings : makeStrings({ latency: 0.025, tone: () => SND.tone, gain: () => Math.pow(SND.vol / 100, 1.6) * 1.1 }); // a short buffer, so that a string answers the finger at once
 const PERF = makePerformer({ freqs, freqAt, playOctave }, STR.octaves);
@@ -7470,7 +7534,7 @@ $('#loopSel').onchange = () => { SND.loop = $('#loopSel').value; keep('loop'); }
 $('#human').oninput = () => { AU.rebase(() => { SND.human = +$('#human').value; }, true); $('#humanOut').textContent = manner(); keep('human'); };
 $('#vol').oninput = () => { SND.vol = +$('#vol').value; STR.volume(); $('#volOut').textContent = SND.vol + ' %'; keep('vol'); };
 /* The folded parts of the reading engine stay as they were left. */
-for (const id of ['hyp', 'tab']) { const d = $('#' + id); d.open = LS.get('fold-' + id, false) === true; d.addEventListener('toggle', () => LS.set('fold-' + id, d.open)); }
+for (const id of ['hyp', 'tab', 'frNum']) { const d = $('#' + id); d.open = LS.get('fold-' + id, false) === true; d.addEventListener('toggle', () => LS.set('fold-' + id, d.open)); }
 /* The lyre column scrolls by itself. Its height is what is left of the window below its upper edge, so that its last line can
    always be reached, wherever the page stands. */
 const BENCH = document.querySelector('.bench'), WIDE = matchMedia('(min-width:981px)'); let benchQ = 0;
@@ -7566,9 +7630,14 @@ function applyPreset(key) {
   recompute(); setK(0, { quiet: true }); renderScore();
   if (S.real.bends && WIDE.matches) $('#micro').open = true; // the tuning of the score is to be seen at once
 }
+const ownCfg = () => { const c = LS.get('cfg', null); return c && READINGS[c.reading] ? c : null; }; // the reading of one's own made last: it is kept while others are played
+function applyOwn() { const c = ownCfg(); if (!c) return; S.preset = 'custom'; LS.set('preset', 'custom'); S.cfg = cfgFull(c); S.sel = null; animateYoke(S.cfg.dir); recompute(); setK(0, { quiet: true }); renderScore(); steady(); }
+function steady() { if (SND.loop === 'all' || SND.loop === 'rand') { SND.loop = 'one'; keep('loop'); $('#loopSel').value = 'one'; } } // a reading of one's own would be gone with the next round: it is repeated instead
 function setCfg(key, val) {
   const before = S.cfg.dir;
+  if (S.preset !== 'custom') { S.from = S.preset; LS.set('from', S.from); } // whose reading it was before it became one's own
   S.cfg[key] = val; S.cfg.pub = null; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg);
+  steady();
   if (S.cfg.dir !== before) animateYoke(S.cfg.dir);
   recompute(); renderBench(); renderScore();
 }
@@ -7790,24 +7859,26 @@ $('#cfToggle').onchange = () => { S.showCf = $('#cfToggle').checked; LS.set('cf'
    page, and turning the pages stops nothing. While nothing sounds it follows the page: in Appendix B it offers the piece
    chosen there last, elsewhere h.6, and it names what it offers. The buttons on the cards of Appendix B and, in the game, the
    button of its music panel are the same switch. A single term that is tapped is too short to turn it. */
-const fiOf = id => FRAG.findIndex(f => f.id === id), cardOf = id => document.getElementById('fr-' + fiOf(id)), OWN = '你的设置';
+const fiOf = id => FRAG.findIndex(f => f.id === id), cardOf = id => document.getElementById('fr-' + fiOf(id)), OWN = '你的设置', LIST_TXT = [['all', n => `h.6 和其他各件（${n}）`], ['others', n => `其他各件，依次播放（${n}）`]];
 const plays = id => !!S.playing && S.playing.round && (id === 'h.6' ? S.playing.kind === 'score' : S.playing.key === 'fr' + fiOf(id));
 const lasts = () => cycling || !!S.playing && (S.playing.round || !!S.playing.long);
-function setPiece(id) { S.piece = id; if (id !== 'h.6' && id !== FB.last) { FB.last = id; LS.set('frPiece', id); } }
+const DONE = [], inList = id => !!SND.list && LISTS[SND.list].includes(id), turnOf = id => inList(id) ? SND : { ...SND, list: '' }; let NOW = 'h.6'; // DONE: what a shuffled list has played; NOW: the piece that sounds
+function setPiece(id) { S.piece = id; if (id !== 'h.6' && id !== FB.last) { FB.last = id; LS.set('frPiece', id); } if (SND.list && !inList(id)) setList(''); } // a piece outside the list ends the list
+function setList(l) { SND.list = l; DONE.length = 0; keep('list'); }
 function settle(drawn) { // nothing sounds: the bar goes by the page
-  const id = S.tab === 'fragments' ? FB.last : 'h.6'; if (!lasts() && S.piece !== id) { setPiece(id); if (HOST) HOST.chosen(); } if (drawn !== true) renderBar();
+  const id = S.tab === 'fragments' ? FB.last : 'h.6'; if (!lasts() && !SND.list && S.piece !== id) { setPiece(id); if (HOST) HOST.chosen(); } if (drawn !== true) renderBar(); // a list stays where it is
 }
 function halt() { if (S.playing && S.playing.host) HOST.toggle(); else stopPlayback(); settle(); }
 const aloud = () => { if (!HOST && !S.sound) $('#soundBtn').click(); }; // Play is Play, even where the sound had been turned off
 const quiet = () => { stopPlayback(); if (HOST) HOST.still(); };
 function renderBar() {
-  const fr = S.piece !== 'h.6', list = (fr ? TURN : S.preset === 'custom' ? [...PRESET_ORDER, 'custom'] : PRESET_ORDER).map(k => `<option value="${k}">${esc(k === 'custom' ? OWN : PRESETS[k].name + ' ' + PRESETS[k].year)}</option>`).join('');
-  if ($('#readSel').dataset.k !== list) { $('#readSel').innerHTML = list; $('#readSel').dataset.k = list; } $('#readSel').value = fr ? FB.rule : S.preset; $('#pieceSel').value = S.piece;
+  const fr = S.piece !== 'h.6', list = (fr ? TURN : S.preset === 'custom' || ownCfg() ? [...PRESET_ORDER, 'custom'] : PRESET_ORDER).map(k => `<option value="${k}">${esc(k === 'custom' ? OWN : PRESETS[k].name + ' ' + PRESETS[k].year)}</option>`).join('');
+  if ($('#readSel').dataset.k !== list) { $('#readSel').innerHTML = list; $('#readSel').dataset.k = list; } $('#readSel').value = fr ? FB.rule : S.preset; $('#pieceSel').value = SND.list ? '*' + SND.list : S.piece; $('#orderLab').hidden = !SND.list; $('#orderSel').value = SND.order;
   $('#bpm').value = S.bpm; $('#bpmOut').textContent = S.bpm; $('#lineLab').hidden = $('#durOut').hidden = fr;
   document.querySelectorAll('.fcard').forEach(c => c.classList.toggle('on', c.id === 'fr-' + fiOf(S.piece))); updatePlayBtn();
 }
 function showPiece() { // the page of the piece
-  const fr = S.piece !== 'h.6', t = fr ? 'fragments' : 'score'; if (S.tab === t) renderBar(); else go(t); if (fr) cardOf(S.piece).scrollIntoView({ block: 'start' });
+  const fr = S.piece !== 'h.6', t = fr ? 'fragments' : 'score'; if (S.tab === t) renderBar(); else go(t); if (fr) { const c = cardOf(S.piece); c.open = true; c.scrollIntoView({ block: 'start' }); }
 }
 function toPiece(id) { // another piece, by the same rules
   const P = S.playing, on = P && P.round; if (on) stopPlayback();
@@ -7818,13 +7889,15 @@ function toPiece(id) { // another piece, by the same rules
 const NARROW = [matchMedia('(max-width:560px)'), matchMedia('(max-width:980px)')], SLIDERS = ['bpm', 'human', 'vol'].map(id => $('#' + id).parentNode);
 function seats() { SLIDERS.forEach((e, i) => { if (NARROW[i ? 1 : 0].matches) $('#durOut').before(e); else $('.player').append(e); }); }
 NARROW.forEach(m => m.addEventListener('change', seats)); seats();
-$('#pieceSel').innerHTML = '<option value="h.6">h.6，尼卡尔颂歌（完整）</option>' + PIECES.map(id => `<option value="${id}">${id}，残片（${fragTerms(FRAG[fiOf(id)])} 个术语）</option>`).join('');
-$('#pieceSel').onchange = () => toPiece($('#pieceSel').value);
-$('#readSel').onchange = () => { const k = $('#readSel').value; if (k === 'custom') return; if (S.piece === 'h.6') again(() => applyPreset(k)); else frSet(() => Object.assign(FB, fragAs(k))); };
+$('#pieceSel').innerHTML = '<option value="h.6">h.6，尼卡尔颂歌（完整）</option>' + LIST_TXT.map(([l, t]) => `<option value="*${l}">${t(LISTS[l].length)}</option>`).join('') + PIECES.map(id => `<option value="${id}">${id}，残片（${fragTerms(FRAG[fiOf(id)])} 个术语）</option>`).join('');
+$('#pieceSel').onchange = () => { const v = $('#pieceSel').value; if (v[0] !== '*') { setList(''); return toPiece(v); }
+  setList(v.slice(1)); const L = LISTS[SND.list]; toPiece(SND.order === 'mix' ? L[Math.floor(Math.random() * L.length)] : inList(S.piece) ? S.piece : L[0]); }; // a list goes on from the piece that stands there, or begins with its first
+$('#orderSel').onchange = () => { SND.order = $('#orderSel').value; DONE.length = 0; keep('order'); };
+$('#readSel').onchange = () => { const k = $('#readSel').value; if (k === 'custom') { if (S.preset !== 'custom') again(applyOwn); return; } if (S.piece === 'h.6') again(() => applyPreset(k)); else frSet(() => Object.assign(FB, fragAs(k))); };
 $('#playBtn').onclick = () => { if (lasts()) return halt(); aloud(); if (HOST) HOST.toggle(); else if (S.piece !== 'h.6') playFrag(fiOf(S.piece)); else play(S.line === 'all' ? 'all' : +S.line); };
 
 /* ---------------- playback ---------------- */
-const REST = 3; // beats of silence before the next round
+const REST = 3, RING = .6, BREAK = 3.2; // beats of silence before the next round; before another reading or another piece the strings ring on for RING seconds, are stilled, and two seconds pass: BREAK in all
 function schedule(evs, t0, cfg, k, after) { // plays the events; beat(): where it is, in beats of the score; after: what comes when it is over, if anything
   if (HOST) HOST.still(); const ctx = AU.ensure(cfg, k), spb = () => 60 / S.bpm; if (!ctx) return { ctx };
   const R = S.real, whole = evs === R.events, place = new Map(R.events.map((e, i) => [e, i])), end = Math.max(t0, ...evs.map(e => e.t + e.d)) - t0;
@@ -7835,15 +7908,20 @@ function schedule(evs, t0, cfg, k, after) { // plays the events; beat(): where i
   const P = PERF.begin(X, () => ({ human: SND.human, bpm: S.bpm, k, tone: SND.tone, oct: SND.oct }), spb), hand = (n, w) => { n.hz = hz(n); STR.pluck(n, w); vibrateAt(n.s, w, Math.min(1, 0.25 + n.v * 0.8)); };
   for (const n of P.rest.slice(0, 4)) STR.string(n.hz, n.take, SND.tone); STR.prepare(P.rest); // the first strings are ready before the first stroke, the rest are made on the way
   P.go(ctx.currentTime + 0.12); clearTimeout(AU.more); AU.rebase = (what, anew) => P.change(ctx.currentTime, what, anew);
-  const feed = () => { AU.more = !P.feed(ctx.currentTime + (document.hidden ? 3 : 1.2), hand) ? setTimeout(feed, 200) : after && setTimeout(after, Math.max(0, P.end + REST * spb() - ctx.currentTime) * 1000); };
+  const feed = () => { if (!P.feed(ctx.currentTime + (document.hidden ? 3 : 1.2), hand)) { AU.more = setTimeout(feed, 200); return; } if (!after) return;
+    const apart = after === nextRound && apartNext(), last = apart ? P.done : P.end; if (apart) STR.still(last + RING); AU.more = setTimeout(after, Math.max(0, last + (apart ? BREAK : REST * spb()) - ctx.currentTime) * 1000); };
   feed(); return { ctx, beat: () => t0 + P.place(ctx.currentTime) };
 }
+/* Is what follows something else: another reading, another piece? Then it is set apart from what was played. */
+function apartNext() { const o = turnOf(NOW); return !ends(NOW, o, DONE) && (!!o.list || o.loop === 'all' || o.loop === 'rand'); }
 function nextRound() { // called when a whole piece, or the lines chosen from it, are over and the rest has passed
-  const P = S.playing, turn = SND.loop === 'all'; if (!P || SND.loop === 'once') return stopPlayback(true);
-  S.playing = null; // nothing is cut off: the strings ring into the next round
-  if (P.kind === 'mini') { if (turn) { Object.assign(FB, fragAs(nextInTurn(FB.rule))); if (S.tab === 'fragments') frAnew(); else renderBar(); } return playFrag(P.fi); }
-  if (turn) { applyPreset(nextInTurn(S.preset)); S.line = 'all'; $('#lineSel').value = 'all'; }
-  play(turn ? 'all' : P.range);
+  const P = S.playing; if (!P) return; const mini = P.kind === 'mini', here = mini ? FRAG[P.fi].id : 'h.6', rule = mini ? FB.rule : S.preset !== 'custom' ? S.preset : TURN.includes(S.from) ? S.from : FB.rule;
+  const N = follows(here, rule, turnOf(here), DONE); if (!N) return stopPlayback(true);
+  S.playing = null; // nothing is cut off: the strings ring into the next round, unless they have been stilled before something else
+  const other = N.piece !== here, own = S.preset === 'custom' && N.rule === rule; // a reading of one's own stays as long as the rules do
+  let reread = false; if (N.piece === 'h.6') { if (!own && S.preset !== N.rule) applyPreset(N.rule); } else if (FB.rule !== N.rule) { Object.assign(FB, fragAs(N.rule)); reread = true; }
+  if (other) setPiece(N.piece); if (other || N.rule !== rule) { if (N.piece === 'h.6') { S.line = 'all'; $('#lineSel').value = 'all'; } if (reread && S.tab === 'fragments') frAnew(); else renderBar(); }
+  if (N.piece === 'h.6') play(other || N.rule !== rule ? 'all' : P.range); else playFrag(fiOf(N.piece));
 }
 function play(range) {
   stopPlayback();
@@ -7851,7 +7929,7 @@ function play(range) {
   if (range && range.unit != null) { const u = R.units[range.unit]; evs = evs.filter(e => e.u === range.unit && e.t >= u.start - 1e-9 && e.t < u.end - 1e-9); t0 = u.start; t1 = u.end; }
   else if (range && range.line != null) { const sp = R.lineSpans[range.line]; evs = evs.filter(e => e.t >= sp.start - 1e-9 && e.t < sp.end - 1e-9); t0 = sp.start; t1 = sp.end; }
   else if (range !== 'all') { const sp = R.segs[range] || R.lineSpans[range]; evs = evs.filter(e => e.t >= sp.start - 1e-9 && e.t < sp.end - 1e-9); t0 = sp.start; t1 = sp.end; }
-  const part = range && (range.unit != null || range.line != null), { ctx, beat } = schedule(evs, t0, S.cfg, S.k, part ? null : nextRound);
+  const part = range && (range.unit != null || range.line != null); if (!part) NOW = 'h.6'; const { ctx, beat } = schedule(evs, t0, S.cfg, S.k, part ? null : nextRound);
   if (!ctx) { $('#benchInfo').textContent = S.sound ? '这个浏览器不支持 Web Audio；弦轴图仍会显示演绎结果。' : '声音已关闭，可在里拉琴上方打开。'; return; }
   S.playing = { kind: 'score', beat, t0, t1, range, unitOnly: part, round: !part };
   $('#ph').style.visibility = 'visible';
@@ -7876,7 +7954,7 @@ function updatePlayBtn() {
 }
 function tickPlayback() {
   const P = S.playing; if (!P) return; const beat = P.beat();
-  if (beat > P.t1 + 0.6 && (!P.round || !HOST && SND.loop === 'once')) { stopPlayback(true); return; } // otherwise the next round follows, or the game sees to the end
+  if (beat > P.t1 + 0.6 && (!P.round || !HOST && ends(NOW, turnOf(NOW), DONE))) { stopPlayback(true); return; } // otherwise the next round follows, or the game sees to the end
   if (P.kind === 'score') {
     if (S.real.bends) { P.at = beat; const l = S.real.lineSpans.findIndex(x => beat >= x.start - 1e-6 && beat < x.end - 1e-6); if (l >= 0) P.li = l; followMicro(); }
     const ph = $('#ph');
@@ -8534,6 +8612,7 @@ function frPlate(f, R) {
   return `<p class="muted">Dumbrill 自己的图版 ${X.plate}，逐音照奏；x 是他留空的音，这里休止。${X.rem ? esc(X.rem) : ''} <button type="button" class="btn small" data-byrule="1">改听他的规则</button></p>
           <details class="fr-notes fr-plate"><summary>图版与规则对照：${X.terms} 个术语里有 ${X.diff.length} 个不同${only ? `，其中 ${only} 个只差在末音留空` : ''}</summary>${more.map(d => `<div><span class="mono muted">${d.line}</span> <i>${esc(d.tl)}</i> ${esc(seq(d.plate, d.open, d.kinds.includes('dur')) || '–')} <span class="muted">· 规则：${esc(seq(d.rule, false, d.kinds.includes('dur')) || '–')} · ${d.kinds.map(k => PLATE_KIND[k]).join('、')}</span></div>`).join('') || '<div class="muted">此外没有差异。</div>'}</details>`;
 }
+const OPEN = new Set(); // the pieces whose cards are open: they stay so when the cards are drawn anew
 function renderFragments() {
   frDefaults();
   $('#frRule').innerHTML = PRESET_ORDER.filter(k => k !== 'gibson').map(k => `<option value="${k}" ${k === FB.rule ? 'selected' : ''}>${esc(PRESETS[k].name)} ${esc(PRESETS[k].year)}</option>`).join('');
@@ -8541,7 +8620,7 @@ function renderFragments() {
   const cfg = frCfg();
   const GAP_TXT = { asis: '缺失的数字按 1 次演奏；不相连的行之间以斜线阴影表示空缺。', join: '破损处和读不出的符号直接跳过。',
     improv: `每行补足到六个术语（与 h.6 相同），整行缺失的编一行代替（至多两行）。编出来的术语照泥板上相接的方式相接（共数得 ${corpus().pairs} 次），在音条图上淡色，在音名里放进 ⟨ ⟩：这些都不在任何泥板上。` };
-  $('#frRuleNote').innerHTML = `${esc(PRESETS[FB.rule].name)} 在 h.6 上的规则：${esc(cfg.dir === 'desc' ? '弦 1 最高' : '弦 1 最低')}，${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? '，' + esc(NUM_TXT[cfg.num]) : ''}。${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? '这就是他自己的文件，依据 Laroche 的文本：读不出的符号略过，每到换行处静默八个单位，修饰词不改变任何音。他与 Laroche 不同的地方，卡片上有说明。' : '不带他文件里的静默；修饰词不改变任何音。') : '他自己的文件依据 Laroche 的文本，选 Laroche 就能听到。修饰词不改变任何音。') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? '选用他自己的文本时，Dumbrill 2005 印成五线谱的十八件照图版演奏；每张卡片列出图版与规则不同的地方。' : ''}`;
+  $('#frRuleNote').innerHTML = `${esc(PRESETS[FB.rule].name)} 在 h.6 上的规则：${esc(cfg.dir === 'desc' ? '弦 1 最高' : '弦 1 最低')}，${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? '，' + esc(NUM_TXT[cfg.num]) : ''}。${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? '音符与他自己的文件相同，是按他的规则从 Laroche 的文本算出的：读不出的符号略过，每到换行处静默八个单位（开着拟人化时只停一半），修饰词不改变任何音。他与 Laroche 不同的地方，卡片上有说明。' : '不带他文件里的静默；修饰词不改变任何音。') : '他自己的文件依据 Laroche 的文本，选 Laroche 就能听到相同的音。修饰词不改变任何音。') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? '选用他自己的文本时，Dumbrill 2005 印成五线谱的十八件照图版演奏；每张卡片列出图版与规则不同的地方。' : ''}`;
   $('#frGaps').value = FB.gaps; $('#frTake').hidden = FB.gaps !== 'improv';
   document.querySelectorAll('#frAs button').forEach(b => { const o = { ...fragAs(b.dataset.as), gaps: 'asis' }; b.setAttribute('aria-pressed', String(Object.keys(o).every(k => o[k] === FB[k]))); });
   // corpus summary
@@ -8556,7 +8635,7 @@ function renderFragments() {
     <div class="card"><span class="kicker">人名与调律</span><p style="margin-top:6px"><b>作曲者</b>（TA，“出自”）：h.8、h.11、h.13 上的 Urḫiya（Kilmer 也在 h.6 上补出了他）；h.14 上的 Puḫiya；h.15 上的 Tapšiḫuni。<b>书吏</b>（ŠU，“手”）：h.6 上的 Ammurabi，h.12 和 h.13 上的 Ipšali。<b>调律</b>：提到过名字的只有 <i>nīd qablim</i>（h.6、h.7、h.12）。</p><p><b>三个 10</b> 分别在 h.6 第 5 行、h.8 第 18 行和 h.10 第 7 行。Hagel 指出它们不可能与 1–5 属于同一序列：是一个吟诵音或一个延长记号。</p></div>`;
   // catalogue table
   $('#frTab').innerHTML = `<thead><tr><th>编号</th><th>馆藏号</th><th class="num">歌词行数</th><th class="num">术语数</th><th>修饰词</th><th>其他词语</th><th>题记</th><th>${FB.text === 'L' ? '版本' : 'Dumbrill 2005'}</th></tr></thead><tbody>${FRAG.map(fx).map((f, fi) => { const st = fragStats(f); const qs = []; f.mus.forEach(([, sl]) => sl.forEach(s => { if (s[4]) qs.push(s[4] === 'up' ? 'ašḫuwe' : 'turie'); })); return `<tr data-go="${fi}"><td><b>${esc(f.id)}</b></td><td class="mono">${esc(f.rs || '—')}</td><td class="num">${f.lyr.filter(x => x && x !== '残迹').length || '—'}</td><td class="num">${st.p + st.s || '—'}</td><td>${qs.length ? esc([...new Set(qs)].join(', ')) + ` ×${qs.length}` : ''}</td><td class="wrap"><i>${esc(st.special.map(x => x.trim()).filter(Boolean).join(', '))}</i></td><td class="wrap">${f.colo ? esc([f.colo.composer && 'TA ' + f.colo.composer, f.colo.scribe && 'ŠU ' + f.colo.scribe, f.colo.tuning].filter(Boolean).join(' · ') || '（受损）') : ''}</td><td class="mono">${f.lar ? esc(f.lar.ref) : '第 ' + esc(f.pg) + ' 页'}</td></tr>`; }).join('')}</tbody>`;
-  $('#frTab').querySelectorAll('tr[data-go]').forEach(r => r.onclick = () => { const c = document.getElementById('fr-' + r.dataset.go); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#frTab').querySelectorAll('tr[data-go]').forEach(r => r.onclick = () => { const c = document.getElementById('fr-' + r.dataset.go); if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); // a row of the catalogue opens the piece below
   // cards
   $('#frList').innerHTML = FRAG.map(fx).map((f, fi) => {
     const has = f.mus.length > 0, R = has ? frReal(f) : null, st = fragStats(f), w = westSteps(f);
@@ -8572,24 +8651,25 @@ function renderFragments() {
     if (DUM05[f.id]) chips.push(`<span class="chip" title="Dumbrill 2005 把这一件印成了五线谱">Dumbrill 2005，图版 ${DUM05[f.id].plate}</span>`);
     if (HAGEL98.has(f.id)) chips.push(`<a class="chip lapis" href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener" title="Stefan Hagel，Music of the Ancient Near East（奥地利科学院）">Hagel 1998 MIDI ↗</a>`);
     const lyr = f.lyr.filter(x => x !== '');
-    return `<article class="fcard" id="fr-${fi}">
-      <header><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}，${esc(f.lar.ref)}` : `Dumbrill 第 ${esc(f.pg)} 页`}</span><div class="chips">${chips.join('')}</div></header>
+    return `<details class="fold fcard" id="fr-${fi}"${OPEN.has(f.id) ? ' open' : ''}>
+      <summary><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}，${esc(f.lar.ref)}` : `Dumbrill 第 ${esc(f.pg)} 页`}</span><div class="chips">${chips.join('')}</div>${has ? `<button class="btn small" type="button" data-play="${fi}">▶ 播放</button></summary>` : '</summary>'}
       <div class="fcard-body">
         <div class="fcard-mus">${has ? `<div class="fr-lines">${lines}</div>
-          <div class="fr-play"><button class="btn small" type="button" data-play="${fi}">▶ 播放</button><span class="muted">${R.onsets} 次起音${R.fills ? ` · 编出 ${R.fills} 个术语` : ''}${w.pairs ? ` · West：${w.steps}/${w.pairs} 次级进` : ''}${f.west ? ` · 弦号列表 <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
+          <div class="fr-play"><span class="muted">${R.onsets} 次起音${R.fills ? ` · 编出 ${R.fills} 个术语` : ''}${w.pairs ? ` · West：${w.steps}/${w.pairs} 次级进` : ''}${f.west ? ` · 弦号列表 <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
           ${frRoll(f, fi, R)}
           <details class="fr-notes"><summary>实际演奏的音</summary>${frNotes(R)}</details>` : '<p class="muted">没有保存下记谱。</p>'}</div>
         <div class="fcard-txt">
           <p>${esc(f.note)}</p>
           ${R ? frPlate(f, R) : ''}
-          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">这就是 Hagel 自己的文件。${HAG_CMP[f.id] ? '与 Laroche 的文本相比，它' + esc(HAG_CMP[f.id]) + '。' : '它照 Laroche 的文本原样演奏。'}</p>` : ''}
+          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">音符与 Hagel 自己的文件相同。${HAG_CMP[f.id] ? '与 Laroche 的文本相比，它' + esc(HAG_CMP[f.id]) + '。' : '它照 Laroche 的文本原样演奏。'}</p>` : ''}
           ${f.words.length ? `<ul class="fr-words">${f.words.map(([w2, g2, src]) => `<li><i>${esc(w2)}</i>：${esc(g2)}${src ? ` <span class="muted">（${esc(src)}）</span>` : ''}</li>`).join('')}</ul>` : ''}
           ${lyr.length ? `<details class="fr-lyr"${lyr.length <= 4 ? ' open' : ''}><summary>歌词，${lyr.length} 行</summary><ol>${lyr.map(x => `<li><i>${esc(x)}</i></li>`).join('')}</ol></details>` : ''}
           ${f.colo ? `<p class="fr-colo"><span class="kicker">题记</span><br><i>${esc(f.colo.text)}</i></p>` : ''}
         </div>
-      </div></article>`;
+      </div></details>`;
   }).join('');
-  $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const fi = +b.dataset.play, id = FRAG[fi].id; if (plays(id)) return halt(); aloud();
+  $('#frList').querySelectorAll('.fcard').forEach((c, fi) => c.addEventListener('toggle', () => OPEN[c.open ? 'add' : 'delete'](FRAG[fi].id)));
+  $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = e => { e.preventDefault(); /* the bar it stands on is not opened by it */ const fi = +b.dataset.play, id = FRAG[fi].id; if (plays(id)) return halt(); aloud();
     if (PIECES.includes(id)) { setPiece(id); renderBar(); if (HOST) return HOST.toggle(); } playFrag(fi); }); // the shortest scraps are heard here only, not from the bar
   $('#frList').querySelectorAll('[data-byrule]').forEach(b => b.onclick = () => { const id = b.closest('.fcard').id; frSet(() => { FB.byRule = b.dataset.byrule === '1'; }, id); });
   $('#frList').querySelectorAll('button.ft').forEach(b => b.onclick = () => playFrag(+b.dataset.f, b.dataset.u));
@@ -8607,7 +8687,7 @@ function playFrag(fi, unit) {
   const f = fx(FRAG[fi]), R = frReal(f);
   let evs = R.events, t0 = 0, t1 = R.total;
   if (unit != null) { const u = R.units.find(x => x.org === unit); if (!u) return; evs = evs.filter(e => e.u === u.idx); t0 = u.start; t1 = u.end; if (!evs.length) return; }
-  const round = unit == null, { ctx, beat } = schedule(evs, t0, R.cfg, 0, round && nextRound);
+  const round = unit == null; if (round) NOW = f.id; const { ctx, beat } = schedule(evs, t0, R.cfg, 0, round && nextRound);
   if (!ctx) return;
   S.playing = { kind: 'mini', key: 'fr' + fi, fi, beat, t0, t1, span: [0, R.total], round };
   updatePlayBtn(); kick();
@@ -8639,6 +8719,7 @@ if (HOST) HOST.ready({ S, document, kick, page: showPiece, stop: stopPlayback, s
   take: (o, show) => { // what has been chosen in the panel of the game
     stopPlayback(); S.bpm = o.bpm; setPiece(o.piece);
     if (o.piece !== 'h.6') { Object.assign(FB, o.read); if (S.tab === 'fragments') frAnew(); }
+    if (o.own) { LS.set('cfg', o.own); S.from = o.from || ''; } // the reading of one's own, also while another is played
     else { const turned = S.cfg.dir !== o.cfg.dir; S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.line = o.line; S.sel = null; S.k = o.k; if (turned) animateYoke(S.cfg.dir); recompute(); renderBench(); if (S.tab !== 'fragments') renderView(S.tab); if (S.real.bends && WIDE.matches) $('#micro').open = true; }
     if (show) showPiece(); else renderBar();
   } });

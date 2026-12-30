@@ -2,6 +2,7 @@
 const T = {
 en: {
   title: 'The Royal Game of Ur', langname: 'English',
+  g_lede: 'A race game from Mesopotamia, played from about 2600 BCE: the board from Ur, the rules from a tablet of 177 BCE.', g_play: 'Start the game', g_new: 'I am new: show me how to play', g_mus: 'With music: a Hurrian hymn from Ugarit, about 1400 BCE',
   tab_ur: 'Board from Ur', tab_ur2: 'c. 2600–2400 BCE · seven pieces, four dice',
   tab_bm: 'Game of the tablet', tab_bm2: '177 BCE · five birds, two knucklebones',
   opp: 'Opponent', ai: 'Computer', two: 'Two players here',
@@ -166,7 +167,7 @@ en: {
     ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
   music: {
     h: 'Background music', short: 'Music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading (preset)', custom: 'Custom', col: ': ',
-    loop: 'Repeat', loops: { once: 'Play once', one: 'Repeat', all: 'All readings in turn', files: 'All files in turn' }, open: 'Open the workbench', shut: 'Close the workbench',
+    loop: 'Repeat', loops: { once: 'Play once', one: 'Repeat', all: 'All readings in turn', rand: 'Readings at random', files: 'All files in turn' }, lists: { all: n => `h.6 and the other pieces (${n})`, others: n => `the other pieces, one after another (${n})` }, order: 'Order', orders: { row: 'as numbered', mix: 'shuffled' }, open: 'Open the workbench', shut: 'Close the workbench',
     human: 'Human touch', stiff: 'none',
     piece: 'Piece', h6: 'h.6, the hymn to Nikkal (whole)', frag: (id, n) => `${id}, a fragment (${n} terms)`, gaps: 'Breaks', gapsO: { asis: 'a pause', join: 'passed over', improv: 'filled by improvisation' }, take: 'Another filling',
     pn: { plate: n => `Dumbrill’s own Plate ${n} (2005), note for note.`, own: 'As in Stefan Hagel’s own file of 1998.', rule: n => `${n}’s rules from h.6, applied to this fragment.`, fill: n => ` ${n} of the terms are made up to fill the breaks: they stand on no tablet.`, join: ' The breaks are passed over.' },
@@ -178,6 +179,7 @@ en: {
 },
 de: {
   title: 'Das Königliche Spiel von Ur', langname: 'Deutsch',
+  g_lede: 'Ein Wettlaufspiel aus Mesopotamien, gespielt seit etwa 2600 v. Chr.: das Brett aus Ur, die Regeln von einer Tafel aus dem Jahr 177 v. Chr.', g_play: 'Spiel beginnen', g_new: 'Ich bin neu: erst die Anleitung', g_mus: 'Mit Musik: ein hurritischer Hymnus aus Ugarit, um 1400 v. Chr.',
   tab_ur: 'Brett aus Ur', tab_ur2: 'um 2600–2400 v. Chr. · sieben Steine, vier Würfel',
   tab_bm: 'Spiel der Tafel', tab_bm2: '177 v. Chr. · fünf Vögel, zwei Astragale',
   opp: 'Gegner', ai: 'Computer', two: 'Zu zweit hier',
@@ -342,7 +344,7 @@ de: {
     ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
   music: {
     h: 'Hintergrundmusik', short: 'Musik', bench: 'de', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung (Vorgabe)', custom: 'Eigene Lesung', col: ': ',
-    loop: 'Wiederholung', loops: { once: 'Einmal spielen', one: 'Wiederholen', all: 'Alle Lesungen reihum', files: 'Alle Dateien reihum' }, open: 'Werkbank öffnen', shut: 'Werkbank schließen',
+    loop: 'Wiederholung', loops: { once: 'Einmal spielen', one: 'Wiederholen', all: 'Alle Lesungen reihum', rand: 'Lesungen nach dem Los', files: 'Alle Dateien reihum' }, lists: { all: n => `h.6 und die anderen Stücke (${n})`, others: n => `die anderen Stücke nacheinander (${n})` }, order: 'Reihenfolge', orders: { row: 'nach Nummern', mix: 'gemischt' }, open: 'Werkbank öffnen', shut: 'Werkbank schließen',
     human: 'Menschlich', stiff: 'aus',
     piece: 'Stück', h6: 'h.6, der Hymnus an Nikkal (vollständig)', frag: (id, n) => `${id}, ein Bruchstück (${n} Termini)`, gaps: 'Bruchstellen', gapsO: { asis: 'eine Pause', join: 'übergangen', improv: 'improvisierend gefüllt' }, take: 'Andere Füllung',
     pn: { plate: n => `Dumbrills eigene Notentafel (Plate ${n}, 2005), Note für Note.`, own: 'Wie in Stefan Hagels eigener Datei von 1998.', rule: n => `Die Regeln von ${n} aus h.6, auf dieses Bruchstück angewandt.`, fill: n => ` ${n} der Termini sind erfunden, um die Bruchstellen zu füllen: Sie stehen auf keiner Tontafel.`, join: ' Die Bruchstellen werden übergangen.' },
@@ -354,6 +356,7 @@ de: {
 },
 zh: {
   title: '乌尔王族棋', langname: '中文',
+  g_lede: '美索不达米亚的竞速棋，约公元前 2600 年起就有人下：棋盘出自乌尔，规则出自公元前 177 年的一块泥板。', g_play: '开始游戏', g_new: '我是新手：先看教程', g_mus: '播放音乐：乌加里特的胡里颂歌，约公元前 1400 年',
   tab_ur: '乌尔棋盘', tab_ur2: '约公元前2600–2400年 · 七子四骰',
   tab_bm: '泥板玩法', tab_bm2: '公元前177年 · 五鸟双骨',
   opp: '对手', ai: '电脑', two: '两人同机',
@@ -518,7 +521,7 @@ zh: {
     ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   music: {
     h: '背景音乐', short: '音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '预设读法', custom: '自定', col: '：',
-    loop: '循环方式', loops: { once: '只播一遍', one: '循环播放', all: '各家读法轮流', files: '全部文件轮流' }, open: '打开工作台', shut: '收起工作台',
+    loop: '循环方式', loops: { once: '只播一遍', one: '循环播放', all: '各家读法轮流', rand: '各家读法随机', files: '全部文件轮流' }, lists: { all: n => `h.6 和其他各件（${n}）`, others: n => `其他各件，依次播放（${n}）` }, order: '顺序', orders: { row: '按编号', mix: '随机' }, open: '打开工作台', shut: '收起工作台',
     human: '拟人化', stiff: '关',
     piece: '曲目', h6: 'h.6，尼卡尔颂歌（完整）', frag: (id, n) => `${id}，残片（${n} 个术语）`, gaps: '破损处', gapsO: { asis: '停顿', join: '直接跳过', improv: '即兴补上' }, take: '换一种补法',
     pn: { plate: n => `Dumbrill 自己的图版 ${n}（2005），逐音照奏。`, own: '与 Stefan Hagel 1998 年自己的文件相同。', rule: n => `把 ${n} 在 h.6 上的规则套用到这件残片上。`, fill: n => `其中 ${n} 个术语是为了补上破损处编出来的，不在任何泥板上。`, join: '破损处直接跳过。' },

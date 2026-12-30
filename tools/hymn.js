@@ -26,7 +26,7 @@ const Hymn = (() => {
 ${s.trim()}
 ${tail(read('lar.js')).trim()}
 ${x.trim()}
-return { DICH, CYCLE, READINGS, PRESETS, PRESET_ORDER, PUB, DEFAULT_CFG, TEMPER, LINE_NUMS, realize, freqs, freqAt, openStrings, fitOctave, octaveFault, playOctave, helm, tuningName, FRAG, PIECES, TURN, fragTerms, fragAs, nextInTurn, LAR, DUM05, realizePiece, plateDiff, fragText, corpus };
+return { DICH, CYCLE, READINGS, PRESETS, PRESET_ORDER, PUB, DEFAULT_CFG, TEMPER, LINE_NUMS, realize, freqs, freqAt, openStrings, fitOctave, octaveFault, playOctave, helm, tuningName, FRAG, PIECES, TURN, fragTerms, fragAs, nextInTurn, LISTS, follows, ends, LAR, DUM05, realizePiece, plateDiff, fragText, corpus };
 })();
 if (typeof module !== 'undefined') module.exports = Hymn;
 `);
