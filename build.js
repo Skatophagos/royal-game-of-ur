@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 process.chdir(__dirname);
 const { T } = require('./src/i18n.js');
 const read = f => fs.readFileSync(f, 'utf8'), b64 = f => fs.readFileSync(f).toString('base64');
-const SCRIPTS = ['engine', 'record', 'akkad', 'clay', 'tablet', 'i18n', 'tutor', 'net', 'hymn', 'strings', 'music', 'names', 'foes', 'saga', 'ui'];
+const SCRIPTS = ['engine', 'record', 'akkad', 'clay', 'tablet', 'i18n', 'tutor', 'net', 'hymn', 'strings', 'perform', 'music', 'names', 'foes', 'saga', 'ui'];
 /* portraits of the opponents, if there are any: img/foes/<id>.webp (tools/portraits.py makes them from larger pictures) */
 const PICS = fs.existsSync('img/foes') ? fs.readdirSync('img/foes').filter(f => /^[a-z-]+\.webp$/.test(f)).sort() : [];
 const faces = inline => 'const PORTRAITS = ' + JSON.stringify(Object.fromEntries(PICS.map(f => [f.slice(0, -5), inline ? 'data:image/webp;base64,' + b64('img/foes/' + f) : 'foe-' + f]))) + ';\n';
@@ -18,35 +18,16 @@ const page = read('src/index.html').replace(/(<(\w+)[^>]*\sdata-i="(\w+)"[^>]*>)
   return open + T.en[key].replace(/&/g, '&amp;').replace(/</g, '&lt;') + close;
 });
 
-/* The workbench for the Hurrian hymn (workbench/hurrian-h6.html, the finished page of github.com/Skatophagos/Hurrian-6,
-   copied without a change) runs in a frame inside the music panel. Here it gets what it needs for that: a door to its
-   state (window.H6), a playhead that can follow the loop, this page's
-   instrument in place of its own, and tabs that work without an address. Its looks stay as they are. */
-function workbench() {
-  let w = read('workbench/hurrian-h6.html');
-  const put = (n, from, to) => { const k = w.split(from).length - 1; if (k !== n) throw new Error(`workbench: ${k} instead of ${n} times: ${from}`); w = w.split(from).join(to); };
-  put(1, 'var L = null;', "var L = '{{LANG}}';");
-  put(1, "  try { localStorage.setItem('h6-lang', L); } catch (e) {}\n  window", '  window');
-  put(1, '</style>\n</head>', '.langbar,#soundBtn,#benchSnd{display:none}\n</style>\n</head>'); // it follows the language of the game, and the sound, the instrument and the pitch are chosen in the panel above it
-  put(6, "'h6:' + k", "'ur-h6:' + k"); // its settings are kept apart from those of the workbench as a page of its own, which may live on the same site
-  put(3, "location.hash = 'score'", "showTab('score')");
-  put(3, 'function schedule(evs, t0, cfg, k) {', 'function schedule(evs, t0, cfg, k) {\n  if (window.H6.play) return window.H6.play(evs, t0, cfg, k);');
-  put(3, 'if (!P || !AU.ctx) return;', 'if (!P || !AU.ctx && !P.beat) return;');
-  put(3, 'const beat = P.t0 + (AU.ctx.currentTime - P.start) / P.spb;', 'const beat = P.beat ? P.beat() : window.H6.where(P);');
-  put(3, "showTab(location.hash.slice(1) || 'score');\n})();", `showTab('score');
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); showTab(a.getAttribute('href').slice(1)); } });
-window.H6 = { S, AU, kick, preset: applyPreset, tempo: v => { $('#bpm').value = v; $('#bpm').oninput(); }, stop: stopPlayback, button: updatePlayBtn, low: v => { if (SND.low !== v) { SND.low = v; renderBench(); } },
-  vib: (s, ms, amp) => { if (s < 10 && s > 0) { pendingVis.push({ s, at: performance.now() + Math.max(0, ms), amp }); kick(); } },
-  set: o => { stopPlayback(); S.preset = o.preset; S.cfg = cfgFull(o.cfg); S.bpm = o.bpm; S.line = o.line; S.sel = null; S.k = o.k; [LY.yL, LY.yR] = yokeEnds(S.cfg.dir); layoutLyre(); recompute(); renderBench(); renderView(S.tab); } };
-})();`);
-  return w;
-}
+/* The workbench for the Hurrian hymn (workbench/hurrian-h6.html, the finished page of github.com/Skatophagos/Hurrian-6) runs
+   in a frame inside the music panel, not a letter changed. It sees by itself that it is there and takes what it needs from
+   window.H6HOST in src/music.js. */
+const workbench = () => read('workbench/hurrian-h6.html');
 const inPage = () => 'const H6PAGE = ' + JSON.stringify(workbench()).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') + ';\n'; // one file: the workbench travels inside the page
 
 if (process.argv.includes('--artifact')) {
   fs.rmSync('dist/artifact', { recursive: true, force: true }); fs.mkdirSync('dist/artifact', { recursive: true });
   fs.writeFileSync('dist/artifact/index.html', swap(page, '<!--SCRIPTS-->', SCRIPTS.map(f => `<script src="${f}.js"></script>`).join('\n')));
-  for (const l of ['en', 'de', 'zh']) fs.writeFileSync(`dist/artifact/h6-${l}.html`, workbench().replace('{{LANG}}', l)); // there the workbench is a file of its own, in each of its three languages
+  fs.writeFileSync('dist/artifact/h6.html', workbench()); // there the workbench is a file of its own
   SCRIPTS.forEach(f => fs.writeFileSync(`dist/artifact/${f}.js`, (f === 'foes' ? faces(false) : '') + script(f)));
   for (const f of PICS) fs.copyFileSync('img/foes/' + f, 'dist/artifact/foe-' + f);
   for (const p of ['obv.jpg', 'rev.jpg']) fs.copyFileSync('img/' + p, 'dist/artifact/' + p);

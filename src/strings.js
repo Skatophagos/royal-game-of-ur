@@ -11,12 +11,12 @@
    sound runs at 32 kHz, as nothing here lies above 9 kHz; a string is made once for every quarter of a semitone and kept;
    strings are made ahead, one at a time.
 
-   makeStrings(o)   o.latency: the buffer in seconds; o.tone(): 'harp' or 'lyre'; o.gain(): how loud the whole is;
-                    o.hall: how much is heard of the harp's hall and of its open strings, 1 if nothing is said
+   makeStrings(o)   o.latency: the buffer in seconds; o.tone(): 'harp' or 'lyre'; o.gain(): how loud the whole is
    pluck(n, when)   n: { hz, v strength, s string, b brightness, take 0-3 where it is plucked, c cents, to: a pitch to be
                     tuned to, free: a hand on the lyre rather than a reading being played } */
 function makeStrings(o) {
-const SR = 32000, HUSH = .1, QUICK = .6, MID = 3; // MID: plucked at the middle, where the even partials do not sound
+const HALL = .5; // how much is heard of the harp's hall and of its open strings
+const SR = 32000, MID = 3, FADE = [1, 1, .8, .55, .3, .1, .03]; // MID: plucked at the middle, where the even partials do not sound; FADE: see pluck
 let ctx = null, out = null, making = 0, tuned = ''; const bus = {}, cache = new Map(), live = new Set(), held = new Map();
 function ensure() {
   if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C({ latencyHint: o.latency, sampleRate: SR }); } catch (e) { ctx = new C(); } out = ctx.createGain(); out.gain.value = o.gain(); out.connect(ctx.destination); }
@@ -37,12 +37,12 @@ function hall(harp, sr) { // two channels of dying noise
   const id = harp + '.' + sr; if (halls[id]) return halls[id]; const len = Math.floor(sr * (harp ? 3.4 : 1.8)), r = [];
   for (let ch = 0; ch < 2; ch++) { const d = new Float32Array(len); let p = 0;
     for (let i = 0; i < len; i++) { const x = i / len, r = Math.random() * 2 - 1; if (harp) { const k = 1 - Math.pow(.25 + .62 * Math.min(1, x * 2.2), 48000 / sr); p += k * (r - p); d[i] = p * Math.exp(-6.2 * x) * Math.min(1, i / (sr * .03)); } else d[i] = r * Math.pow(1 - x, 3.4) * Math.min(1, i / (sr * .012)); } r.push(d); } // a hall swallows the high tones first
-  const g = power(r, sr) * (harp ? .85 * (o.hall || 1) : .2); for (const d of r) for (let i = 0; i < len; i++) d[i] *= g; return halls[id] = r;
+  const g = power(r, sr) * (harp ? .85 * HALL : .2); for (const d of r) for (let i = 0; i < len; i++) d[i] *= g; return halls[id] = r;
 }
 function space(inp, fr, when, c = ctx) { // the hall, and in it the strings nobody touches (fr): they answer when a neighbour of the same pitch is played
   const sr = c.sampleRate, d = hall(!!fr, sr).map(x => x.slice());
   if (fr) { const len = Math.floor(sr * 3), h2 = [0, 1].map(() => { const d = new Float32Array(len); for (const f of fr) for (let h = 1; h < 4; h++) { const w = 2 * Math.PI * f * h / sr, q = Math.pow(10, -(9 + 9 * h) / 20 / sr), c = 2 * q * Math.cos(w), e = q * q, ph = Math.random() * 6.28; let x = Math.sin(ph) / h, y = Math.sin(ph - w) / h / q; for (let i = 0; i < len; i++) { d[i] += x; const n = c * x - e * y; y = x; x = n; } } return d; });
-    const g = power(h2, sr) * .1 * (o.hall || 1); for (let ch = 0; ch < 2; ch++) for (let i = 0; i < len; i++) d[ch][i] += h2[ch][i] * g; }
+    const g = power(h2, sr) * .1 * HALL; for (let ch = 0; ch < 2; ch++) for (let i = 0; i < len; i++) d[ch][i] += h2[ch][i] * g; }
   const b = c.createBuffer(2, d[0].length, sr), v = c.createConvolver(), gate = c.createGain(); d.forEach((x, ch) => b.copyToChannel(x, ch)); v.normalize = false; v.buffer = b;
   if (inp.gate) { const old = inp.gate, end = inp.tail; clearTimeout(inp.more); if (inp.last) inp.last(); old.gain.setTargetAtTime(0, when, .03); gate.gain.value = 0; gate.gain.setTargetAtTime(1, when, .03); inp.last = () => { try { inp.body.disconnect(old); end.disconnect(); } catch (e) { /* gone already */ } inp.last = null; }; inp.more = setTimeout(() => inp.last && inp.last(), (when - c.currentTime + 4) * 1000); } // the old hall rings out
   inp.body.connect(gate).connect(v).connect(inp.comp); inp.gate = gate; inp.tail = v;
@@ -50,14 +50,14 @@ function space(inp, fr, when, c = ctx) { // the hall, and in it the strings nobo
 const name = (freq, take, tone) => tone + Math.round(48 * Math.log2(freq / 440)) + '.' + take;
 function string(freq, take, tone) {
   const id = name(freq, take, tone), sr = tone === 'harp' ? SR : 48000; if (cache.has(id)) { const r = cache.get(id); cache.delete(id); cache.set(id, r); return r; } freq = 440 * Math.pow(2, Math.round(48 * Math.log2(freq / 440)) / 48);
-  let y, f0, N;
+  let y, f0, N, buf; const room = len => (buf = new AudioBuffer({ length: len, sampleRate: sr })).getChannelData(0); // worked out where it will be kept: a string is nearly a megabyte
   if (tone === 'lyre') {
-    N = Math.max(4, Math.round(sr / freq - .5)); f0 = sr / (N + .5); const T60 = Math.max(1, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * .55)), len = Math.floor(sr * Math.min(T60 * 1.05, 3.5)), rho = Math.pow(.001, 1 / (T60 * f0)), exc = new Float32Array(N), P = Math.max(1, Math.round(N * [.17, .14, .21, .5][take])); y = new Float32Array(len);
+    N = Math.max(4, Math.round(sr / freq - .5)); f0 = sr / (N + .5); const T60 = Math.max(1, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * .55)), len = Math.floor(sr * Math.min(T60 * 1.05, 3.5)), rho = Math.pow(.001, 1 / (T60 * f0)), exc = new Float32Array(N), P = Math.max(1, Math.round(N * [.17, .14, .21, .5][take])); y = room(len);
     for (let i = 0, p = 0; i < N; i++) exc[i] = p = p * .42 + (Math.random() * 2 - 1) * .58;
     for (let i = 0; i < N; i++) y[i] = take === MID ? (i < P ? exc[i] : .1 * exc[i] - .9 * y[i - P]) : exc[i] - (i >= P ? exc[i - P] * .85 : 0);
     for (let i = N; i < len; i++) y[i] = rho * .5 * (y[i - N] + (i > N ? y[i - N - 1] : 0));
   } else {
-    f0 = freq; const len = Math.floor(sr * 7), spot = [.22, .27, .18, .5][take], slope = .95 + .45 * Math.max(0, Math.min(1, Math.log2(f0 / 95) / 1.6)), top = Math.min(48, Math.floor(9500 / f0)); y = new Float32Array(len);
+    f0 = freq; const len = Math.floor(sr * 7), spot = [.22, .27, .18, .5][take], slope = .95 + .45 * Math.max(0, Math.min(1, Math.log2(f0 / 95) / 1.6)), top = Math.min(48, Math.floor(9500 / f0)); y = room(len);
     const mode = (hz, amp, loss, phase = 0) => { // one decaying sine, by recursion; loss in dB a second
       const q = Math.pow(10, -loss / 20 / sr), w = 2 * Math.PI * hz / sr, c = 2 * q * Math.cos(w), d = q * q, end = Math.min(len, Math.floor(sr * 72 / loss)); let a = amp * Math.sin(phase), b = amp * Math.sin(phase - w) / q;
       for (let i = 0; i < end; i++) { y[i] += a; const n = c * a - d * b; b = a; a = n; } };
@@ -69,7 +69,7 @@ function string(freq, take, tone) {
     const lp = k => 1 - Math.pow(1 - k, 48000 / sr), k1 = lp(.45), k2 = lp(.06); let p = 0, o = 0; const n = Math.floor(sr * .022); for (let i = 0; i < n; i++) { const x = (Math.random() * 2 - 1) * Math.sqrt(sr / 48000); p += k1 * (x - p); o += k2 * (p - o); y[i] = y[i] * Math.min(1, (i + 4) / (sr * .0014)) + (p - o) * .72 * Math.min(1, i / 20) * Math.pow(1 - i / n, 3); } // the finger
   }
   const len = y.length, m = Math.min(len, Math.floor(sr * .12)); let e = 0; for (let i = 0; i < m; i++) e += y[i] * y[i]; // equal strength, so that loudness comes from the playing alone
-  const g = .2 / Math.sqrt(e / m || 1), fade = Math.floor(sr * .08), buf = new AudioBuffer({ length: len, sampleRate: sr }), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = y[i] * g * (i > len - fade ? (len - i) / fade : 1);
+  const g = .2 / Math.sqrt(e / m || 1), fade = Math.floor(sr * .08); for (let i = 0; i < len; i++) y[i] *= g * (i > len - fade ? (len - i) / fade : 1);
   const r = { buf, f0 }; cache.set(id, r); if (cache.size > 54) cache.delete(cache.keys().next().value); return r;
 }
 function prepare(notes, i = 0) { // the strings a piece will need, one at a time and in good time
@@ -81,12 +81,20 @@ function pluck(n, when, c = ctx, tone = o.tone(), to = c === ctx ? bus[tone] : n
   const b = c.createBiquadFilter(); b.type = 'lowpass'; b.Q.value = .3; b.frequency.value = 900 * Math.pow(7.5, n.b); let x = src.connect(g).connect(b);
   if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = (Math.max(1, Math.min(9, n.s)) - 5) * (tone === 'harp' ? .15 : .06); x = x.connect(p); }
   x.connect(to); src.start(when); const was = hold.get(n.s); if (was) { was.g.gain.setTargetAtTime(0, when, .02); was.src.stop(when + .25); } // touching a string again ends its old tone
-  if (!n.free) { // in a reading the hand looks after what it has played; a hand on the lyre of the workbench (free) lets everything ring
-    if (when > (hold.t1 || -9) + .09) { hold.t0 = hold.t1 || -9; hold.t1 = when; } // a new stroke; t0 is the one before
-    for (const d of [-1, 1]) { const nb = hold.get(n.s + d); if (nb && when - nb.at > .09) nb.g.gain.setTargetAtTime(nb.v * HUSH, when + .03, .07); } // the finger comes to rest against the next string: a neighbour struck before is hushed, so that a quick run stays a line and does not pile up into a cluster of seconds
-    if (hold.t1 - hold.t0 < QUICK) for (const [k, h] of hold) if (k !== n.s && h.at < hold.t0 - .045 && !h.gone) { h.gone = true; h.g.gain.setTargetAtTime(0, when + .02, .28); } // when strokes follow quickly, two tones ring together and the one before them dies away faster
+  if (!n.free) { /* In a reading the hand looks after what it has played; a hand on the lyre of the workbench (free) lets everything
+    ring. A tone is left alone while the next stroke sounds. From the stroke after that on it dies away, faster with every
+    stroke: FADE says what one stroke leaves of a tone struck so many strokes ago, and the time is that between the last two
+    strokes, so that the count holds at any tempo. After five strokes little is left, the sixth ends it. A neighbour of the
+    string now struck is a step ahead, as seconds cloud a line sooner than thirds do. */
+    if (when > (hold.t1 || -9) + .09) { hold.t0 = hold.t1 || -9; hold.t1 = when; hold.n = (hold.n || 0) + 1; } // a new stroke; t0 is the one before
+    const gap = Math.max(.1, Math.min(1.5, hold.t1 - hold.t0)), at = hold.t1 + .02, last = FADE.length - 1;
+    for (const [k, h] of hold) if (k !== n.s && h.at < hold.t1 - .045) {
+      let step = h.n === hold.n ? 0 : 1; h.n = hold.n; if (!h.near && Math.abs(k - n.s) === 1) { h.near = true; step++; } if (!step) continue;
+      h.age += step; const left = FADE[Math.min(h.age, last)]; if (left === 1) continue;
+      const tau = gap / Math.log(1 / left); h.g.gain.setTargetAtTime(0, at, tau); if (h.age >= last && !h.end) { h.end = true; h.src.stop(at + 8 * tau); } // what can no longer be heard is taken off the sound thread
+    }
   }
-  hold.set(n.s, { g, src, at: when, v: n.v });
+  hold.set(n.s, { g, src, at: when, age: 0, n: hold.n });
   if (c === ctx) { set.add(src); src.onended = () => { set.delete(src); const h = held.get(n.s); if (h && h.g === g) held.delete(n.s); }; }
 }
 function hush(set = live) { for (const s of set) try { s.stop(); } catch (e) { /* over already */ } set.clear(); held.clear(); }

@@ -166,13 +166,12 @@ en: {
     ['1:SIM8-9', 'Game of the tablet: the bird is named by the sign that writes it there. SIM Swallow, UD Storm-bird (U₄.GAL), UGA Raven, DAR Rooster (DAR.LUGAL), TE Eagle (TE₈).'], ['3>7:DAR0-7', 'The sheep bone gave 3, and the ox bone turned it into 7.'], ['2>0:-', 'The ox bone said no, and the turn is lost.'], ['2+5:DAR0-7', 'Two dice added together, where the assumptions say so.'], ['{ … }', 'A remark. Write your own into the file, and the replay shows them.']],
   music: {
     h: 'Background music', short: 'Music', bench: 'en', close: 'Close', src: { hymn: 'Hurrian hymn', own: 'My own music' }, play: 'Play', stop: 'Stop', vol: 'Volume', tempo: 'Tempo', reading: 'Reading (preset)', custom: 'Custom', col: ': ',
-    hint: n => `Custom: you start from ${n ? 'the rules of ' + n : 'the reading chosen last'}. Every rule in the workbench below can be changed, and so can the tuning and the lines to play. Choosing a scholar there, or in the list above, puts that reading back.`,
     loop: 'Repeat', loops: { once: 'Play once', one: 'Repeat', all: 'All readings in turn', files: 'All files in turn' }, open: 'Open the workbench', shut: 'Close the workbench',
     human: 'Human touch', stiff: 'none',
     piece: 'Piece', h6: 'h.6, the hymn to Nikkal (whole)', frag: (id, n) => `${id}, a fragment (${n} terms)`, gaps: 'Breaks', gapsO: { asis: 'a pause', join: 'passed over', improv: 'filled by improvisation' }, take: 'Another filling',
     pn: { plate: n => `Dumbrill’s own Plate ${n} (2005), note for note.`, own: 'As in Stefan Hagel’s own file of 1998.', rule: n => `${n}’s rules from h.6, applied to this fragment.`, fill: n => ` ${n} of the terms are made up to fill the breaks: they stand on no tablet.`, join: ' The breaks are passed over.' },
-    tone: 'Instrument', tones: { harp: 'Harp, long ringing', lyre: 'Lyre, short' }, low: 'Pitch', lows: { 1: 'an octave lower', 0: 'as written' },
-    note: 'Each preset is one scholar’s interpretation of the notation on the tablet, with the year it was published. “Custom” opens the workbench: you start from the reading chosen now and can change every rule, the tuning and the lines to play. The human touch changes timing, strength and tone, never the notes.',
+    tone: 'Instrument', tones: { harp: 'Harp, long ringing', lyre: 'Lyre, short' }, low: 'Pitch', auto: 'automatic (usual range)', octs: { '-3': 'three octaves lower', '-2': 'two octaves lower', '-1': 'an octave lower', 0: 'as written', 1: 'an octave higher', 2: 'two octaves higher', 3: 'three octaves higher' }, octno: { low: ' (too low here)', high: ' (too high here)' }, full: 'Full screen', unfull: 'Exit full screen', wb: 'Workbench · Hurrian hymn h.6',
+    note: 'Each reading is one scholar’s, with the year it was published; until you choose one, another is drawn each time the game is opened. “Custom” opens the workbench, where every rule can be changed. The human touch changes timing, strength and tone, never the notes.',
     files2: 'Choose one or more audio files, or drop them here. They stay in this browser and are not sent anywhere.', add: 'Add files', remove: 'Remove', bad: n => `This browser cannot play “${n}”.`
   },
   play_again: 'Play again'
@@ -343,13 +342,12 @@ de: {
     ['1:SIM8-9', 'Spiel der Tafel: Der Vogel heißt nach dem Zeichen, das ihn dort schreibt. SIM Schwalbe, UD Sturmvogel (U₄.GAL), UGA Rabe, DAR Hahn (DAR.LUGAL), TE Adler (TE₈).'], ['3>7:DAR0-7', 'Der Schafknochen zeigte 3, der Rinderknochen machte 7 daraus.'], ['2>0:-', 'Der Rinderknochen sagte Nein, der Zug ist verloren.'], ['2+5:DAR0-7', 'Zwei Würfel werden addiert, wenn die Annahmen es so festlegen.'], ['{ … }', 'Eine Anmerkung. Schreiben Sie eigene in die Datei, sie erscheinen beim Nachspielen.']],
   music: {
     h: 'Hintergrundmusik', short: 'Musik', bench: 'de', close: 'Schließen', src: { hymn: 'Hurritischer Hymnus', own: 'Eigene Musik' }, play: 'Abspielen', stop: 'Stopp', vol: 'Lautstärke', tempo: 'Tempo', reading: 'Lesung (Vorgabe)', custom: 'Eigene Lesung', col: ': ',
-    hint: n => `Eigene Lesung: Ausgangspunkt ${n ? 'sind die Regeln von ' + n : 'ist die zuletzt gewählte Lesung'}. In der Werkbank unten lässt sich jede Regel ändern, ebenso die Stimmung und die gespielten Zeilen. Wer dort oder in der Liste oben einen Namen wählt, bekommt dessen Lesung zurück.`,
     loop: 'Wiederholung', loops: { once: 'Einmal spielen', one: 'Wiederholen', all: 'Alle Lesungen reihum', files: 'Alle Dateien reihum' }, open: 'Werkbank öffnen', shut: 'Werkbank schließen',
     human: 'Menschlich', stiff: 'aus',
     piece: 'Stück', h6: 'h.6, der Hymnus an Nikkal (vollständig)', frag: (id, n) => `${id}, ein Bruchstück (${n} Termini)`, gaps: 'Bruchstellen', gapsO: { asis: 'eine Pause', join: 'übergangen', improv: 'improvisierend gefüllt' }, take: 'Andere Füllung',
     pn: { plate: n => `Dumbrills eigene Notentafel (Plate ${n}, 2005), Note für Note.`, own: 'Wie in Stefan Hagels eigener Datei von 1998.', rule: n => `Die Regeln von ${n} aus h.6, auf dieses Bruchstück angewandt.`, fill: n => ` ${n} der Termini sind erfunden, um die Bruchstellen zu füllen: Sie stehen auf keiner Tontafel.`, join: ' Die Bruchstellen werden übergangen.' },
-    tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang', lyre: 'Leier, kurz' }, low: 'Tonhöhe', lows: { 1: 'eine Oktave tiefer', 0: 'wie notiert' },
-    note: 'Jede Vorgabe ist die Deutung der Notation durch eine Forscherin oder einen Forscher, mit dem Jahr der Veröffentlichung. „Eigene Lesung“ öffnet die Werkbank: Sie gehen von der gerade gewählten Lesung aus und können jede Regel, die Stimmung und die gespielten Zeilen ändern. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
+    tone: 'Instrument', tones: { harp: 'Harfe, langer Nachklang', lyre: 'Leier, kurz' }, low: 'Tonhöhe', auto: 'Automatik (übliche Lage)', octs: { '-3': 'drei Oktaven tiefer', '-2': 'zwei Oktaven tiefer', '-1': 'eine Oktave tiefer', 0: 'wie notiert', 1: 'eine Oktave höher', 2: 'zwei Oktaven höher', 3: 'drei Oktaven höher' }, octno: { low: ' (hier zu tief)', high: ' (hier zu hoch)' }, full: 'Vollbild', unfull: 'Vollbild beenden', wb: 'Werkbank · Hurritischer Hymnus h.6',
+    note: 'Jede Lesung stammt von einer Forscherin oder einem Forscher, mit dem Jahr der Veröffentlichung; solange Sie keine wählen, wird bei jedem Öffnen des Spiels eine andere gezogen. „Eigene Lesung“ öffnet die Werkbank, dort lässt sich jede Regel ändern. „Menschlich“ verändert Zeitpunkt, Stärke und Klang, nie die Töne.',
     files2: 'Wählen Sie eine oder mehrere Audiodateien oder ziehen Sie sie hierher. Sie bleiben in diesem Browser und werden nirgendwohin geschickt.', add: 'Dateien hinzufügen', remove: 'Entfernen', bad: n => `Dieser Browser kann „${n}“ nicht abspielen.`
   },
   play_again: 'Noch einmal'
@@ -520,13 +518,12 @@ zh: {
     ['1:SIM8-9', '泥板玩法用泥板上写这种鸟的楔形字符来称呼棋子：SIM 燕子，UD 风暴鸟（U₄.GAL），UGA 渡鸦，DAR 公鸡（DAR.LUGAL），TE 鹰（TE₈）。'], ['3>7:DAR0-7', '羊骨掷出 3，牛骨把它变成 7。'], ['2>0:-', '牛骨说“否”，这一轮作废。'], ['2+5:DAR0-7', '两枚骰子相加，仅在假设里这样选时出现。'], ['{ … }', '评注。可以自己写进文件里，回放时会显示。']],
   music: {
     h: '背景音乐', short: '音乐', bench: 'zh', close: '关闭', src: { hymn: '胡里颂歌', own: '自己的音乐' }, play: '播放', stop: '停止', vol: '音量', tempo: '速度', reading: '预设读法', custom: '自定', col: '：',
-    hint: n => `自定：现在是从${n ? ' ' + n + ' 的规则' : '上一次选的读法'}改起的。下面工作台里的每一条规则都可以改，调律和要放哪几行也可以改。在工作台里或上面的列表里点一位学者，就换回那一家的读法。`,
     loop: '循环方式', loops: { once: '只播一遍', one: '循环播放', all: '各家读法轮流', files: '全部文件轮流' }, open: '打开工作台', shut: '收起工作台',
     human: '拟人化', stiff: '关',
     piece: '曲目', h6: 'h.6，尼卡尔颂歌（完整）', frag: (id, n) => `${id}，残片（${n} 个术语）`, gaps: '破损处', gapsO: { asis: '停顿', join: '直接跳过', improv: '即兴补上' }, take: '换一种补法',
     pn: { plate: n => `Dumbrill 自己的图版 ${n}（2005），逐音照奏。`, own: '与 Stefan Hagel 1998 年自己的文件相同。', rule: n => `把 ${n} 在 h.6 上的规则套用到这件残片上。`, fill: n => `其中 ${n} 个术语是为了补上破损处编出来的，不在任何泥板上。`, join: '破损处直接跳过。' },
-    tone: '乐器', tones: { harp: '竖琴，余音长', lyre: '里拉琴，短促' }, low: '音高', lows: { 1: '低八度', 0: '按记谱' },
-    note: '每个预设是一位学者对泥板上乐谱的解读，后面是发表的年份。选“自定”会打开工作台：从当前这一家的设置改起，每一条规则、调律和要放的行都可以自己定。拟人化只改时间、力度和音色，不改音。',
+    tone: '乐器', tones: { harp: '竖琴，余音长', lyre: '里拉琴，短促' }, low: '音高', auto: '自动（常用音区）', octs: { '-3': '低三个八度', '-2': '低两个八度', '-1': '低八度', 0: '按记谱', 1: '高八度', 2: '高两个八度', 3: '高三个八度' }, octno: { low: '（这里太低）', high: '（这里太高）' }, full: '全屏', unfull: '退出全屏', wb: '工作台 · 胡里颂歌 h.6',
+    note: '每种读法出自一位学者，后面是发表的年份；在你自己选定之前，每次打开游戏会随机换一家。选“自定”会打开工作台，每一条规则都可以改。拟人化只改时间、力度和音色，不改音。',
     files2: '选一个或几个音频文件，也可以直接拖进来。它们只存在这个浏览器里，不会传到任何地方。', add: '添加文件', remove: '移除', bad: n => `这个浏览器放不了“${n}”。`
   },
   play_again: '再来一局'

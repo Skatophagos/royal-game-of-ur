@@ -343,21 +343,28 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
  <div class="ofoot"><button id="oreset" class="plain" data-i="o_reset"></button><button id="oapply"></button></div>
 </dialog>
 <style>
+.odlg{overscroll-behavior:contain} /* the game behind stays where it is */
 #mdlg.wide{width:min(1320px,98vw);max-width:none;height:96vh;max-height:none;overflow:hidden}#mdlg.wide[open]{display:flex;flex-direction:column}
-.mbar{display:grid;gap:12px;padding-bottom:18px}.mbar .seg{background:var(--deep)}#mdlg .ohead{padding-block:12px 8px}#mdlg.wide .mbar{gap:8px;padding-bottom:10px}
+.mbar{display:grid;gap:12px;padding-bottom:18px}.mbar .seg{background:var(--deep)}#mdlg .ohead{padding-block:12px 8px}
 .mrow{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}#mplay{background:var(--red);color:#fff;font-weight:700;min-width:120px}#mplay[aria-pressed=true]{background:var(--shell);color:var(--bitumen)}
-.mopts{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;flex:1 1 100%}#mdlg.wide .mopts{flex:1 1 560px}
-.sl{display:grid;grid-template-columns:auto minmax(80px,1fr) 3.4em;gap:8px;align-items:center;flex:1 1 190px;font-size:16px}.sl input{width:100%;accent-color:var(--red);height:30px}.sl output{font-variant-numeric:tabular-nums;color:var(--shell2);font-size:15px}
+.mopts{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;flex:1 1 100%}
+.sl{display:grid;grid-template-columns:auto minmax(60px,1fr) 3.4em;gap:8px;align-items:center;flex:1 1 215px;font-size:16px;white-space:nowrap}.sl input{width:100%;accent-color:var(--red);height:30px}.sl output{font-variant-numeric:tabular-nums;color:var(--shell2);font-size:15px}
 .mrow label.se{display:flex;gap:8px;align-items:center;font-size:16px;flex:0 1 auto;min-width:0}.mrow select{min-height:40px;min-width:0;max-width:100%;background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:15px}.mrow option{background:var(--deep);color:var(--ink)}
-#mbench{margin-left:auto;background:var(--lapis);font-weight:700}#mbench::after{content:"▾";margin-left:8px}#mbench[aria-expanded=true]::after{content:"▴"}
-#mpnote{flex:1 1 320px;margin:0;font-size:15px;color:var(--shell2)}#mtake{min-height:40px}#mdlg.wide #mnote{display:none}#mhint{color:var(--shell2)}@media(max-width:860px){#mdlg.wide .mopts,#mdlg.wide .mx{display:none}}
+#mbench{margin-left:auto;background:var(--lapis);font-weight:700;white-space:nowrap}#mbench::after{content:"▾";margin-left:8px}
+#mpnote{flex:1 1 320px;margin:0;font-size:15px;color:var(--shell2)}#mtake{min-height:40px}
+#mfull,#mshut{background:var(--lapis);font-weight:700;white-space:nowrap}#mshut{margin-left:auto}#mshut::after{content:"▴";margin-left:8px}#mfull svg{width:16px;height:16px;vertical-align:-2px;margin-right:9px}
+/* with the workbench open the panel is one bar above it: what is played is chosen and set in the workbench itself */
+#mdlg.wide .mbar{display:none}#mdlg.wide .ohead{gap:10px;padding:8px 18px}#mdlg.wide h2{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#mdlg.wide .ohead button{margin-block:0;flex:none}
+#mdlg.full{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;border:0;border-radius:0}
+@media(max-width:700px){#mdlg.wide h2{display:none}#mdlg.wide .ohead{padding:7px 8px;gap:7px}#mdlg.wide .ohead button{padding-inline:11px;font-size:15px}#mdlg.wide #mshut{margin-left:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:380px){#mdlg.wide .ohead button{font-size:14px;padding-inline:9px}#mshut::after{display:none}}
 #mframe{flex:1;min-height:0;width:100%;border:0;border-top:1px solid var(--line);padding:0}
 #mown{display:grid;gap:14px;padding-bottom:22px}#mown p,.mbar p{font-size:15px;line-height:1.4;color:var(--soft);max-width:none}
 #mfiles{list-style:none;margin:0;padding:0}#mfiles:empty{display:none}#mfiles li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;border-top:1px solid var(--line);padding:6px 0}#mfiles button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0}#mfiles button:last-child{text-align:center;font-size:20px;padding:0}#mfiles .on button:first-child{color:#ffe07a;font-weight:700}
 #mbad{color:#ffd9a0;font-weight:700}#mbad:empty,.mbar p:empty{display:none}
 </style>
 <dialog id="mdlg" class="odlg" aria-labelledby="mtitle">
- <div class="ohead"><h2 id="mtitle" data-m="h"></h2><button id="mclose" class="plain" data-m="close"></button></div>
+ <div class="ohead"><h2 id="mtitle"></h2><button id="mshut" hidden></button><button id="mfull" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span></span></button><button id="mclose" class="plain" data-m="close"></button></div>
  <div class="mbar">
   <div class="seg" id="msrc" role="group"><button data-s="hymn"></button><button data-s="own"></button></div>
   <div class="mrow"><button id="mplay"></button><select id="mloop"></select>
@@ -367,9 +374,9 @@ button.plain,.net button.plain{background:none;border:1px solid var(--line);font
     <label class="sl"><span data-m="vol"></span><input type="range" id="mvol" min="0" max="100" step="5"><output id="mvolo"></output></label></div></div>
   <div class="mrow" data-h><label class="se"><span data-m="piece"></span><select id="mpiece"></select></label><label class="se"><span data-m="reading"></span><select id="mpreset"></select></label>
    <label class="se mx"><span data-m="tone"></span><select id="mtone"></select></label><label class="se mx"><span data-m="low"></span><select id="mlow"></select></label>
-   <button id="mbench" aria-expanded="false" aria-controls="mframe"></button></div>
+   <button id="mbench" aria-controls="mframe"></button></div>
   <div class="mrow" id="mprow" hidden><label class="se"><span data-m="gaps"></span><select id="mgaps"></select></label><button id="mtake" data-m="take"></button><p id="mpnote"></p></div>
-  <p data-h id="mnote" data-m="note"></p><p id="mhint" hidden></p>
+  <p data-h id="mnote" data-m="note"></p>
  </div>
  <iframe id="mframe" title="Hurrian Hymn h.6" hidden></iframe>
  <div id="mown" hidden><p data-m="files2"></p><p id="mbad" role="status"></p><ul id="mfiles"></ul><button id="madd" data-m="add"></button><input type="file" id="minput" accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac" multiple hidden></div>
